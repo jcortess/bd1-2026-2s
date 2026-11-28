@@ -115,3 +115,36 @@ Las pruebas de integridad avanzada se ejecutaron el **27 de noviembre de 2026**,
 | RN-20 | `ck_solicitud_resultado` y `ck_correccion_resultados` limitan los resultados informados. `uh_resultado_sin_matricula` y `uh_resultado_antes_fin_periodo` comprueban el antecedente de matrícula y el cierre lectivo aplicable a la carga. | Relaciones 499 y 525: resultado fuera de dominio rechazado en solicitud y en corrección. Avanzada 908–913 y 1192–1293: resultado sin matrícula y carga anticipada rechazados; primera asignación y correcciones comprobadas por separado. |
 
 En la batería secuencial, los casos negativos avanzados exigieron `SQLSTATE 23514` y el nombre de restricción previsto. Los estados positivos se consultaron dentro de las transacciones de prueba. Tras el `ROLLBACK`, una conexión independiente confirmó los recuentos de las relaciones examinadas. En los cuatro conflictos concurrentes, la conexión observadora identificó a B en espera de A antes de la confirmación de A; después del rechazo de B se consultó el estado persistido. [Resultados secuenciales](../evidencias/Resultados.md#92-batería-secuencial) · [Estado posterior](../evidencias/Resultados.md#93-estado-persistido-después-de-la-batería) · [Resultados concurrentes](../evidencias/Resultados.md#94-conflictos-concurrentes)
+
+## Aceptación de G03-P02
+
+| Criterio | Mecanismo | Pruebas |
+| --- | --- | --- |
+| AC-G03-P02-01 | `uh_plan_aplicable` y `uh_requisitos_pendientes` evalúan el plan y los antecedentes en el instante de la solicitud. La comprobación histórica reutiliza la misma consulta. | Aprobación anterior, reconocimiento y correquisito. Solicitudes 71002–71006. |
+| AC-G03-P02-02 | `uh_resolver_matricula` guarda la decisión, la autorización específica y el motivo. El trigger existente registra el evento de historial. | Solicitudes 71007/71008 y fallo controlado 71018. |
+| AC-G03-P02-03 | Ventana del periodo, `uh_conflicto_matricula`, cupo histórico y controles de integridad. | Solicitudes 71009–71017. |
+| AC-G03-P02-04 | Bloqueo transaccional compartido con el esquema, adquirido antes de consultar el cupo. | Solicitudes 71101/71102, guiones de concurrencia de P02. |
+
+Los identificadores se verifican en los [guiones y pasos de aceptación](../pruebas/Pruebas.md#11-pruebas-de-aceptación-de-g03-p02).
+
+## Aceptación de G03-P03
+
+| Criterio | Mecanismo | Comprobación |
+| --- | --- | --- |
+| AC-G03-P03-01 | `uh_promover_espera`, posición persistida y desempate por identificador. El historial conserva el ingreso y la promoción. | 73012 y 73013 ingresan a la vez y conservan las posiciones 1 y 2. |
+| AC-G03-P03-02 | `uh_candidato_elegible` revalida al candidato. Las evaluaciones registran el motivo en la misma fecha de promoción. | 73012 conserva su evaluación y 73013 recibe el cupo. El grupo 7308 conserva una plaza libre cuando la única candidata es inelegible. |
+| AC-G03-P03-03 | Ventanas de retiro y modificación. El cambio registra el antecedente y revalida el destino. | Retiro y cambio válidos al inicio de sus ventanas. Rechazos al cierre y ante destinos incompatibles. |
+| AC-G03-P03-04 | Retiro y nueva matrícula en una sentencia. La promoción y el resto de escrituras comparten un bloqueo transaccional. | El cambio por choque deja el origen intacto. Tras competir por el último cupo, 73072 queda matriculada y 73073 sigue en espera. |
+
+[Guiones de P03](../pruebas/Pruebas.md#12-pruebas-de-aceptación-de-g03-p03) · [Evidencia](../evidencias/Resultados.md#12-aceptación-de-g03-p03)
+
+## Aceptación de G03-P01
+
+| Criterio | Mecanismo | Comprobación |
+| --- | --- | --- |
+| AC-G03-P01-01 | `uh_publicar_grupo` crea conjuntamente el grupo, docentes y bloques. `uh_oferta_academica` integra los datos de contexto y las ventanas. | 7401 tiene dos docentes y dos bloques, con sus roles, modalidad, capacidad y ventanas verificadas. |
+| AC-G03-P01-02 | `uh_espacio_solapamiento` verifica las fechas lectivas, el día y la franja. Las escrituras comparten el bloqueo transaccional. | Se aceptan franjas contiguas y se revierte la segunda publicación incompatible al competir por el aula 2. |
+| AC-G03-P01-03 | `uh_modificar_oferta` alimenta al trigger de auditoría con el responsable, motivo e instante. | Se comprueban apertura, cierre, reapertura y cambio de capacidad de 7401, además de la cancelación de 7403. |
+| AC-G03-P01-04 | `uh_grupo_cupo` protege las matrículas confirmadas. Cancelar conserva la solicitud y su historial. | El grupo 7403 mantiene la matrícula 74101. La reducción concurrente de 7404 se rechaza después de confirmar 74105. |
+
+[Guiones de P01](../pruebas/Pruebas.md#13-pruebas-de-aceptación-de-g03-p01) · [Evidencia](../evidencias/Resultados.md#13-aceptación-de-g03-p01)

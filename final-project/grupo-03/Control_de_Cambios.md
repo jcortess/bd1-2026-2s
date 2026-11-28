@@ -547,3 +547,36 @@ Este inventario complementa los cambios de identidad, atributos, dominios, restr
 3. Reproducir la instalación en una base PostgreSQL nueva. Ejecutar el esquema y los datos base, comprobar su estructura y ejecutar `pruebas/01_pruebas_base.sql` antes de incorporar las relaciones complementarias. Instalar después el esquema y los datos adicionales y ejecutar `pruebas/02_pruebas_relaciones.sql`. Comprobar los resultados esperados y observados, los rechazos por su causa prevista y los recuentos posteriores a cada `ROLLBACK` mediante conexiones independientes.
 4. Instalar `sql/05_integridad_avanzada.sql` sobre el esquema completo con sus datos iniciales y ejecutar `pruebas/03_pruebas_integridad_avanzada.sql`. Comprobar los diagnósticos y los recuentos posteriores al `ROLLBACK`. Para los cuatro conflictos concurrentes, utilizar una base independiente y reproducir la preparación, la intercalación de sesiones y la consulta de estado de la [sección 10 de Pruebas.md](pruebas/Pruebas.md#10-pruebas-de-integridad-avanzada).
 5. Para repetir la comprobación funcional de Lab03, preparar una base PostgreSQL nueva, instalar en orden los cinco archivos SQL actuales del modelo físico, cargar las cuatro rutinas originales de `lab03/grupo-03/sql/04_rutinas.sql` y ejecutar sus archivos `03_consultas.sql` y `05_pruebas.sql`. Verificar los resultados de Q01–Q03, los nueve avisos `EXITOSA` de P01–P09, las operaciones de las cuatro rutinas y la conservación de los registros iniciales después de las reversiones. Contrastar los resultados con la [sección 10 de Resultados.md](evidencias/Resultados.md#10-comprobación-funcional-de-los-componentes-originales-de-lab03), sin confundir la ejecución actual con las evidencias históricas.
+
+## CC-S2-03 — Resolución de matrícula
+
+| Campo | Registro |
+| --- | --- |
+| Origen y reglas | G03-P02, AC-G03-P02-01 a 04; RN-05, RN-06, RN-09, RN-10, RN-11, RN-15, RN-16 y RN-18. |
+| Situación anterior | El Proyecto 1 modeló solicitudes, requisitos y resultados. Lab03 implementó el recorte curricular. Los scripts 01 a 05 de la entrega final añadieron estructura, historia y controles, con pruebas que suministraban el estado esperado a la sentencia. |
+| Modificación y justificación | La operación P02 decide y guarda el estado inicial. Comparte las comprobaciones curriculares con el control histórico para evaluar la misma regla por ambas rutas. El bloqueo existente protege el cupo y permite reevaluarlo después de una confirmación competidora. |
+| Impacto | Se conservan las tablas y los datos originales. Se incorpora una ruta ejecutable y una vista de consulta, y se conserva la firma y semántica de la comprobación curricular existente para las solicitudes ya registradas. |
+| Archivos | `sql/06_resolver_matricula.sql`, `Procesos_Negocio.md`, `README.md`, matriz y guiones de aceptación P02 en `pruebas/`. |
+| Validación | El guion de operaciones y el de lectura posterior especifican los resultados esperados. Véase [evidencia de P02](evidencias/Resultados.md#11-aceptación-de-g03-p02). |
+
+## CC-S2-04 — Lista de espera, retiros y cambios de grupo
+
+| Campo | Registro |
+| --- | --- |
+| Origen y reglas | G03-P03, AC-G03-P03-01 a 04, RN-10, RN-11, RN-12, RN-13, RN-14 y RN-16. |
+| Situación anterior | El Proyecto 1 modeló la cola, los retiros y el antecedente de cambio. Lab03 se limitó a su recorte curricular. El esquema físico avanzó las garantías de integridad y P02 implementó la decisión inicial y el ingreso en espera. |
+| Modificación y justificación | Se incorporan operaciones explícitas para retirar, promover al siguiente elegible y cambiar de grupo. La promoción conserva los motivos de inelegibilidad. El cambio retira y adjudica en una sentencia y el esquema valida el estado conjunto. |
+| Impacto | Se reutilizan el historial, la evaluación curricular y el bloqueo de escritura. La instalación utiliza las tablas y los datos iniciales existentes. |
+| Archivos | `sql/07_gestionar_matricula.sql`, guiones de aceptación y concurrencia de P03 y documentación de procesos, instalación, trazabilidad y evidencia. |
+| Validación | En PostgreSQL 17.11 pasaron los casos secuenciales y la prueba con dos sesiones concurrentes. La lectura persistida confirmó una sola promoción para el último cupo. [Evidencias P03](evidencias/Resultados.md#12-aceptación-de-g03-p03) |
+
+## CC-S2-05 — Oferta y horarios
+
+| Campo | Registro |
+| --- | --- |
+| Origen y reglas | G03-P01, AC-G03-P01-01 a 04, RN-07, RN-08, RN-10 y RN-19. |
+| Situación anterior | El Proyecto 1 definió grupos, docentes, horarios y cambios de oferta. La integridad avanzada protegía el aula, el cupo y la auditoría mediante escrituras directas. |
+| Modificación y justificación | Se agregan operaciones explícitas para registrar ventanas, publicar un grupo completo y modificar la oferta. Los cambios reutilizan el historial, el validador y el bloqueo del esquema. |
+| Impacto | Se incorpora una vista filtrable con capacidad y ocupación, construida sobre las tablas y datos de instalación existentes. |
+| Archivos | `sql/08_gestionar_oferta.sql`, guiones de aceptación y concurrencia y documentación de instalación, procesos, trazabilidad y evidencia. |
+| Validación | PostgreSQL 17.11 confirmó los casos secuenciales y los conflictos simultáneos de aula y cupo. [Evidencias P01](evidencias/Resultados.md#13-aceptación-de-g03-p01) |

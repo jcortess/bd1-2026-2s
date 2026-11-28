@@ -297,6 +297,36 @@ Ejecutar una sola vez la preparación de seis grupos y seguir, en orden, los cas
 
 Después de completar el cierre de las transacciones, salir de cada cliente con `\q`.
 
+### Instalar la operación G03-P02
+
+Después de cargar `05_integridad_avanzada.sql`, ejecutar el siguiente comando en la base de trabajo:
+
+```powershell
+docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U bd1 -d $base -f /workspace/sql/06_resolver_matricula.sql
+```
+
+[Procesos de negocio](Procesos_Negocio.md) describe la operación y sus permisos. Los [guiones de aceptación de P02](pruebas/Pruebas.md#11-pruebas-de-aceptación-de-g03-p02) se ejecutan sobre una base de pruebas nueva con los seis scripts de instalación. Las comprobaciones de inventario de integridad avanzada se realizan en la fase anterior a instalar P02.
+
+### Instalar la operación G03-P03
+
+Después de cargar `06_resolver_matricula.sql`, instale las operaciones de retiro, promoción y cambio:
+
+```powershell
+docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U bd1 -d $base -f /workspace/sql/07_gestionar_matricula.sql
+```
+
+El comportamiento de las operaciones se describe en [Procesos de negocio](Procesos_Negocio.md#g03-p03--lista-de-espera-retiros-y-cambios-de-grupo). Los casos secuenciales y concurrentes se reproducen con los [guiones de aceptación de P03](pruebas/Pruebas.md#12-pruebas-de-aceptación-de-g03-p03).
+
+### Instalar las operaciones G03-P01
+
+Para completar la instalación de los tres procesos, cargue `08_gestionar_oferta.sql` después del script 07:
+
+```powershell
+docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U bd1 -d $base -f /workspace/sql/08_gestionar_oferta.sql
+```
+
+Consulte [Procesos de negocio](Procesos_Negocio.md#g03-p01--oferta-y-horarios) para registrar ventanas, publicar grupos y modificar la oferta. Los [guiones de aceptación de P01](pruebas/Pruebas.md#13-pruebas-de-aceptación-de-g03-p01) reproducen los cambios, los rechazos y los conflictos de aula y cupo.
+
 ### Detener el entorno
 
 ```powershell

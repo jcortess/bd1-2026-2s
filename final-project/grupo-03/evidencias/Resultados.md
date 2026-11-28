@@ -481,3 +481,76 @@ Se instalaron, en orden, los cinco archivos SQL actuales del modelo físico (`01
 La comprobación adicional mediante un bloque `DO` verificó los recuentos de Q01–Q03, los valores de las funciones curriculares, la presencia de los tres requisitos esperados en la salida del cursor y la conservación de los registros examinados. Finalizó con el aviso `F2-05: consultas, funciones y conservación de datos verificadas`.
 
 **Conclusión:** los componentes originales de Lab03 conservaron su funcionamiento en el modelo físico completo, dentro de los contratos y escenarios examinados. Esta ejecución es posterior e independiente de la evidencia histórica del laboratorio y de las tres baterías de integridad del proyecto final. No se requirió modificar los archivos SQL originales.
+
+## 11. Aceptación de G03-P02
+
+La ejecución se realizó el **28 de noviembre de 2026 a las 15:08, hora de Costa Rica**, en PostgreSQL **17.11** mediante Docker Compose y `psql -X -v ON_ERROR_STOP=1`. Se creó la base independiente `universidad_p02_20261128_210848_156777`. Los seis scripts de instalación y el guion de preparación completaron su ejecución con código de salida 0.
+
+### 11.1. Pruebas secuenciales y persistencia
+
+`05_p02_aceptacion.sql` confirmó las operaciones y `06_p02_comprobar.sql` consultó el estado desde una conexión nueva. El guion de comprobación ejecutó sus aserciones y devolvió **17 decisiones persistidas**: 8 matrículas, 7 rechazos y 2 solicitudes en espera.
+
+| Criterio | Resultado esperado | Resultado observado |
+| --- | --- | --- |
+| AC-G03-P02-01. Evaluación curricular | Aceptar por aprobación previa, reconocimiento y correquisito vigente, con la versión de plan correspondiente. | La solicitud 71002 quedó matriculada por aprobación previa con plan 201 y la 71003 por reconocimiento con plan 102. La 71004 se rechazó por faltar UH-MAT1. Tras la matrícula del correquisito, la 71006 quedó matriculada con plan 201. |
+| AC-G03-P02-02. Motivo, autorización e historial | Guardar los motivos, acotar la excepción y conservar una sola decisión ante un reintento. | La 71007 conservó la excepción específica y el autorizador 1. La 71008 se rechazó por faltar UH-PROG1. La comprobación encontró 17 transiciones iniciales para las 17 solicitudes, incluido el reintento de la 71009. |
+| AC-G03-P02-03. Ventana, horario, duplicidad y cupo | Rechazar los intentos fuera de las reglas y conservar las posiciones de espera sin ocupar plazas. | La 71002 se aceptó en el inicio de la ventana y la 71016 se rechazó en el cierre. La 71010 se rechazó por duplicidad entre admisiones y la 71011 por choque de horario. La 71017 se matriculó en un periodo posterior. Las 71014 y 71015 quedaron en espera, en posiciones 1 y 2, con ocupación 0. |
+| Atomicidad de la escritura | Ante un fallo al guardar la excepción, revertir la solicitud 71018, su transición y sus autorizaciones. | El guion capturó el rechazo de la restricción de prueba `p02_fallo_prueba`. La lectura posterior verificó que no quedó ninguna de las tres escrituras. |
+
+### 11.2. Concurrencia por el último cupo
+
+El grupo 7029 comenzó con **capacidad 1 y 0 solicitudes**. La sesión A (PID 9643) obtuvo la matrícula 71101 y mantuvo abierta su transacción. Desde una conexión observadora, `pg_blocking_pids()` identificó a A como bloqueadora de B (PID 9664). PostgreSQL registró el tipo y el evento de espera `Lock / advisory`. A confirmó primero. B volvió a examinar el cupo, registró la espera 71102 y confirmó su transacción.
+
+| Solicitud | Estado persistido | Motivo | Posición de espera | Capacidad | Cupos ocupados |
+| --- | --- | --- | --- | --- | --- |
+| 71101 | matriculada | Matrícula confirmada. | — | 1 | 1 |
+| 71102 | en_espera | El grupo no tiene cupo disponible. | 1 | 1 | 1 |
+
+`p02_concurrencia_comprobar.sql` verificó desde otra conexión que permanecían una sola matrícula activa y dos transiciones iniciales. La comprobación secuencial y la concurrente finalizaron con código de salida 0. Los pasos para reproducirlas están en [Pruebas](../pruebas/Pruebas.md#11-pruebas-de-aceptación-de-g03-p02).
+
+## 12. Aceptación de G03-P03
+
+El **28 de noviembre de 2026 a las 15:21, hora de Costa Rica**, se ejecutaron los scripts en PostgreSQL **17.11** sobre la base independiente `universidad_p03_20261128_212109_5e1141`. Los scripts de instalación y preparación, el guion secuencial y las comprobaciones posteriores terminaron con código de salida 0.
+
+| Caso | Resultado esperado | Resultado observado |
+| --- | --- | --- |
+| G03-P03-V. Retiro y promoción | Liberar un cupo y promover a la primera persona elegible, con una evaluación de la primera en espera. | La 73011 quedó retirada. La 73012 siguió en posición 1 con una evaluación por admisión inactiva. La 73013 pasó de espera a matrícula y conservó su posición 2 en el historial de la cola. |
+| G03-P03-V. Cambio válido | Retirar el origen y adjudicar el destino con vínculo e instante coincidente. | La 73021 quedó retirada y la 73104 matriculada en el grupo 7305, vinculada a la 73021. Los eventos comparten el instante `2026-09-27 00:00-06`. Repetir la operación con el mismo identificador conservó un único evento inicial en el destino. |
+| G03-P03-I. Rechazos | Rechazar el cierre de las ventanas y los destinos de otro curso, llenos o con choque, conservando el original. | El guion comprobó los cinco errores previstos, incluido `uh_horario_historico` para el choque. Tras cada fallo, la matrícula original seguía vigente y no aparecieron las solicitudes 73100 a 73103. |
+| G03-P03-L. Empate y cupo libre | Conservar el orden ante un empate y dejar libre el cupo si nadie es elegible. | Las solicitudes 73012 y 73013 ingresaron en el mismo instante y recibieron las posiciones 1 y 2 según el identificador. En el grupo 7308 quedó un cupo libre y la 73082 siguió en espera con su evaluación registrada. |
+
+### 12.1. Último cupo en concurrencia
+
+El grupo 7307 comenzó con capacidad 1, ocupación 0 y dos personas en espera. La sesión A (PID 11789) promovió a la solicitud 73072 y dejó su transacción abierta. La conexión observadora verificó que A bloqueaba a B (PID 11819), que esperaba con `Lock / advisory`. Después de confirmar A, B devolvió `NULL` y confirmó su transacción.
+
+| Solicitud | Estado final | Posición de espera | Cupos ocupados en el grupo |
+| --- | --- | --- | --- |
+| 73071 | Retirada | — | 1 |
+| 73072 | Matriculada | 1 | 1 |
+| 73073 | En espera | 2 | 1 |
+
+La lectura desde la conexión independiente confirmó una sola matrícula activa y una sola transición de espera a matrícula entre las candidatas. Los comandos y pasos para reproducir la ejecución se indican en [Pruebas](../pruebas/Pruebas.md#12-pruebas-de-aceptación-de-g03-p03).
+
+## 13. Aceptación de G03-P01
+
+El **28 de noviembre de 2026 a las 15:29, hora de Costa Rica**, se ejecutaron los scripts en PostgreSQL **17.11** sobre la base independiente `universidad_p01_20261128_212918_ca987d`. La instalación y la preparación completaron con código 0. Las comprobaciones siguientes se volvieron a consultar desde una conexión independiente.
+
+| Caso | Resultado esperado | Resultado observado |
+| --- | --- | --- |
+| G03-P01-V. Publicación y auditoría | Publicar la oferta con docentes y bloques, aumentar cupo, cerrar y reabrir con trazabilidad. | 7401 quedó abierto con dos docentes, dos bloques, dos matrículas, capacidad 3 y un cupo para nuevas solicitudes. El historial guardó el cambio 2 → 3, el cierre y la reapertura, con fecha, motivo y responsable. |
+| G03-P01-V. Cancelación | Mantener la matrícula anterior y rechazar una nueva. | 7403 quedó cancelado con capacidad 3, una plaza ocupada y cero cupos para nuevas solicitudes. La 74101 y su evento de matrícula se conservaron. La 74104 quedó rechazada porque el grupo ya no estaba abierto. |
+| G03-P01-I. Publicaciones inválidas | Rechazar traslape de aula y falta de responsable, espacio o bloques sin escrituras parciales. | Se comprobaron las cuatro restricciones. Los grupos 7405 a 7408, sus asignaciones docentes, bloques y eventos quedaron ausentes. |
+| G03-P01-L. Franjas, cupo y ventanas | Aceptar el bloque no presencial sin espacio y los bloques contiguos. Revertir la reducción incompatible y el lote solapado. | Los bloques 74011 y 74021 compartieron el aula 2 en franjas contiguas. El 74012 quedó sin espacio. La capacidad de 7401 permaneció en 3 y conservó las dos matrículas. Las ventanas 804 y 805 quedaron ausentes tras detectar el solapamiento. |
+
+En total, el guion comprobó **ocho rechazos**, incluidos el intento de reabrir una oferta cancelada y el cambio sin motivo. La lectura final verificó cuatro grupos y ocho eventos de oferta de los casos secuenciales.
+
+### 13.1. Conflictos concurrentes
+
+En cada caso, la sesión observadora confirmó con `pg_blocking_pids()` que B esperaba por A en un bloqueo `Lock / advisory`. A confirmó primero. La sentencia competidora de B se revirtió y su guion comprobó la restricción esperada.
+
+| Caso | Sesiones observadas | Resultado confirmado |
+| --- | --- | --- |
+| Dos grupos para la misma aula | A 13275, B 13295 | B recibió `uh_espacio_solapamiento`. Solo quedaron la publicación del grupo 7409 y el bloque 74091 en el aula 2. El grupo 7410 quedó ausente. |
+| Reducir cupo mientras se matricula | A 13310, B 13330 | B recibió `uh_grupo_cupo`. 7404 conservó capacidad 1 y la matrícula 74105. No quedó registrado un cambio de cupo rechazado. |
+
+Los dos escenarios y `p01_concurrencia_comprobar.sql` finalizaron con código 0. [Pasos de reproducción](../pruebas/Pruebas.md#13-pruebas-de-aceptación-de-g03-p01)

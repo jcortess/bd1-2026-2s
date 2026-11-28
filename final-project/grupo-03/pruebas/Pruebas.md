@@ -559,3 +559,173 @@ FROM solicitud_matricula WHERE id_solicitud IN (9941,9951);
 ### 10.6. Conclusión
 
 La batería secuencial verificó los estados temporales y los diagnósticos específicos de los casos de integridad avanzada. La lectura independiente posterior confirmó los recuentos examinados después del `ROLLBACK`. En las cuatro intercalaciones concurrentes se observó la espera de B por A y se comprobó el estado confirmado después del rechazo de B: una matrícula para el último cupo, un único uso del espacio en conflicto, una capacidad compatible con la ocupación y una sola matrícula del estudiante en el mismo curso y periodo.
+
+## 11. Pruebas de aceptación de G03-P02
+
+### Preparación y comprobación secuencial
+
+Desde `final-project/grupo-03`, con Docker Compose iniciado, use una base distinta a la base de desarrollo. La preparación confirma datos ficticios y decisiones de prueba. Para repetir el conjunto elija otro nombre nuevo.
+
+```powershell
+$baseP02 = 'universidad_horizonte_p02_prueba'
+docker compose exec -T db createdb -U bd1 -T template0 $baseP02
+if ($LASTEXITCODE -ne 0) { throw "No se creó $baseP02. Use una base nueva." }
+
+$archivosP02 = @(
+    'sql/01_esquema_base.sql'
+    'sql/02_datos_base.sql'
+    'sql/03_esquema_relaciones.sql'
+    'sql/04_datos_relaciones.sql'
+    'sql/05_integridad_avanzada.sql'
+    'sql/06_resolver_matricula.sql'
+    'pruebas/04_p02_preparacion.sql'
+    'pruebas/05_p02_aceptacion.sql'
+    'pruebas/06_p02_comprobar.sql'
+)
+foreach ($archivoP02 in $archivosP02) {
+    docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U bd1 -d $baseP02 -f "/workspace/$archivoP02"
+    if ($LASTEXITCODE -ne 0) { throw "Falló $archivoP02." }
+}
+```
+
+Antes de ejecutar G03-P02 no existen sus solicitudes. La preparación agrega periodos, ventanas, grupos y admisiones ficticios y abre las ofertas de prueba. Los resultados esperados, definidos como aserciones en `06_p02_comprobar.sql`, incluyen 17 decisiones confirmadas con sus motivos y versiones de plan. Una aprobación para un periodo concluido, un reconocimiento y un correquisito se comprueban por separado. La autorización 71007 debe quedar vinculada a su requisito y autorizador. En la prueba de atomicidad, el error controlado al guardar la autorización 71018 debe eliminar todos los efectos de esa llamada. El guion de comprobación se conecta después del cierre del guion de operaciones.
+
+### Concurrencia por el último cupo
+
+Abra tres sesiones `psql` sobre la base de prueba. En cada terminal, inicie la conexión con el nombre elegido arriba:
+
+```powershell
+docker compose exec db psql -X -v ON_ERROR_STOP=1 -U bd1 -d universidad_horizonte_p02_prueba
+```
+
+1. Confirme desde el observador que el grupo 7029 tiene capacidad 1 y ninguna solicitud inicial.
+2. En A ejecute `\i /workspace/pruebas/p02_concurrencia_a.sql`. Debe devolver `matriculada` y dejar la transacción abierta.
+3. En B ejecute `\i /workspace/pruebas/p02_concurrencia_b.sql`. Mientras A no confirme, B debe esperar.
+4. En el observador, compruebe el bloqueo:
+
+   ```sql
+   SELECT a.application_name AS quien_espera, b.application_name AS quien_bloquea
+   FROM pg_stat_activity a
+   JOIN pg_stat_activity b ON b.pid = ANY(pg_blocking_pids(a.pid))
+   WHERE a.application_name = 'g03-p02-b';
+   ```
+
+5. Ejecute `COMMIT;` en A. B debe terminar con `en_espera`, motivo de cupo y posición 1, y confirmar su transacción.
+6. Ejecute `\i /workspace/pruebas/p02_concurrencia_comprobar.sql` en el observador. Debe verificar una matrícula activa, una solicitud en espera y dos transiciones iniciales.
+
+## 12. Pruebas de aceptación de G03-P03
+
+### 12.1. Preparación y casos secuenciales
+
+Desde el directorio `final-project/grupo-03`, cree una base de pruebas nueva con un nombre disponible e instale los scripts en este orden:
+
+```powershell
+$baseP03 = 'universidad_horizonte_p03_prueba_01'
+docker compose exec -T db createdb -U bd1 -T template0 $baseP03
+if ($LASTEXITCODE -ne 0) { throw 'No se creó la base nueva de P03.' }
+
+$archivosP03 = @(
+    'sql/01_esquema_base.sql',
+    'sql/02_datos_base.sql',
+    'sql/03_esquema_relaciones.sql',
+    'sql/04_datos_relaciones.sql',
+    'sql/05_integridad_avanzada.sql',
+    'sql/06_resolver_matricula.sql',
+    'sql/07_gestionar_matricula.sql',
+    'pruebas/04_p02_preparacion.sql',
+    'pruebas/07_p03_preparacion.sql',
+    'pruebas/08_p03_aceptacion.sql',
+    'pruebas/09_p03_comprobar.sql'
+)
+foreach ($archivoP03 in $archivosP03) {
+    docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U bd1 -d $baseP03 -f "/workspace/$archivoP03"
+    if ($LASTEXITCODE -ne 0) { throw "Falló $archivoP03." }
+}
+```
+
+P03 reutiliza únicamente los datos de preparación de P02. `07_p03_preparacion.sql` crea los grupos y solicitudes ficticias. `08_p03_aceptacion.sql` comprueba el nombre de restricción en los cinco rechazos esperados y verifica inmediatamente que no quedaron escrituras parciales. Luego ejecuta y confirma los casos válidos. `09_p03_comprobar.sql` verifica los estados e historiales en otra conexión.
+
+| Caso | Resultado esperado |
+| --- | --- |
+| G03-P03-V | Retirar la 73011 y promover la 73013. La 73012 conserva el primer lugar y registra por qué se omitió. El cambio válido deja la 73104 vinculada a la 73021, ambas con eventos en el mismo instante. |
+| G03-P03-I | Rechazar el retiro y el cambio en el extremo final de sus ventanas. Rechazar también el destino de otro curso, el destino lleno y el choque de horario. Cada cambio fallido conserva la matrícula original. |
+| G03-P03-L | Con ingreso simultáneo, conservar las posiciones 1 y 2 según el identificador de solicitud. En el grupo 7308 se retira la matrícula vigente, queda el candidato inelegible en espera y el cupo sigue libre. |
+
+### 12.2. Competencia por el último cupo
+
+Abra tres conexiones `psql` a la base de prueba. Al comenzar, el grupo 7307 tiene capacidad 1, ninguna matrícula activa y dos solicitudes en espera.
+
+1. En A ejecute `\i /workspace/pruebas/p03_concurrencia_a.sql`. Devuelve 73072 y mantiene su transacción abierta.
+2. En B ejecute `\i /workspace/pruebas/p03_concurrencia_b.sql`. B espera el desbloqueo de A.
+3. Desde la tercera sesión, observe el bloqueador:
+
+   ```sql
+   SELECT b.pid, b.wait_event_type, b.wait_event, a.pid AS pid_bloqueador
+   FROM pg_stat_activity b
+   JOIN pg_stat_activity a ON a.pid = ANY(pg_blocking_pids(b.pid))
+   WHERE b.datname = current_database()
+     AND b.application_name = 'g03-p03-b' AND a.application_name = 'g03-p03-a';
+   ```
+
+4. Ejecute `COMMIT;` en A. B tiene que devolver `NULL` por falta de cupo y confirmar.
+5. En la tercera sesión ejecute `\i /workspace/pruebas/p03_concurrencia_comprobar.sql`. El estado esperado es una sola promoción. La solicitud 73072 queda matriculada, la 73073 permanece en espera y solo se ocupa un cupo.
+
+Consulte los [resultados observados](../evidencias/Resultados.md#12-aceptación-de-g03-p03).
+
+## 13. Pruebas de aceptación de G03-P01
+
+### 13.1. Preparación y casos secuenciales
+
+Desde `final-project/grupo-03`, cree una base de pruebas nueva con un nombre disponible y ejecute los siguientes scripts:
+
+```powershell
+$baseP01 = 'universidad_horizonte_p01_prueba_01'
+docker compose exec -T db createdb -U bd1 -T template0 $baseP01
+if ($LASTEXITCODE -ne 0) { throw 'No se creó la base nueva de P01.' }
+
+$archivosP01 = @(
+    'sql/01_esquema_base.sql',
+    'sql/02_datos_base.sql',
+    'sql/03_esquema_relaciones.sql',
+    'sql/04_datos_relaciones.sql',
+    'sql/05_integridad_avanzada.sql',
+    'sql/06_resolver_matricula.sql',
+    'sql/07_gestionar_matricula.sql',
+    'sql/08_gestionar_oferta.sql',
+    'pruebas/04_p02_preparacion.sql',
+    'pruebas/10_p01_preparacion.sql',
+    'pruebas/11_p01_aceptacion.sql',
+    'pruebas/12_p01_comprobar.sql'
+)
+foreach ($archivoP01 in $archivosP01) {
+    docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U bd1 -d $baseP01 -f "/workspace/$archivoP01"
+    if ($LASTEXITCODE -ne 0) { throw "Falló $archivoP01." }
+}
+```
+
+| Caso | Resultado esperado |
+| --- | --- |
+| G03-P01-V | Publicar 7401 con dos docentes y dos bloques. Aumentar su capacidad de 2 a 3 con dos matrículas vigentes. Cerrar y reabrir con responsable, fecha y motivo. Cancelar 7403 preservando la matrícula 74101 y rechazar la nueva solicitud 74104. |
+| G03-P01-I | Rechazar aula traslapada, docente responsable ausente, bloque presencial sin espacio, grupo sin bloques, edición de oferta cancelada y cambio sin motivo. La lectura posterior verifica que las publicaciones fallidas no dejaron grupos, docentes, bloques ni eventos. |
+| G03-P01-L | Publicar un bloque no presencial sin espacio y dos bloques de grupos distintos que comparten aula y tienen franjas contiguas. Rechazar una reducción por debajo de la ocupación y conservar capacidad y matrículas. Si un lote de ventanas se solapa, no registrar ninguna de las ventanas del lote. |
+
+### 13.2. Conflictos concurrentes de aula y cupo
+
+Abra tres conexiones `psql` a la base de prueba. Repita esta secuencia para `aula` y luego para `cupo`, sustituyendo el nombre del caso en las rutas:
+
+1. En A ejecute `\i /workspace/pruebas/p01_aula_a.sql` o `\i /workspace/pruebas/p01_cupo_a.sql`. Deje abierta la transacción.
+2. En B ejecute `\i /workspace/pruebas/p01_aula_b.sql` o `\i /workspace/pruebas/p01_cupo_b.sql`. Debe esperar a A.
+3. En la sesión observadora, compruebe el bloqueo:
+
+   ```sql
+   SELECT b.application_name AS en_espera, b.wait_event_type, b.wait_event,
+          a.application_name AS bloqueadora
+   FROM pg_stat_activity b
+   JOIN pg_stat_activity a ON a.pid = ANY(pg_blocking_pids(b.pid))
+   WHERE b.datname = current_database() AND b.application_name LIKE 'g03-p01-%-b';
+   ```
+
+4. Ejecute `COMMIT;` en A. B debe informar `uh_espacio_solapamiento` en el caso de aula y `uh_grupo_cupo` en el caso de cupo. Sus guiones capturan solo la restricción esperada.
+5. Después de ambos casos, ejecute `\i /workspace/pruebas/p01_concurrencia_comprobar.sql` en la tercera conexión. Debe persistir solo la reserva de A en el grupo 7409. El grupo 7404 debe conservar su capacidad 1 y su matrícula 74105.
+
+[Resultados observados](../evidencias/Resultados.md#13-aceptación-de-g03-p01)

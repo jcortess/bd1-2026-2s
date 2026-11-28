@@ -900,3 +900,61 @@ Por solicitud expresa del estudiante, las versiones corregidas fueron sometidas 
 El estudiante aprobó expresamente dos decisiones adicionales: exigir una evaluación motivada correspondiente al mismo instante efectivo cuando se omite a un candidato anterior en lista de espera, y conservar un instante efectivo compartido para representar el retiro y la nueva adjudicación de un cambio de grupo dentro de una misma transacción. Ambas decisiones se incorporaron a los mecanismos y a sus comprobaciones correspondientes.
 
 **Resultado de la validación:** los archivos fueron corregidos mediante las revisiones solicitadas y las decisiones aprobadas por el estudiante, y posteriormente examinados por inspección técnica y documental. El estudiante comunicó su incorporación manual.&#x20;
+
+## Interacción 06 — Implementación de G03-P02: resolución de matrícula
+
+### Prompt reformulado
+
+> Implementa el proceso G03-P02 del proyecto Universidad Horizonte en PostgreSQL 17.11. Utiliza como referencias el enunciado general, el anexo de matrícula del Grupo 03, el modelo físico consolidado y los scripts de instalación e integridad `01` a `05`. Ajusta la implementación a los criterios AC-G03-P02-01 a AC-G03-P02-04.
+>
+> Diseña una operación que reciba los identificadores de la solicitud, la admisión y el grupo, con la posibilidad de indicar un instante de evaluación y adjuntar autorizaciones de excepción. La operación debe evaluar la admisión activa, la ventana de matrícula, el estado de la oferta y la versión del plan aplicable. Comprueba los requisitos mediante aprobación previa, reconocimiento académico o matrícula de un correquisito en el mismo periodo. Acota cada excepción al requisito de la solicitud e identifica al autorizador y el motivo.
+>
+> Determina si la solicitud queda matriculada, rechazada o en espera. Registra el resultado, su motivo, la versión evaluada y la posición de espera cuando corresponda. Comprueba los choques de horario y las matrículas duplicadas por estudiante, incluso si proceden de admisiones distintas. Reutiliza el mecanismo de bloqueo existente para evitar el sobrecupo cuando dos sesiones compiten por el último espacio. Conserva la coherencia entre la decisión, sus autorizaciones y el historial ante fallos o reintentos.
+>
+> Entrega los scripts SQL, una consulta para inspeccionar los resultados y guiones reproducibles que comprueben el estado persistido después de confirmar. Incluye casos de aceptación, rechazo, espera, límites de la ventana, fallo de una operación compuesta y concurrencia. Documenta cómo se ejecuta el proceso y distingue los resultados esperados de los observados. Limita el alcance a G03-P02.
+
+### Aporte incorporado y decisiones técnicas
+
+Se utilizó ChatGPT en modo Work para revisar el anexo y el SQL existente, proponer la implementación de `sql/06_resolver_matricula.sql` y preparar los guiones de prueba. La solución incorpora la función `uh_resolver_matricula` y la vista `uh_decisiones_matricula`. La función comparte la comprobación curricular con la validación histórica y reutiliza los triggers de auditoría del grupo.
+
+El diseño toma el bloqueo transaccional existente antes de leer el cupo. La posición de espera se asigna únicamente cuando la solicitud cumple las condiciones de matrícula y el grupo está lleno. El historial conserva la decisión inicial y permite devolverla ante un reintento con el mismo identificador y contexto. Los fallos de escritura se comprueban con un escenario que fuerza el rechazo de una autorización y verifica la ausencia de efectos parciales.
+
+### Verificación y estado
+
+Se contrastó la implementación con el anexo y se comprobó la aplicación del parche en una copia de trabajo. El 28 de noviembre de 2026 se ejecutaron los guiones en PostgreSQL 17.11 sobre una base de pruebas independiente. Las aserciones comprobaron 17 decisiones persistidas, sus motivos, las versiones de plan, la autorización, el historial y la ocupación. En el escenario concurrente se observó un bloqueo entre sesiones y se confirmó que el último cupo produjo una matrícula y una solicitud en espera. Los comandos de reproducción están en [Pruebas](pruebas/Pruebas.md#11-pruebas-de-aceptación-de-g03-p02) y los resultados medidos constan en [Evidencias](evidencias/Resultados.md#11-aceptación-de-g03-p02).
+
+## Interacción 07 — Implementación y verificación de G03-P03
+
+### Prompt reformulado
+
+> Implementa y valida el proceso G03-P03 de Universidad Horizonte en PostgreSQL 17.11. Utiliza como referencias el anexo del Grupo 03, el modelo físico y la lógica de matrícula de G03-P02. Cubre los criterios AC-G03-P03-01 a AC-G03-P03-04.
+>
+> Implementa el retiro dentro de su ventana y la promoción ordenada de la primera persona elegible tras quedar un cupo disponible. Reevalúa las condiciones de matrícula, documenta el motivo de cada omisión y conserva el estado de espera si la persona sigue siendo inelegible. Define un desempate estable y demuestra qué ocurre cuando nadie puede ocupar la plaza.
+>
+> Implementa un cambio a otro grupo del mismo curso y periodo que conserve el vínculo con la matrícula original. Vuelve a validar la ventana, el cupo y el horario. Confirma juntas las escrituras del cambio y comprueba que un fallo preserve la matrícula de origen. Usa dos sesiones de PostgreSQL para verificar que una sola promoción pueda ocupar el último cupo. Incluye guiones reproducibles y documenta los resultados observados.
+
+### Aporte incorporado y decisiones técnicas
+
+Se utilizó ChatGPT en modo Work para contrastar la implementación con el anexo y preparar las funciones `uh_retirar_matricula`, `uh_promover_espera` y `uh_cambiar_grupo`. Las operaciones reutilizan el bloqueo transaccional y los controles de historial y elegibilidad del modelo. El retiro y la promoción se ejecutan por separado. El cambio utiliza una sola sentencia para retirar y adjudicar el destino con el mismo instante efectivo.
+
+### Verificación y estado
+
+El 28 de noviembre de 2026 se ejecutaron los guiones de P03 en PostgreSQL 17.11 sobre una base de prueba independiente. Se comprobaron cinco rechazos, incluidos el destino sin cupo y el choque con conservación de la matrícula original. También se verificaron una promoción que omitió a una persona inelegible, un cupo sin adjudicar cuando nadie era elegible y un cambio de grupo con antecedente. La prueba concurrente observó el bloqueo entre sesiones y el estado final confirmó una sola promoción. [Guiones](pruebas/Pruebas.md#12-pruebas-de-aceptación-de-g03-p03) · [Resultados](evidencias/Resultados.md#12-aceptación-de-g03-p03)
+
+## Interacción 08 — Implementación y verificación de G03-P01
+
+### Prompt reformulado
+
+> Implementa y valida el proceso G03-P01 de Universidad Horizonte en PostgreSQL 17.11. Utiliza el anexo del Grupo 03 y el esquema existente. Cubre los criterios AC-G03-P01-01 a AC-G03-P01-04.
+>
+> Implementa el registro atómico de ventanas y la publicación de un grupo con curso, periodo, sede, modalidad, cupo, docentes y bloques. Reutiliza los controles sobre espacios presenciales y traslapes, y documenta el tratamiento de franjas contiguas. Permite consultar el contexto, los horarios, los docentes y la ocupación de la oferta.
+>
+> Implementa la apertura, el cierre, la cancelación y el ajuste de capacidad con auditoría del valor anterior y nuevo, instante, motivo y responsable. Preserva las matrículas confirmadas cuando se cancele una oferta y rechaza una reducción que deje menos plazas que las ocupadas. Verifica los casos positivos, los rechazos sin efectos parciales y la competencia concurrente por un aula o por el cupo. Documenta la ejecución y los resultados persistidos.
+
+### Aporte incorporado y decisiones técnicas
+
+Se utilizó ChatGPT en modo Work para preparar las operaciones `uh_registrar_ventanas_periodo`, `uh_publicar_grupo` y `uh_modificar_oferta`, junto con la vista `uh_oferta_academica` y los guiones de aceptación. La implementación reutiliza el bloqueo de escritura y los triggers del modelo para validar aula, cupo e historial. Se adopta la cancelación como definitiva y el cierre como reversible.
+
+### Verificación y estado
+
+El 28 de noviembre de 2026 se ejecutaron las pruebas en PostgreSQL 17.11. La consulta posterior confirmó cuatro grupos de los casos secuenciales, ocho cambios de oferta y la conservación de la matrícula del grupo cancelado. Ocho rechazos se verificaron por código y restricción. En las pruebas concurrentes se observó el bloqueo entre sesiones y se confirmó una sola reserva del aula. La reducción de cupo se rechazó y la matrícula confirmada se conservó. [Guiones](pruebas/Pruebas.md#13-pruebas-de-aceptación-de-g03-p01) · [Resultados](evidencias/Resultados.md#13-aceptación-de-g03-p01)
