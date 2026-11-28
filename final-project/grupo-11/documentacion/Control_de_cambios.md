@@ -19,7 +19,7 @@ Caso Cooperativa valle verde
 | Caso | Cooperativa Valle Verde |
 | Versión de la segunda entrega | PENDIENTE |
 | Proyecto 1 (versión entregada) | `Proyecto_1_Bases-de-datos_Dilan-Sibaja-Ugalde_1.docx` (portada: fecha de entrega 07/10/2026) |
-| Proyecto 1 (versión corregida) | `Proyecto_1_Bases-de-datos_Dilan-Sibaja-Ugalde_1_corregido.docx` (generada el 28/11/2026; solo cambian las secciones «Modelo relacional final» y «Diccionario de datos del modelo relacional») |
+| Proyecto 1 (versión corregida) | `Proyecto_1_Bases-de-datos_Dilan-Sibaja-Ugalde_1_corregido.docx`|
 | Observaciones docentes usadas | `Observaciones_modelo_relacional_y_conceptual.txt` |
 | Notas de cambios propios del estudiante usadas | `Cambios_realizados_por_el_estudiante.txt` |
 | Archivos SQL (Proyecto 1) | PENDIENTE |
