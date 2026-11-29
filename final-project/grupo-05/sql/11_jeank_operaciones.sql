@@ -847,7 +847,6 @@ DECLARE
     v_id_adopcion bigint;
     v_compatibilidad bigint;
     v_persona bigint;
-    v_solicitante bigint;
 BEGIN
     PERFORM _bloquear_alojamiento();
 
@@ -911,29 +910,8 @@ BEGIN
         p_fecha_entrega
     );
 
-    SELECT solicitante_id
-    INTO v_solicitante
-    FROM solicitud_adopcion
-    WHERE id_solicitud = v_reserva.solicitud_id;
-
-    IF NOT COALESCE(
-        v_solicitante = ANY(p_responsables),
-        false
-    ) THEN
-        RAISE EXCEPTION USING
-            ERRCODE = 'P3033',
-            MESSAGE = 'El solicitante debe figurar entre los responsables';
-    END IF;
-
-    FOREACH v_persona IN ARRAY p_responsables
-    LOOP
-        PERFORM _exigir_persona_sin_restriccion(
-            v_persona,
-            p_fecha_entrega
-        );
-    END LOOP;
-
     -- Registrar la adopcion.
+    -- El trigger de ADOPCION comprueba la restriccion del solicitante.
 
     INSERT INTO adopcion (
         clave_operacion,
@@ -959,7 +937,7 @@ BEGIN
     )
     RETURNING id_adopcion INTO v_id_adopcion;
 
-    -- Registrar responsables del animal adoptado.
+    -- Registrar responsables del tramite, cuya identidad valida la FK a PERSONA.
 
     FOREACH v_persona IN ARRAY p_responsables
     LOOP
@@ -1615,8 +1593,6 @@ RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = pg_catalog, huellas, pg_temp
 AS $$
-DECLARE
-    v_fecha_entrega timestamptz;
 BEGIN
     PERFORM _bloquear_alojamiento();
 
@@ -1625,22 +1601,6 @@ BEGIN
             ERRCODE = 'P3064',
             MESSAGE = 'No se permite alterar los responsables historicos';
     END IF;
-
-    SELECT fecha_entrega
-    INTO v_fecha_entrega
-    FROM adopcion
-    WHERE id_adopcion = NEW.adopcion_id;
-
-    IF NOT FOUND THEN
-        RAISE EXCEPTION USING
-            ERRCODE = 'P3044',
-            MESSAGE = 'La adopcion asociada no existe';
-    END IF;
-
-    PERFORM _exigir_persona_sin_restriccion(
-        NEW.persona_id,
-        v_fecha_entrega
-    );
 
     RETURN NEW;
 END;

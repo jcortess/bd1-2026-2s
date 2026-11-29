@@ -88,7 +88,7 @@ La restricción provisional `zz_ingreso_adopcion_pendiente` fue retirada en `11_
 
 ## Integración vigente — 28 de noviembre de 2026
 
-La instalación completa se realiza en una base nueva mediante [15_instalar_proyecto_completo.sql](sql/15_instalar_proyecto_completo.sql), que invoca 09 y 14 y comprueba las 28 tablas. La ejecución integrada se verificó en PostgreSQL 16.16 con psql 16.16. No repetir los scripts individuales sobre una base ya instalada.
+La instalación completa se realiza en una base nueva mediante [15_instalar_proyecto_completo.sql](sql/15_instalar_proyecto_completo.sql), que invoca 09 y 14 y comprueba las 28 tablas. Jean Carlos verificó la primera integración en PostgreSQL y psql 16.16. El equipo volvió a ejecutar el paquete en 16.15. [Resultados de la entrega](evidencias/Resultados.md) No repetir los scripts individuales sobre una base ya instalada.
 
 | Dependencia | Implementación vigente | Evidencia / alcance |
 |---|---|---|
@@ -97,7 +97,7 @@ La instalación completa se realiza en una base nueva mediante [15_instalar_proy
 | Paula → reserva/adopción | FK a solicitud_animal, ingreso y compatibilidad concreta; consumo de `_exigir_compatibilidad` y disponibilidad vigente. | PJ-01, PJ-04, PJ-06, PJ-07. |
 | Reserva → adopción | Reserva exclusiva vigente por animal, contexto conservado, una adopción por reserva e ingreso. | PJ-02, PJ-05, PJ-10. |
 | Adopción → Jason | `formalizar_adopcion` llama a `_cerrar_etapa_alojamiento` dentro de la misma transacción. | PJ-04, PJ-07, PJ-11, PJ-12. |
-| Adopción → ingreso | FK `(adopcion_origen_id,animal_codigo)` y validación de finalización, cronología y circunstancia. | PJ-09: devolución voluntaria; recuperación no aislada. |
+| Adopción → ingreso | FK `(adopcion_origen_id,animal_codigo)` y validación de finalización, cronología y circunstancia. | PJ-09 verifica devolución voluntaria. IF04 verifica recuperación con receptor e inicial propios. |
 | Resultado de etapa → Jason | FK a ingreso, persona y organización externa; exclusión de adopción y comprobación diferida del cierre. | PJ-08: rechazo incompatible; PJ-17: traslado válido y cierre consistente; PJ-18: rechazo de traslado sin destino. |
 
 ### Transacciones y permisos
@@ -121,8 +121,8 @@ La existencia de las 28 tablas no implica cobertura de todas las categorías obl
 
 Se instaló 15 desde cero y se ejecutó [14_integracion_paula.sql](pruebas/14_integracion_paula.sql): 122 casos de su suite en modo completo y 18 casos PI. La tabla RESERVA real permaneció vacía al aprobar y valorar; la llamada explícita a `registrar_reserva` consumió solicitud/animal/ingreso/compatibilidad correctos. La formalización fallida conservó el estado previo y su reintento confirmó cierre consistente. Las dos FK clínicas se revalidaron con contextos existentes. Las carreras de solicitud se repitieron con observación real de bloqueo. [Resultado actual](evidencias/Resultados_Paula.md).
 
-La auditoría 16 comprobó 28 tablas, inicial y recepción por contexto, coherencia de cierres y ausencia de escritura directa operativa; el diccionario y el diagrama concuerdan con 194 atributos y 62 FK. Se conservó el código de producción compartido. La aprobación humana del diseño/defensa no se infiere de esta ejecución. Las pruebas declarativas aún pendientes de los otros bloques se señalan con responsable en la matriz.
+La auditoría 16 comprobó 28 tablas, inicial y recepción por contexto, coherencia de cierres y ausencia de escritura directa operativa; el diccionario y el diagrama concuerdan con 194 atributos y 62 FK. Se conservó el código de producción compartido. La aprobación humana del diseño/defensa no se infiere de esta ejecución. Esa revisión precede a la regresión completa de Jason y a las pruebas IF01–IF04. [Resultados de la entrega](evidencias/Resultados.md)
 
-### Decisión compartida D-INT-01 por revisar con Jean Carlos
+### Decisión compartida D-INT-01
 
-P1 §4.5/§5.8 distingue al adoptante principal (derivado de SOLICITUD_ADOPCION.solicitante_id) de las personas responsables del trámite en ADOPCION_RESPONSABLE. La operación actual de Jean Carlos exige además que el solicitante aparezca en `p_responsables` (P3033), y algunos textos de su bloque los llaman «responsables adoptivos». Esa condición adicional está implementada y la revisión la respetó; no se atribuye a una aprobación conjunta ni se modifica unilateralmente. El equipo debe revisar su fundamento y mantener separados adoptante, responsable de entrega y responsables del trámite al defender el modelo. El diccionario usa la descripción neutral «persona registrada como responsable de la formalización» y no infiere un rol de adoptante por la FK. No es un fallo PostgreSQL demostrado por estas pruebas, sino una interpretación de negocio pendiente de revisión humana por el responsable del proceso.
+P1 §4.5/§5.8 y RN-21 distinguen al adoptante principal, derivado de SOLICITUD_ADOPCION.solicitante_id, del responsable de entrega y de las personas que tramitan la formalización. La consolidación retira P3033. La operación requiere al menos un responsable de trámite con FK a PERSONA. El trigger de ADOPCION sigue comprobando la restricción vigente del solicitante. IF02 formaliza con las tres personas distintas, rechaza con P3015 mientras el adoptante está restringido y confirma al terminar la restricción. IF03 verifica la cardinalidad mínima diferida. [Prueba](pruebas/17_integridad_entrega.sql) · [Resultado](evidencias/Resultados.md)

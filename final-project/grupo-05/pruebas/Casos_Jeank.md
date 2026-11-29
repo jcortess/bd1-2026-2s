@@ -144,3 +144,5 @@ Los ocho casos fueron ejecutados en `huellas_g05_cobertura`.
 Evidencia: [Ejecución de cobertura adicional](../evidencias/Ejecucion_Jeank_Cobertura.md).
 
 Total acumulado: 33 casos distintos ejecutados satisfactoriamente.
+
+La consolidación repitió esas suites y agregó [IF01–IF04](17_integridad_entrega.sql) para separar roles en la adopción y comprobar identidad, referencias, dominios, cierres diferidos y recuperación. El [orden del paquete](../README.md#orden-de-verificación-del-paquete) identifica la base de cada secuencia. [Resultados revalidados](../evidencias/Resultados.md)

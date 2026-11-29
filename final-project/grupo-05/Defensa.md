@@ -40,12 +40,12 @@ Presentar los tres integrantes, la rama `grupo-05`, el alcance de G05-P01 a G05-
 | Segmento | Demostración |
 |---|---|
 | Modelo | Mostrar INGRESO, ESTANCIA, UBICACION y las claves de contexto; explicar actores y oferta histórica. |
-| Caso válido | Ejecutar `pruebas/01_bloque_jason.sql` en una base preparada para Jason; consultar `ubicacion_actual`, `historial_alojamiento` y `ocupacion_actual`. |
+| Caso válido | Instalar 15 en la base independiente para P01 y ejecutar `pruebas/01_bloque_jason.sql`; consultar `ubicacion_actual`, `historial_alojamiento` y `ocupacion_actual`. |
 | Rechazo y atomicidad | Explicar el rechazo por cupo o estancia esperada incorrecta y comprobar que el origen no se pierde. |
 | Concurrencia | Preparar `pruebas/concurrencia/00_preparacion.sql`; ejecutar A/B de cupo (01/02), observar con 05 y `-v caso=cupo`, confirmar A y comprobar P1014. Repetir con 03/04 y `-v caso=animal`, comprobar P1006. Ejecutar 06 al terminar ambas carreras. |
 | Integración | Explicar `_bloquear_alojamiento()` y `_cerrar_etapa_alojamiento()` como primitivas privadas reutilizadas por P03. |
 
-Usar los comandos del [README](README.md) para instalar el bloque aislado de Jason y reproducir sus carreras. No mezclar datos de las suites de distintos integrantes en una misma base sin una preparación comprobada.
+Usar el [orden de verificación](README.md#orden-de-verificación-del-paquete) para reproducir las carreras de P01 sobre las 28 tablas. [Resultados de la entrega](evidencias/Resultados.md)
 
 ## Participación de Jean Carlos · G05-P03
 
@@ -58,7 +58,7 @@ Usar los comandos del [README](README.md) para instalar el bloque aislado de Jas
 | Clínica y seguimiento | Ejecutar 11; explicar PC-06 (FK contextual, 23503), PC-07 (vínculo válido), seguimientos PS-01 a PS-05 y PP-01 (42501). Las aplicaciones PC-01 a PC-05 se demuestran en 09. |
 | Atomicidad | Ejecutar 08 y 12; mostrar PJ-11, rechazo P1006 por estancia incorrecta, estado posterior sin efectos parciales y reintento válido. |
 | Concurrencia | En otra base nueva, preparar 05 y ejecutar las sesiones independientes descritas abajo. Mostrar espera real, rechazo P3021 y una sola reserva vigente. |
-| Límites | Distinguir 25 casos identificados de cobertura exhaustiva; explicar los escenarios sin evidencia aislada señalados en la matriz. |
+| Límites | Explicar el reparto de roles en IF02 y la recuperación de IF04. Consultar en la matriz las variantes que quedaron fuera del ensayo. |
 
 ### Comandos de ensayo de Jean Carlos (PowerShell)
 

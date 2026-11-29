@@ -1,6 +1,6 @@
 # Huellas Seguras · Grupo 05
 
-IC-4301 Bases de Datos I · Segunda entrega · Consolidación integrada 2.1, revisión de Paula.
+IC-4301 Bases de Datos I · Segunda entrega · Consolidación del equipo.
 
 | Integrante | Responsabilidad de la segunda entrega |
 |---|---|
@@ -8,11 +8,22 @@ IC-4301 Bases de Datos I · Segunda entrega · Consolidación integrada 2.1, rev
 | María Paula Romero Garro | G05-P02, reportes, evaluaciones y diagnósticos, solicitudes y compatibilidad |
 | Jean Carlos Segura Vargas | G05-P03, indicaciones y aplicaciones, reserva, adopción y cierre |
 
-**Estado integrado 2.1 (28 de noviembre de 2026):** 28 tablas físicas: nueve de Jason, diez de Paula (incluida la ampliación de compatibilidad) y nueve de Jean Carlos. Se conservan las 27 relaciones originales de P1. Los tres procesos están implementados; la FK contextual de adopción de origen sustituye el bloqueo provisional de reingreso. La cobertura de pruebas y sus límites se detallan en la [matriz de integridad](modelo/Matriz_Integridad.md) y en [Integración](Integracion.md).
+**Estado al 28 de noviembre de 2026.** Los tres procesos están implementados en 28 tablas físicas. Se conservan las 27 relaciones de Proyecto 1 y se añade la compatibilidad animal–hogar. La FK contextual de adopción reemplaza el bloqueo provisional del reingreso. La ejecución final y los registros de cada integrante se consultan desde [Resultados de la entrega](evidencias/Resultados.md).
+
+## Archivos de la entrega
+
+| Contenido | Archivos |
+|---|---|
+| Requisitos oficiales | [Enunciado general](../README.md), [anexo del Grupo 05](05_Grupo_05_Refugio.md) y [especificación de cambios](../Control_de_Cambios_Especificacion.md). Los criterios AC del anexo orientan la revisión de cada proceso. |
+| Modelo y reglas | [Modelo relacional](modelo/Modelo_Relacional.md), [diagrama](modelo/Diagrama_Relacional.md), [diccionario](modelo/Diccionario_Datos.md), [matriz de integridad](modelo/Matriz_Integridad.md), [procesos](Procesos_Negocio.md) e [integración](Integracion.md). |
+| SQL y comprobación | `sql/` contiene el esquema, los datos ficticios, las operaciones y consultas. `pruebas/` contiene preparación, aserciones y sesiones concurrentes. [Resultados](evidencias/Resultados.md) enlaza los guiones y evidencias detalladas. |
+| Control, IA y defensa | [Control de cambios](Control_de_Cambios.md), [uso de IA](Uso_de_IA.md) y [defensa](Defensa.md). El equipo debe incorporar el enlace al video accesible y sus minutajes reales. |
+
+El enunciado general §§3, 7 y 9 exige un paquete organizado y un modelo, diccionario y trazabilidad consolidados en Markdown. Las evidencias deben ser identificables por operación y consulta. El formato permite conservar registros por integrante dentro del paquete. La ejecución se entrega como archivos SQL reproducibles.
 
 ## Instalación completa recomendada
 
-Validada con PostgreSQL y psql 16.16 en Windows, base UTF-8, extensión `btree_gist` y zona `America/Costa_Rica`. Desde `final-project/grupo-05`, en PowerShell, elegir un nombre de base nuevo y libre. No eliminar bases existentes. El instalador requiere permisos de creación de base, rol y extensión.
+La consolidación se ejecutó con PostgreSQL y psql **16.15 en Docker**. Las ejecuciones anteriores de 16.16 para Jean Carlos y 18.6 para Paula permanecen identificadas en su evidencia. Se usa UTF-8, la extensión `btree_gist` y la zona `America/Costa_Rica` para las lecturas de prueba. Desde `final-project/grupo-05`, elegir un nombre libre para cada base. El instalador requiere permisos de creación de base, rol y extensión.
 
 ```powershell
 $pg = "C:\Program Files\PostgreSQL\16\bin"
@@ -23,6 +34,33 @@ $base = 'huellas_g05_completo_demo'
 ```
 
 El instalador 15 invoca 09 (Jason y Paula) y 14 (Jean Carlos), y comprueba las 28 tablas. No ejecutar nuevamente los instaladores parciales ni `sql/integracion/01_adopcion_origen.sql` sobre esta base. Los antecedentes son ficticios. Las instrucciones históricas siguientes permiten reproducir los bloques aislados; utilizar bases independientes para evitar interferencias entre sus datos de prueba.
+
+## Orden de verificación del paquete
+
+Instalar 15 desde cero **en cada fila**. Los nombres abreviados de la tabla son los prefijos de los archivos en `pruebas/`. Ejecute cada lista en ese orden y con `ON_ERROR_STOP=1`. Los rechazos previstos se manejan dentro de los guiones. Los casos que confirman cambios requieren una base nueva al repetirlos.
+
+| Base independiente | Guiones después de instalar 15 |
+|---|---|
+| P01 integrado | `01_bloque_jason.sql` → preparación, sesiones y verificación de [P01](#repetir-las-dos-carreras) → `16_auditoria_modelo_paula.sql`. |
+| P02 e integración | `14_integracion_paula.sql` (ya incluye 02 y 03) → `04_consultas_paula.sql` → preparación, sesiones y verificación de [P02](#dos-sesiones-concurrentes-de-paula) → `16_auditoria_modelo_paula.sql`. |
+| P03 secuencial | 05 → 09 → 06 → 10 → 07 → 11 → 08 → 12. [Comando exacto](#pruebas-secuenciales-y-atomicidad). |
+| Cobertura complementaria de P03 | 05 → 09 → 06 → 07 → 13. La preparación 08 y la prueba 12 cierran la etapa que necesita 13, por eso tienen otra base. [Comando exacto](#pruebas-adicionales-de-cobertura). |
+| P03 concurrente | `05_preparacion_jeank.sql` y [sesiones de reserva](#concurrencia-de-reservas-pj-10). |
+| Integridad de la entrega | `05_preparacion_jeank.sql` → `17_integridad_entrega.sql` → `16_auditoria_modelo_paula.sql`. |
+
+Alternativa en Docker Desktop desde la carpeta del grupo. Esta instancia de prueba no publica puertos. Cambie `$base` y ejecute `createdb` y el instalador por cada fila. Para la sesión A de cada carrera, use `docker exec -it` donde el guion espera Intro.
+
+```powershell
+$grupo = (Get-Location).Path
+$cont = 'huellas-g05-demo'
+$base = 'huellas_g05_integridad_demo'
+docker run -d --name $cont -e POSTGRES_HOST_AUTH_METHOD=trust --mount "type=bind,source=$grupo,target=/g05,readonly" postgres@sha256:0cefaabd882e42bcb2a2f3dc56d3ce4770560ba62fd7f197f1a2e008fd5731ab
+docker exec $cont pg_isready -U postgres
+# Cuando acepte conexiones
+docker exec $cont createdb -U postgres -T template0 -E UTF8 $base
+docker exec $cont psql -X -v ON_ERROR_STOP=1 -U postgres -d $base -f /g05/sql/15_instalar_proyecto_completo.sql
+docker exec $cont psql -X -v ON_ERROR_STOP=1 -U postgres -d $base -f /g05/pruebas/05_preparacion_jeank.sql -f /g05/pruebas/17_integridad_entrega.sql -f /g05/pruebas/16_auditoria_modelo_paula.sql
+```
 
 ## Instalación histórica del bloque de Jason en una base nueva
 
@@ -274,4 +312,4 @@ Resultados: **140 casos** (113 rechazos previstos, 27 aserciones de datos), dos 
 - [Instalación](evidencias/Ejecucion_Paula_Integracion_Instalacion.md), [suite integrada](evidencias/Ejecucion_Paula_Integracion.md), [concurrencia](evidencias/Ejecucion_Paula_Integracion_Concurrencia.md) y [auditoría](evidencias/Ejecucion_Paula_Integracion_Auditoria.md).
 - [Regresión aislada de 09](evidencias/Ejecucion_Paula_Regresion_Aislada_20261128.md).
 
-La matriz ya incorpora la evidencia PJ-13…PJ-18/PC-08/PC-09 aportada por Jean Carlos y elimina los pendientes que esos casos resolvieron. Conserva las categorías de su bloque todavía sin prueba específica, con responsable. El guion histórico de Jason espera en I10 un bloqueo provisional ya retirado y se mantiene para su instalación aislada; no se declara nueva regresión completa de Jason sobre 28 tablas. La defensa y la revisión humana del equipo siguen pendientes; la automatización no las sustituye.
+Al publicar esa revisión todavía se usaba únicamente I10 aislado para la regresión de Jason. El guion actual comprueba ambos esquemas y ya se ejecutó con el modelo completo. La [consolidación del equipo](evidencias/Resultados.md) revalida también las suites de Paula y Jean Carlos y añade comprobaciones de integridad. La defensa conserva su propio [índice y requisitos](Defensa.md).

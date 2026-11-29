@@ -1,5 +1,7 @@
 # Resultados ejecutados · Paula · G05-P02
 
+Registro de las ejecuciones de Paula. La comprobación del paquete después de incorporar sus resultados está en [Resultados de la entrega](Resultados.md).
+
 ## Revisión vigente de integración · 28-11-2026
 
 La parte de Paula se revalidó sobre el esquema completo de **28 tablas, 194 atributos y 62 FK**, partiendo del commit de Jean Carlos `9373325`. Se conservaron sin cambios las tablas y rutinas de producción de los tres bloques. El instalador completo 15 terminó con salida cero en la base nueva `huellas_g05_paula_integracion_20261128_a`, PostgreSQL/psql **18.6**, Ubuntu/WSL, UTF-8 y `America/Costa_Rica`. La ejecución de Jean Carlos en 16.16 se mantiene como evidencia distinta; esta intervención no afirma una nueva ejecución en 16.16.
@@ -20,11 +22,11 @@ La parte de Paula se revalidó sobre el esquema completo de **28 tablas, 194 atr
 
 Las acciones, precondiciones, esperados, observados y cierre de cada situación adicional están en [Casos integrados de Paula](../pruebas/Casos_Paula.md#integración-de-paula-sobre-las-28-tablas). En los fixtures reversibles se capturan datos antes de ROLLBACK y se verifica su restauración; las operaciones de solicitud, reserva y entrega tienen COMMIT seguido de lecturas. Las consultas finales de auditoría se ejecutaron en otra conexión.
 
-**Pendientes que no se presentan como trabajo de Paula terminado:** el equipo debe ensayar/grabar la defensa, revisar humanamente el diseño y publicar solo con autorización. La [matriz](../modelo/Matriz_Integridad.md#pendientes-delimitados-después-de-la-revisión-de-paula) conserva las categorías declarativas del bloque de Jean Carlos todavía sin prueba específica; él debe aportar esa evidencia y Jason adaptar su regresión completa si se quiere ejecutar sobre las 28 tablas. I10 de Jason sigue siendo histórico porque espera la restricción provisional retirada. Sus archivos no se modificaron unilateralmente. No se afirma que se hayan repetido ahora los 33 casos completos de Jean Carlos ni toda la regresión de Jason: sí se ejecutó el recorrido compartido documentado arriba.
+El alcance de esta ejecución fue la suite de Paula y el recorrido compartido anterior. La consolidación posterior ejecutó la regresión completa de Jason, las secuencias de Jean Carlos y las nuevas comprobaciones de integridad. [Resultados de la entrega](Resultados.md) · [Matriz actualizada](../modelo/Matriz_Integridad.md#cobertura-comprobada-en-la-consolidación-del-equipo)
 
 Reproducción actual: [README, cierre de integración de Paula](../README.md#cierre-de-integración-de-paula-28-11-2026). Cambios de esta revisión: pruebas 02/04, nuevos guiones 14/16, consolidación documental y cinco evidencias nuevas; no se cambió ningún archivo de `sql/`, ni las pruebas de Jason o de Jean Carlos. No se hizo commit, push, merge ni PR.
 
-La revisión compartida [D-INT-01](../Integracion.md#decisión-compartida-d-int-01-por-revisar-con-jean-carlos) queda explícita: P3033 exige que el solicitante aparezca entre los responsables de formalización, mientras el modelo original distingue ambos roles. Se conservó la implementación de Jean Carlos y se dejó a su revisión humana el fundamento de esa condición adicional; las pruebas técnicas no equivalen a aprobarla.
+La revisión de Paula conservó P3033, que exigía incluir al solicitante entre los responsables. La consolidación posterior resolvió [D-INT-01](../Integracion.md#decisión-compartida-d-int-01) conforme a P1 y revalidó la separación de roles en IF02.
 
 Verificación final de archivos: 14 modificados y siete nuevos, todos dentro de `final-project/grupo-05/`; documentación UTF-8, enlaces locales existentes y archivos menores de 1 MiB. `git diff --check` sin errores. Rama `grupo-05`, HEAD `9373325728171482e268f701086a0a6ce7fff024`, divergencia local/remota 0/0; `main` conserva `c1bbe678949fceff811211ac45a209393935f065`. El cotejo final de códigos confirmó 140 casos esperados/observados únicos y 120 en la base aislada. No se modificó Lab03 ni se prepararon cambios en el índice de Git.
 

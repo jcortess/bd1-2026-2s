@@ -110,4 +110,20 @@ Se reutilizan sin editar los scripts productivos 01–15 y las sesiones `pruebas
 
 ### Cobertura y pendientes de cierre
 
-La matriz vigente conserva 27 originales más compatibilidad, sin pérdidas ni sustitutos externos. P02 y su consumo desde P03 están revalidados, incluida aprobación sin reserva real automática. Los 33 casos Jeank siguen siendo evidencia de Jean Carlos; sus ocho casos adicionales no se cuentan como nuevos otra vez. El guion histórico de Jason no se ejecutó íntegro sobre 28 tablas porque I10 espera una restricción retirada: la adaptación queda a su cargo. Jean Carlos aporta las categorías declarativas aún sin evidencia específica y Paula consolida después sus resultados. El ensayo/revisión humana, grabación sin cortes, enlace y minutajes quedan pendientes del equipo; no se realizan publicaciones Git en esta revisión.
+La revisión de Paula conservó 27 originales y compatibilidad, verificó el consumo de P02 por P03 y mantuvo el guion aislado de Jason. Sus pendientes de integración se revisaron en la consolidación siguiente.
+
+## Consolidación final del equipo · 28-11-2026
+
+La versión parte de `cc00387`, que incluye los commits de Jason, Paula y Jean Carlos. Consulta el [inventario consolidado](modelo/Modelo_Relacional.md), la [matriz por relación](modelo/Matriz_Integridad.md) y los [resultados de la entrega](evidencias/Resultados.md).
+
+| ID y origen | Elemento y estado anterior | Cambio, justificación e impacto | Archivos y validación |
+|---|---|---|---|
+| INT-01 · P1 §4.5/§5.8, RN-21/24, D-INT-01. Corrección de regla | El adoptante se derivaba de la solicitud en el modelo, pero P3033 exigía incluirlo como tramitador y se aplicaba a los tramitadores la restricción de adopción personal. | El solicitante conserva su identidad y control de restricción al reservar y formalizar. El tramitador conserva su FK y el mínimo obligatorio. La firma y el cierre atómico se conservan. | [Operaciones](sql/11_jeank_operaciones.sql), [casos IF02/IF03](pruebas/17_integridad_entrega.sql) y [resultado](evidencias/Resultados.md#casos-añadidos-de-integridad). |
+| INT-02 · RN-23/25, AC de P01 y enunciado §§6–8. Regresión | I10 esperaba el bloqueo provisional, que el instalador completo sustituyó por el vínculo contextual. El cierre reversible I11 requería una inicial y fundamento compatibles en el esquema completo. | Se adapta el guion a cada instalación. En 28 tablas comprueba P3051, la FK validada, el fundamento de cierre y la nueva inicial. IF04 comprueba motivo, receptor y tipo con un origen real. | [Guion 01](pruebas/01_bloque_jason.sql), [guion 17](pruebas/17_integridad_entrega.sql) y [resultado](evidencias/Resultados.md). |
+| INT-03 · Enunciado §§4/7/9, RN-12/13/20–25. Cobertura y documentación | Los registros tenían cortes de instalación, datos y motores diferentes. Restaban comprobaciones declarativas de P03. | Una entrada común enlaza registros y conserva su alcance. El guion 17 comprueba identidad, referencia, dominios, historia, fronteras y restricciones diferidas. El orden de reproducción separa suites que mutan los mismos datos. | [README](README.md), [matriz](modelo/Matriz_Integridad.md), [resultado](evidencias/Resultados.md) y [guion 17](pruebas/17_integridad_entrega.sql). |
+
+### Reutilización sin modificación
+
+Se revalidaron los mecanismos de alojamiento de [SQL 02](sql/02_operaciones.sql) con M01–M11 y C1/C2. Las operaciones de solicitud y compatibilidad de [SQL 06](sql/06_paula_operaciones.sql) se revalidaron con P01–P16, PI y las carreras de decisión. La ejecución clínica conserva la rutina, las consultas y la referencia discriminada adaptadas de Lab03 en [SQL 11](sql/11_jeank_operaciones.sql) y [SQL 13](sql/13_jeank_consultas.sql), y la corrección A2 de las dos FK contextuales, verificadas por PC y PI. La modificación de formalización corresponde a INT-01. [Revalidación](evidencias/Resultados.md)
+
+El equipo debe enviar el PR y completar la grabación de [Defensa](Defensa.md).

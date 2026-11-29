@@ -1,5 +1,7 @@
 # Evidencia ejecutada · Bloque de Jason
 
+Registro de la ejecución aislada del 19 de noviembre. La regresión posterior de P01 sobre 28 tablas y la comparación de I10 están en [Resultados de la entrega](Resultados.md).
+
 El 19 de noviembre de 2026 se ejecutó la instalación en la base nueva `huellas_g05_jason_final`, en un contenedor aislado de Docker Desktop. `SELECT version()` devolvió PostgreSQL 16.15 sobre x86_64 Linux musl (Alpine). La codificación del servidor fue UTF-8. Se usó `psql -X` 16.15 y se mostraron los instantes en Costa Rica. Terminaron correctamente el esquema, las operaciones, los datos, las vistas, el guion secuencial y la comprobación final de las dos carreras. La semilla cargó 17 animales y 17 ingresos, con cero estancias. [Reproducción](../README.md)
 
 ## G05-P01 · Operaciones y lecturas después de confirmar

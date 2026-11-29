@@ -1,6 +1,8 @@
 \set ON_ERROR_STOP on
 SET search_path = huellas, pg_catalog;
 SET TIME ZONE 'America/Costa_Rica';
+SELECT to_regclass('huellas.adopcion') IS NOT NULL AS hay_adopcion,
+       to_regclass('huellas.evaluacion_salud') IS NOT NULL AS hay_salud \gset
 
 CREATE FUNCTION pg_temp.espera(p_caso text, p_sql text, p_estado text, p_restriccion text DEFAULT NULL)
 RETURNS void LANGUAGE plpgsql AS $$
@@ -260,19 +262,31 @@ SELECT pg_temp.espera('I09-prevision', $$UPDATE estancia SET fecha_inicio_previs
 SELECT pg_temp.espera('I09-actor', $$SELECT mover_animal(7,NULL,3,'2026-10-06',9999)$$,
     '23503', 'estancia_actor_entrada_id_fkey');
 
--- I10 | RN-23. Regreso requiere receptor y motivo. Con ambos presentes la
--- restricción de integración impide activar una referencia a una adopción ausente.
+-- I10 | RN-23. En instalación completa, el trigger valida el origen antes de
+-- los CHECK. El guion 17 prueba receptor y motivo con una adopción real.
+\if :hay_adopcion
+SELECT pg_temp.espera('I10-origen-inexistente', $$UPDATE ingreso SET circunstancia_ingreso='DEVOLUCION',
+    detalle_circunstancia='Motivo ficticio', adopcion_origen_id=90,receptor_devolucion_id=1 WHERE id_ingreso=7$$,
+    'P3051');
+SELECT pg_temp.comprueba('I10-FK contextual reemplaza el bloqueo provisional',
+    EXISTS (SELECT FROM pg_constraint WHERE conrelid = 'ingreso'::regclass
+        AND confrelid = 'adopcion'::regclass AND conname = 'ingreso_adopcion_origen_fk'
+        AND convalidated AND pg_get_constraintdef(oid) LIKE 'FOREIGN KEY (adopcion_origen_id, animal_codigo)%')
+    AND NOT EXISTS (SELECT FROM pg_constraint WHERE conrelid = 'ingreso'::regclass
+        AND conname = 'zz_ingreso_adopcion_pendiente'));
+\else
 SELECT pg_temp.espera('I10-receptor', $$UPDATE ingreso SET circunstancia_ingreso='DEVOLUCION',
     detalle_circunstancia='Motivo ficticio', adopcion_origen_id=90 WHERE id_ingreso=7$$,
     '23514', 'ingreso_receptor');
 SELECT pg_temp.espera('I10-motivo', $$UPDATE ingreso SET circunstancia_ingreso='RECUPERACION',
     adopcion_origen_id=90,receptor_devolucion_id=1 WHERE id_ingreso=7$$, '23514', 'ingreso_detalle');
-SELECT pg_temp.espera('I10-origen', $$UPDATE ingreso SET circunstancia_ingreso='DEVOLUCION',
-    detalle_circunstancia='Motivo ficticio', receptor_devolucion_id=1 WHERE id_ingreso=7$$,
-    '23514', 'ingreso_origen_adopcion');
 SELECT pg_temp.espera('I10-integracion', $$UPDATE ingreso SET circunstancia_ingreso='DEVOLUCION',
     detalle_circunstancia='Motivo ficticio', adopcion_origen_id=90,receptor_devolucion_id=1 WHERE id_ingreso=7$$,
     '23514', 'zz_ingreso_adopcion_pendiente');
+\endif
+SELECT pg_temp.espera('I10-origen', $$UPDATE ingreso SET circunstancia_ingreso='DEVOLUCION',
+    detalle_circunstancia='Motivo ficticio', receptor_devolucion_id=1 WHERE id_ingreso=7$$,
+    '23514', 'ingreso_origen_adopcion');
 SELECT pg_temp.espera('I10-receptor-no-aplica', $$UPDATE ingreso SET receptor_devolucion_id=1 WHERE id_ingreso=7$$,
     '23514', 'ingreso_receptor');
 SELECT pg_temp.comprueba('I10-FK del receptor validada en catálogo',
@@ -281,6 +295,10 @@ SELECT pg_temp.comprueba('I10-FK del receptor validada en catálogo',
 
 -- I11 | AC-01/03 y contrato con P03. El dueño prueba la primitiva en una
 -- transacción reversible, con salida y etapa cerradas en el mismo instante.
+\if :hay_adopcion
+INSERT INTO resultado_etapa (ingreso_id, tipo_resultado, fecha, circunstancias, responsable_id)
+VALUES (1, 'CUIDADO_PROLONGADO', '2026-10-20', 'Fundamento ficticio del cierre de etapa', 7);
+\endif
 SELECT _cerrar_etapa_alojamiento(1, :luna_externa, '2026-10-20', 7) AS estancia_cerrada \gset
 SELECT pg_temp.comprueba('I11-cierre y contexto dentro de la transacción',
     :estancia_cerrada = :luna_externa
@@ -291,7 +309,12 @@ SELECT pg_temp.comprueba('I11-cierre y contexto dentro de la transacción',
 SELECT pg_temp.espera('I11-etapa-cerrada', $$SELECT mover_animal(1,NULL,3,'2026-10-21',1)$$, 'P1004');
 INSERT INTO ingreso (animal_codigo,fecha_ingreso,lugar_ingreso,condicion_general,circunstancia_ingreso,detalle_circunstancia)
 VALUES ('HS-01','2026-10-20','Sede','En cuidado','OTRA','Continuación de cuidados') RETURNING id_ingreso AS nuevo_ingreso \gset
+\if :hay_salud
+INSERT INTO evaluacion_salud (animal_codigo, ingreso_id, tipo_evaluacion, fecha_evaluacion, observaciones)
+VALUES ('HS-01', :nuevo_ingreso, 'INICIAL', '2026-10-20', 'Evaluación de la nueva etapa ficticia');
+\endif
 SELECT mover_animal(:nuevo_ingreso,NULL,3,'2026-10-20',7) AS nueva_etapa \gset
+SET CONSTRAINTS ALL IMMEDIATE;
 SELECT pg_temp.comprueba('I11-nueva etapa en la frontera',
     EXISTS (SELECT FROM ubicacion_actual WHERE id_estancia=:nueva_etapa AND ingreso_id=:nuevo_ingreso
          AND animal_codigo='HS-01' AND fecha_inicio_real='2026-10-20')

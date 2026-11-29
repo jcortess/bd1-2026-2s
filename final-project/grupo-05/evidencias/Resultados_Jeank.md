@@ -1,6 +1,8 @@
 
 # Resultados del bloque de Jean Carlos
 
+Registro de las ejecuciones de su bloque y de la primera instalación completa. La nueva ejecución de P03 y las pruebas de separación de roles están en [Resultados de la entrega](Resultados.md).
+
 ## 1. Identificación
 
 - Proyecto: Refugio Huellas Seguras.
