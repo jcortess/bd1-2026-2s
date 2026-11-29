@@ -719,31 +719,30 @@ SELECT pg_temp.esperar_rechazo(
        VALUES (1004,4,12,102,'2026-07-04 10:00-06','matriculada')$$,
     'uh_grupo_cupo');
 
--- Una solicitud en espera no consume cupo y conserva posicion y motivo.
-INSERT INTO solicitud_matricula
-    (id_solicitud,id_admision,id_grupo,id_version_plan_evaluada,
-     fecha_solicitud,estado,razon_rechazo_espera,orden_espera)
-VALUES (2001,4,12,102,'2026-07-04 10:00-06','en_espera','Sin cupo',1);
-SET CONSTRAINTS ALL IMMEDIATE;
-SET CONSTRAINTS ALL DEFERRED;
-
--- En empate de ingreso a espera, id_solicitud determina el orden.
+-- La solicitud 2002 se registra primero, con posición posterior por su identificador.
 INSERT INTO estudiante VALUES ('UH-ALU4','Estudiante','Cuatro',NULL);
 INSERT INTO contacto_estudiante VALUES (604,'UH-ALU4','correo','alu4@example.test',TRUE);
 INSERT INTO admision VALUES (5,'UH-ALU4',1,102,DATE '2026-02-01','regular',TRUE);
+INSERT INTO solicitud_matricula
+    (id_solicitud,id_admision,id_grupo,id_version_plan_evaluada,
+     fecha_solicitud,estado,razon_rechazo_espera,orden_espera)
+VALUES (2002,5,12,102,'2026-07-04 10:00-06','en_espera','Sin cupo',2);
+SET CONSTRAINTS ALL IMMEDIATE;
+SET CONSTRAINTS ALL DEFERRED;
+
+-- En empate, la solicitud 2001 debe quedar antes aunque se registre después.
 SELECT pg_temp.esperar_rechazo(
-    'empate de espera con posicion repetida',
+    'empate de espera con prioridad invertida',
     $$INSERT INTO solicitud_matricula
       (id_solicitud,id_admision,id_grupo,id_version_plan_evaluada,
        fecha_solicitud,estado,razon_rechazo_espera,orden_espera)
-      VALUES (2002,5,12,102,'2026-07-04 10:00-06',
-              'en_espera','Sin cupo',1)$$,
+      VALUES (2001,4,12,102,'2026-07-04 10:00-06',
+              'en_espera','Sin cupo',3)$$,
     'uh_espera_orden');
 INSERT INTO solicitud_matricula
     (id_solicitud,id_admision,id_grupo,id_version_plan_evaluada,
      fecha_solicitud,estado,razon_rechazo_espera,orden_espera)
-VALUES (2002,5,12,102,'2026-07-04 10:00-06',
-        'en_espera','Sin cupo',2);
+VALUES (2001,4,12,102,'2026-07-04 10:00-06','en_espera','Sin cupo',1);
 SET CONSTRAINTS ALL IMMEDIATE;
 SET CONSTRAINTS ALL DEFERRED;
 

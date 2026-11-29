@@ -2,6 +2,7 @@
 
 BEGIN;
 SET LOCAL search_path TO public;
+SELECT pg_advisory_xact_lock(4301, 3);
 
 -- Los instantes ficticios usan UTC-06:00; se fija ese desplazamiento al obtener la fecha academica,
 -- sin depender del TimeZone de la sesion.
@@ -325,7 +326,11 @@ BEGIN
                 USING ERRCODE = '23514', CONSTRAINT = 'uh_solicitud_razon_historica';
         END IF;
         IF OLD.orden_espera IS NOT NULL
-           AND NEW.orden_espera IS DISTINCT FROM OLD.orden_espera THEN
+           AND NEW.orden_espera IS DISTINCT FROM OLD.orden_espera
+           AND (OLD.estado <> 'en_espera' OR NEW.estado <> 'en_espera'
+                OR NEW.orden_espera IS NULL
+                OR current_setting('universidad.reordenar_espera', TRUE)
+                   IS DISTINCT FROM OLD.id_grupo::TEXT) THEN
             RAISE EXCEPTION 'No se puede reescribir el orden historico de espera'
                 USING ERRCODE = '23514', CONSTRAINT = 'uh_espera_orden_inmutable';
         END IF;
@@ -630,6 +635,16 @@ CREATE OR REPLACE FUNCTION public.uh_estado_en_instante(
       AND h.tipo_evento = 'transicion'
       AND h.fecha_evento <= p_instante
     ORDER BY h.fecha_evento DESC,h.id_evento DESC
+    LIMIT 1;
+$$;
+
+-- Cada solicitud puede ingresar una sola vez a la cola.
+CREATE OR REPLACE FUNCTION public.uh_fecha_ingreso_espera(p_solicitud INTEGER)
+RETURNS TIMESTAMPTZ LANGUAGE sql STABLE AS $$
+    SELECT h.fecha_evento FROM public.historial_solicitud h
+    WHERE h.id_solicitud = p_solicitud
+      AND h.tipo_evento = 'transicion' AND h.estado_nuevo = 'en_espera'
+    ORDER BY h.fecha_evento DESC, h.id_evento DESC
     LIMIT 1;
 $$;
 
@@ -1253,59 +1268,23 @@ BEGIN
             USING ERRCODE='23514', CONSTRAINT='uh_espera_posicion_historica';
     END IF;
 
-    -- A igual instante, el evento de ingreso registrado primero tiene prioridad.
+    -- Las posiciones vigentes deben seguir el ingreso efectivo y, a igual fecha, la solicitud.
+    -- Tras salir de espera, se conserva la última posición registrada.
     IF EXISTS (
-        SELECT 1 FROM public.solicitud_matricula s1
-        JOIN public.solicitud_matricula s2 ON s1.id_solicitud < s2.id_solicitud
-        JOIN LATERAL (
-            SELECT h.fecha_evento AS fecha_espera, h.id_evento
-            FROM public.historial_solicitud h
-            WHERE h.id_solicitud = s1.id_solicitud
-              AND h.tipo_evento = 'transicion' AND h.estado_nuevo = 'en_espera'
-            ORDER BY h.fecha_evento DESC, h.id_evento DESC LIMIT 1
-        ) e1 ON TRUE
-        JOIN LATERAL (
-            SELECT h.fecha_evento AS fecha_espera, h.id_evento
-            FROM public.historial_solicitud h
-            WHERE h.id_solicitud = s2.id_solicitud
-              AND h.tipo_evento = 'transicion' AND h.estado_nuevo = 'en_espera'
-            ORDER BY h.fecha_evento DESC, h.id_evento DESC LIMIT 1
-        ) e2 ON TRUE
-        WHERE s1.id_grupo = s2.id_grupo
-          AND public.uh_estado_en_instante(s1.id_solicitud,
-                  GREATEST(e1.fecha_espera,e2.fecha_espera))='en_espera'
-          AND public.uh_estado_en_instante(s2.id_solicitud,
-                  GREATEST(e1.fecha_espera,e2.fecha_espera))='en_espera'
-          AND ((ROW(e1.fecha_espera, e1.id_evento)
-                < ROW(e2.fecha_espera, e2.id_evento)
-                AND s1.orden_espera >= s2.orden_espera)
-            OR (ROW(e2.fecha_espera, e2.id_evento)
-                < ROW(e1.fecha_espera, e1.id_evento)
-                AND s2.orden_espera >= s1.orden_espera))
+        SELECT 1
+        FROM (
+            SELECT s.orden_espera,
+                   lag(s.orden_espera) OVER (
+                       PARTITION BY s.id_grupo
+                       ORDER BY public.uh_fecha_ingreso_espera(s.id_solicitud), s.id_solicitud
+                   ) AS posicion_anterior
+            FROM public.solicitud_matricula s
+            WHERE s.estado = 'en_espera'
+        ) cola
+        WHERE cola.orden_espera <= cola.posicion_anterior
     ) THEN
         RAISE EXCEPTION 'Orden de espera contrario al ingreso de solicitudes'
-            USING ERRCODE = '23514', CONSTRAINT = 'uh_espera_orden';
-    END IF;
-
-    -- Cada omision de un candidato anterior exige evaluacion motivada en el mismo instante de la
-    -- promocion; no basta un evento antiguo.
-    IF EXISTS (
-        SELECT 1 FROM public.historial_solicitud h
-        JOIN public.solicitud_matricula s ON s.id_solicitud=h.id_solicitud
-        JOIN public.solicitud_matricula ant ON ant.id_grupo=s.id_grupo
-             AND ant.orden_espera<s.orden_espera
-        WHERE h.tipo_evento='transicion' AND h.estado_anterior='en_espera'
-          AND h.estado_nuevo='matriculada'
-          AND public.uh_estado_en_instante(ant.id_solicitud,h.fecha_evento)='en_espera'
-          AND NOT EXISTS (
-              SELECT 1 FROM public.historial_solicitud ev
-              WHERE ev.id_solicitud=ant.id_solicitud AND ev.tipo_evento='evaluacion_espera'
-                AND ev.fecha_evento=h.fecha_evento
-                AND NULLIF(btrim(ev.motivo),'') IS NOT NULL
-          )
-    ) THEN
-        RAISE EXCEPTION 'Falta la evaluacion del candidato anterior en la promocion'
-            USING ERRCODE='23514', CONSTRAINT='uh_espera_prioridad';
+            USING ERRCODE='23514', CONSTRAINT='uh_espera_orden';
     END IF;
 
     -- El ultimo evento debe concordar con el estado actual y la cadena de transiciones.
@@ -1605,8 +1584,8 @@ AFTER UPDATE OF id_version_plan ON public.admision
 DEFERRABLE INITIALLY DEFERRED FOR EACH ROW
 EXECUTE FUNCTION public.uh_validar_cambio_plan();
 
--- Para omitir a una persona anterior en espera se exige evaluacion motivada en el instante de la
--- promocion, no en otro momento.
+-- La prioridad se valida al adjudicar, con la cola y la evaluación de ese instante.
+-- Actualizar posiciones vigentes después no cambia las adjudicaciones archivadas.
 CREATE OR REPLACE FUNCTION public.uh_validar_promocion(
     nueva public.solicitud_matricula, anterior public.solicitud_matricula
 ) RETURNS void LANGUAGE plpgsql AS $$
@@ -1614,7 +1593,8 @@ BEGIN
     IF anterior.estado='en_espera' AND nueva.estado='matriculada' AND EXISTS (
         SELECT 1 FROM public.solicitud_matricula ant
         WHERE ant.id_grupo=nueva.id_grupo AND ant.id_solicitud<>nueva.id_solicitud
-          AND ant.orden_espera<anterior.orden_espera
+          AND (public.uh_fecha_ingreso_espera(ant.id_solicitud), ant.id_solicitud)
+              < (public.uh_fecha_ingreso_espera(anterior.id_solicitud), anterior.id_solicitud)
           AND public.uh_estado_en_instante(ant.id_solicitud,nueva.momento_transicion)='en_espera'
           AND (public.uh_candidato_elegible(ant.id_solicitud,nueva.momento_transicion)
                OR NOT EXISTS (
@@ -1703,6 +1683,32 @@ BEGIN
 END;
 $$;
 
--- La comprobacion final incluye la semilla, anterior a la instalacion de los triggers.
+-- Reinstalación sobre datos existentes: ordenar las solicitudes pendientes en las
+-- posiciones ya ocupadas por su grupo. Las transiciones y posiciones cerradas se conservan.
+DO $$
+DECLARE
+    v_grupo INTEGER;
+BEGIN
+    FOR v_grupo IN
+        SELECT DISTINCT s.id_grupo FROM public.solicitud_matricula s WHERE s.estado = 'en_espera'
+    LOOP
+        PERFORM set_config('universidad.reordenar_espera', v_grupo::TEXT, TRUE);
+        WITH cola AS (
+            SELECT s.id_solicitud, s.orden_espera,
+                   row_number() OVER (ORDER BY public.uh_fecha_ingreso_espera(s.id_solicitud),
+                                              s.id_solicitud) AS prioridad,
+                   row_number() OVER (ORDER BY s.orden_espera, s.id_solicitud) AS turno
+            FROM public.solicitud_matricula s
+            WHERE s.id_grupo = v_grupo AND s.estado = 'en_espera'
+        )
+        UPDATE public.solicitud_matricula s SET orden_espera = lugar.orden_espera
+        FROM cola candidato JOIN cola lugar ON lugar.turno = candidato.prioridad
+        WHERE s.id_solicitud = candidato.id_solicitud AND s.orden_espera <> lugar.orden_espera;
+    END LOOP;
+    PERFORM set_config('universidad.reordenar_espera', '', TRUE);
+END;
+$$;
+
+-- La comprobacion final incluye la semilla o la cola regularizada.
 SELECT public.uh_validar_integridad();
 COMMIT;

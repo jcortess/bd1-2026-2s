@@ -17,10 +17,19 @@ BEGIN
         RAISE EXCEPTION 'El primer ingreso no recibió la posición 1';
     END IF;
     IF (SELECT orden_espera FROM public.uh_resolver_matricula(
-            71998, 7017, 7031, v_momento)) IS DISTINCT FROM 2 THEN
-        RAISE EXCEPTION 'El segundo ingreso no recibió la posición 2';
+            71998, 7017, 7031, v_momento)) IS DISTINCT FROM 1 THEN
+        RAISE EXCEPTION 'El identificador menor no recibió la posición 1';
     END IF;
-    RAISE NOTICE 'C-01 verificado: entradas 71999 y 71998 con posiciones 1 y 2';
+    IF (SELECT orden_espera FROM public.uh_resolver_matricula(
+            71999, 7016, 7031, v_momento)) IS DISTINCT FROM 2
+       OR (SELECT orden_espera FROM public.solicitud_matricula WHERE id_solicitud = 71999)
+          IS DISTINCT FROM 2
+       OR (SELECT count(*) FROM public.historial_solicitud
+           WHERE id_solicitud IN (71998, 71999) AND tipo_evento = 'transicion'
+             AND estado_nuevo = 'en_espera' AND fecha_evento = v_momento) <> 2 THEN
+        RAISE EXCEPTION 'El empate alteró la posición vigente, el reintento o la historia';
+    END IF;
+    RAISE NOTICE 'C-01 verificado: 71998 tiene prioridad sobre 71999 a igual instante';
 
     PERFORM public.uh_modificar_oferta(7031, 1, 'Ampliación de prueba', p_cupo => 2,
                                      p_instante => '2026-09-25 11:30-06');
@@ -48,26 +57,26 @@ BEGIN
     END IF;
     RAISE NOTICE 'C-02 verificado: matrícula directa y cambio respetaron la cola';
 
-    IF public.uh_promover_espera(7031, v_reintento) IS DISTINCT FROM 71999 THEN
+    IF public.uh_promover_espera(7031, v_reintento) IS DISTINCT FROM 71998 THEN
         RAISE EXCEPTION 'La primera promoción no respetó el orden de espera';
     END IF;
-    IF public.uh_promover_espera(7031, v_reintento) IS DISTINCT FROM 71999
-       OR (SELECT estado FROM public.solicitud_matricula WHERE id_solicitud = 71998)
+    IF public.uh_promover_espera(7031, v_reintento) IS DISTINCT FROM 71998
+       OR (SELECT estado FROM public.solicitud_matricula WHERE id_solicitud = 71999)
            IS DISTINCT FROM 'en_espera' THEN
         RAISE EXCEPTION 'El reintento no conservó el resultado y la plaza restante';
     END IF;
-    IF public.uh_promover_espera(7031, v_reintento + interval '1 second') IS DISTINCT FROM 71998 THEN
+    IF public.uh_promover_espera(7031, v_reintento + interval '1 second') IS DISTINCT FROM 71999 THEN
         RAISE EXCEPTION 'La nueva promoción no adjudicó la plaza restante';
     END IF;
-    IF public.uh_promover_espera(7031, v_reintento) IS DISTINCT FROM 71999 THEN
+    IF public.uh_promover_espera(7031, v_reintento) IS DISTINCT FROM 71998 THEN
         RAISE EXCEPTION 'El reintento posterior no devolvió el resultado original';
     END IF;
     IF (SELECT count(*) FROM public.historial_solicitud
-        WHERE id_solicitud IN (71998, 71999) AND estado_anterior = 'en_espera'
+        WHERE id_solicitud IN (71999, 71998) AND estado_anterior = 'en_espera'
           AND estado_nuevo = 'matriculada' AND tipo_evento = 'transicion') <> 2 THEN
         RAISE EXCEPTION 'El historial no contiene exactamente una promoción por persona';
     END IF;
-    RAISE NOTICE 'C-05 verificado: el mismo instante devolvió 71999; uno nuevo promovió 71998';
+    RAISE NOTICE 'C-05 verificado: el mismo instante devolvió 71998; uno nuevo promovió 71999';
 
     SELECT jsonb_build_array(jsonb_build_object(
         'id_requisito', r.id_requisito, 'id_autorizador', 1, 'motivo', 'Excepción de origen'

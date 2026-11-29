@@ -130,7 +130,7 @@ BEGIN
         JOIN public.admision a ON a.id_admision = s.id_admision
         WHERE s.id_grupo = p_grupo AND s.estado = 'en_espera'
           AND public.uh_estado_en_instante(s.id_solicitud, v_instante) = 'en_espera'
-        ORDER BY s.orden_espera
+        ORDER BY public.uh_fecha_ingreso_espera(s.id_solicitud), s.id_solicitud
     LOOP
         IF public.uh_candidato_elegible(v_candidato.id_solicitud, v_instante) THEN
             UPDATE public.solicitud_matricula

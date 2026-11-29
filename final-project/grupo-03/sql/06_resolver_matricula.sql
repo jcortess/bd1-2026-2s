@@ -190,6 +190,7 @@ LANGUAGE plpgsql VOLATILE
 SET search_path = pg_catalog, public
 SET universidad.autorizador = ''
 SET universidad.instante_adjudicacion = ''
+SET universidad.reordenar_espera = ''
 SET universidad.motivo = ''
 AS $$
 DECLARE
@@ -201,6 +202,7 @@ DECLARE
     v_estado TEXT;
     v_motivo TEXT;
     v_orden INTEGER;
+    v_posicion_posterior INTEGER;
     v_exentos INTEGER[];
     v_excepciones JSONB;
     v_conflicto TEXT;
@@ -241,7 +243,7 @@ BEGIN
                 USING ERRCODE = '23505';
         END IF;
 
-        -- Devuelve el resultado inicial aun si el estado cambió posteriormente.
+        -- Devuelve la decisión inicial y la posición vigente o la última al salir de espera.
         RETURN QUERY
         SELECT v_solicitud.id_solicitud, h.estado_nuevo, h.motivo,
                v_solicitud.id_version_plan_evaluada,
@@ -304,8 +306,23 @@ BEGIN
             IF v_ocupadas >= v_cupo THEN
                 v_estado := 'en_espera';
                 v_motivo := 'El grupo no tiene cupo disponible.';
-                SELECT COALESCE(MAX(s.orden_espera), 0) + 1 INTO v_orden
-                FROM public.solicitud_matricula s WHERE s.id_grupo = p_grupo;
+                -- Insertar donde corresponda, desplazando únicamente la parte activa posterior.
+                SELECT MIN(s.orden_espera) INTO v_posicion_posterior
+                FROM public.solicitud_matricula s
+                WHERE s.id_grupo = p_grupo AND s.estado = 'en_espera'
+                  AND (public.uh_fecha_ingreso_espera(s.id_solicitud), s.id_solicitud)
+                      > (v_instante, p_solicitud);
+                IF v_posicion_posterior IS NULL THEN
+                    SELECT COALESCE(MAX(s.orden_espera), 0) + 1 INTO v_orden
+                    FROM public.solicitud_matricula s WHERE s.id_grupo = p_grupo;
+                ELSE
+                    v_orden := v_posicion_posterior;
+                    PERFORM set_config('universidad.reordenar_espera', p_grupo::TEXT, TRUE);
+                    UPDATE public.solicitud_matricula s SET orden_espera = s.orden_espera + 1
+                    WHERE s.id_grupo = p_grupo AND s.estado = 'en_espera'
+                      AND s.orden_espera >= v_orden;
+                    PERFORM set_config('universidad.reordenar_espera', '', TRUE);
+                END IF;
             ELSIF public.uh_hay_espera_elegible(p_grupo, v_instante) THEN
                 v_motivo := 'La lista de espera tiene prioridad para el cupo disponible.';
             ELSE

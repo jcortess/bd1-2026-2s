@@ -450,7 +450,7 @@ GRUPO\_DOCENTE permite como máximo un responsable por grupo y exige exactamente
 
 RN-16 impide dos matrículas activas del mismo estudiante, curso y periodo, aun entre admisiones diferentes, y permite repetir un curso en periodos posteriores. La regla depende del estado de SOLICITUD\_MATRICULA y de ADMISION y GRUPO, por lo que no se reduce a un UNIQUE simple sobre la solicitud. La ocupación se calcula exclusivamente con solicitudes en estado matriculada, y la reducción de capacidad por debajo de esa ocupación se rechaza íntegramente.
 
-La posición de espera conserva la cronología de ingreso. El orden de registro de los eventos de entrada desempata ingresos en un mismo instante. Una promoción vuelve a comprobar elegibilidad, documenta omisiones y conserva la matrícula de origen si el cambio de grupo falla. La integridad de cupos, duplicación y estados también se mantiene en concurrencia.
+La prioridad de espera sigue el instante de ingreso y desempata por el menor identificador de solicitud. La posición refleja esa prioridad mientras la solicitud esté en espera y se conserva al salir de la cola. Una promoción vuelve a comprobar elegibilidad, documenta omisiones y conserva la matrícula de origen si el cambio de grupo falla. La integridad de cupos, duplicación y estados también se mantiene en concurrencia.
 
 **Tratamiento de atributos compuestos o multivaluados**
 

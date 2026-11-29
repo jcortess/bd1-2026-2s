@@ -557,6 +557,8 @@ Los dos escenarios y `p01_concurrencia_comprobar.sql` finalizaron con código 0.
 
 ## 14. Validación de integración
 
+Esta sección documenta la ejecución de CC-S2-06 con su desempate por orden de registro. El criterio restaurado en CC-S2-07 se documenta en la sección 15.
+
 Fecha de ejecución: 2026-11-28. PostgreSQL 17.11, usuario `bd1`. Se utilizaron bases temporales independientes, con los scripts instalados desde cero.
 
 | Caso | Resultado observado |
@@ -572,3 +574,14 @@ Fecha de ejecución: 2026-11-28. PostgreSQL 17.11, usuario `bd1`. Se utilizaron 
 El guion de integración comprobó las restricciones diferidas y finalizó con `ROLLBACK`. Otra conexión confirmó el retorno a los datos iniciales. También pasaron las baterías secuenciales previas del esquema y de P01, P02 y P03. En la prueba concurrente de P03 se observó a B bloqueada por A. Después de la adjudicación de 73072 en A, la solicitud independiente de B devolvió `NULL` y se comprobó una sola promoción persistida.
 
 [Casos y reproducción](../pruebas/Pruebas.md#14-pruebas-de-integración)
+
+## 15. Desempate de la lista de espera
+
+Ejecución del 28/11/2026 en bases temporales independientes.
+
+| Escenario | Resultado observado |
+| --- | --- |
+| Integridad avanzada | Al registrar 2002 antes de 2001 con el mismo instante, el esquema rechazó la prioridad invertida mediante `uh_espera_orden` y aceptó 2001 en posición 1 y 2002 en posición 2. Las pruebas de edición directa y de omisión de un candidato prioritario también pasaron. |
+| Integración P01–P03 | Se registró 71999 antes de 71998. La segunda quedó en posición 1, desplazó a 71999 a la posición 2 y se promovió primero. Repetir la promoción devolvió 71998 y una operación distinta promovió a 71999. El guion conservó los eventos de ingreso y pasó todas las comprobaciones antes de `ROLLBACK`. |
+| Aceptación previa | Pasaron las comprobaciones secuenciales de P01, P02 y P03. |
+| Actualización de una base existente | El cambio ordenó las dos solicitudes pendientes por su identificador. La promoción previa de 71999 y la respuesta de su reintento se conservaron. Al ampliar el cupo, se promovió primero a 71997. |
