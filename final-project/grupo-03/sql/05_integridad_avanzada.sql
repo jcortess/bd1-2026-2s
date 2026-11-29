@@ -88,6 +88,15 @@ BEGIN
         END IF;
     END IF;
 
+    IF TG_TABLE_NAME = 'grupo' AND TG_OP = 'UPDATE' THEN
+        IF OLD.estado_oferta = 'cancelada'
+           AND (NEW.estado_oferta, NEW.capacidad)
+               IS DISTINCT FROM (OLD.estado_oferta, OLD.capacidad) THEN
+            RAISE EXCEPTION 'La oferta cancelada conserva su estado y cupo'
+                USING ERRCODE = '23514', CONSTRAINT = 'uh_p01_oferta_cancelada';
+        END IF;
+    END IF;
+
     IF TG_OP = 'UPDATE' AND TG_TABLE_NAME = 'solicitud_matricula' THEN
         IF ROW(NEW.id_solicitud,NEW.id_admision,NEW.id_grupo,
                NEW.id_solicitud_anterior,NEW.id_version_plan_evaluada,NEW.fecha_solicitud)
@@ -1244,19 +1253,19 @@ BEGIN
             USING ERRCODE='23514', CONSTRAINT='uh_espera_posicion_historica';
     END IF;
 
-    -- El orden depende del ingreso efectivo a espera; los empates se resuelven por id_solicitud.
+    -- A igual instante, el evento de ingreso registrado primero tiene prioridad.
     IF EXISTS (
         SELECT 1 FROM public.solicitud_matricula s1
         JOIN public.solicitud_matricula s2 ON s1.id_solicitud < s2.id_solicitud
         JOIN LATERAL (
-            SELECT h.fecha_evento AS fecha_espera
+            SELECT h.fecha_evento AS fecha_espera, h.id_evento
             FROM public.historial_solicitud h
             WHERE h.id_solicitud = s1.id_solicitud
               AND h.tipo_evento = 'transicion' AND h.estado_nuevo = 'en_espera'
             ORDER BY h.fecha_evento DESC, h.id_evento DESC LIMIT 1
         ) e1 ON TRUE
         JOIN LATERAL (
-            SELECT h.fecha_evento AS fecha_espera
+            SELECT h.fecha_evento AS fecha_espera, h.id_evento
             FROM public.historial_solicitud h
             WHERE h.id_solicitud = s2.id_solicitud
               AND h.tipo_evento = 'transicion' AND h.estado_nuevo = 'en_espera'
@@ -1267,11 +1276,11 @@ BEGIN
                   GREATEST(e1.fecha_espera,e2.fecha_espera))='en_espera'
           AND public.uh_estado_en_instante(s2.id_solicitud,
                   GREATEST(e1.fecha_espera,e2.fecha_espera))='en_espera'
-          AND ((ROW(e1.fecha_espera, s1.id_solicitud)
-                < ROW(e2.fecha_espera, s2.id_solicitud)
+          AND ((ROW(e1.fecha_espera, e1.id_evento)
+                < ROW(e2.fecha_espera, e2.id_evento)
                 AND s1.orden_espera >= s2.orden_espera)
-            OR (ROW(e2.fecha_espera, s2.id_solicitud)
-                < ROW(e1.fecha_espera, s1.id_solicitud)
+            OR (ROW(e2.fecha_espera, e2.id_evento)
+                < ROW(e1.fecha_espera, e1.id_evento)
                 AND s2.orden_espera >= s1.orden_espera))
     ) THEN
         RAISE EXCEPTION 'Orden de espera contrario al ingreso de solicitudes'

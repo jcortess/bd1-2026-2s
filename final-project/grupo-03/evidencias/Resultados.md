@@ -554,3 +554,21 @@ En cada caso, la sesión observadora confirmó con `pg_blocking_pids()` que B es
 | Reducir cupo mientras se matricula | A 13310, B 13330 | B recibió `uh_grupo_cupo`. 7404 conservó capacidad 1 y la matrícula 74105. No quedó registrado un cambio de cupo rechazado. |
 
 Los dos escenarios y `p01_concurrencia_comprobar.sql` finalizaron con código 0. [Pasos de reproducción](../pruebas/Pruebas.md#13-pruebas-de-aceptación-de-g03-p01)
+
+## 14. Validación de integración
+
+Fecha de ejecución: 2026-11-28. PostgreSQL 17.11, usuario `bd1`. Se utilizaron bases temporales independientes, con los scripts instalados desde cero.
+
+| Caso | Resultado observado |
+| --- | --- |
+| C-01 | Las solicitudes 71999 y 71998 ingresaron en el mismo instante y recibieron las posiciones 1 y 2, respectivamente. |
+| C-02 | La solicitud nueva se rechazó por prioridad de la lista de espera. El cambio recibió `uh_p03_cambio_prioridad_espera` y conservó el origen, sin solicitud de destino. |
+| C-03 | Sin autorización, el cambio se rechazó por `uh_matricula_requisitos` y conservó el origen. Con una autorización propia, el destino 71994 quedó matriculado y vinculado a la solicitud retirada 71007. Se comprobó una sola autorización y se verificaron ambos tipos de reintento. |
+| C-04 | Dos llamadas con el mismo instante devolvieron `NULL` y dejaron una sola evaluación. Un instante distinto dejó su propia evaluación. |
+| C-05 | Con dos plazas libres, la repetición devolvió 71999 sin promover a 71998. La adjudicación independiente promovió a 71998 en un instante distinto. |
+| D-01 | Las actualizaciones directas auditadas de estado y cupo recibieron `uh_p01_oferta_cancelada`. Se conservaron la capacidad, las matrículas y el historial. |
+| Identidad base | Los nueve duplicados devolvieron `23505` con el nombre exacto de su clave primaria. |
+
+El guion de integración comprobó las restricciones diferidas y finalizó con `ROLLBACK`. Otra conexión confirmó el retorno a los datos iniciales. También pasaron las baterías secuenciales previas del esquema y de P01, P02 y P03. En la prueba concurrente de P03 se observó a B bloqueada por A. Después de la adjudicación de 73072 en A, la solicitud independiente de B devolvió `NULL` y se comprobó una sola promoción persistida.
+
+[Casos y reproducción](../pruebas/Pruebas.md#14-pruebas-de-integración)

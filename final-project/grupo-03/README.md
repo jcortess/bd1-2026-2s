@@ -105,7 +105,7 @@ docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U bd1 -d $base -f /workspa
 if ($LASTEXITCODE -ne 0) { throw "Error durante las pruebas de integridad base." }
 ```
 
-**Resultado esperado:** comprobación de 16 relaciones, 57 atributos, 16 PK, 15 FK, cuatro restricciones `UNIQUE`, 25 restricciones `CHECK`, el índice único parcial y la exclusión GiST. Las operaciones positivas deben aceptarse. Los 53 casos negativos y las cinco comprobaciones adicionales de `NOT NULL` deben producir el diagnóstico previsto. El archivo debe finalizar con `ROLLBACK`.
+**Resultado esperado:** comprobación de 16 relaciones, 57 atributos, 16 PK, 15 FK, cuatro restricciones `UNIQUE`, 25 restricciones `CHECK`, el índice único parcial y la exclusión GiST. Las operaciones positivas deben aceptarse. Los 53 casos negativos, las cinco comprobaciones adicionales de `NOT NULL` y los nueve duplicados de PK del bloque de identidad deben producir el diagnóstico previsto. El archivo debe finalizar con `ROLLBACK`.
 
 #### Comprobar el estado posterior de las relaciones base
 
@@ -334,3 +334,7 @@ docker compose down
 ```
 
 El comando detiene y retira los contenedores del proyecto conservando el volumen de PostgreSQL. La repetición de las pruebas se realiza con las condiciones de base y semilla indicadas para cada conjunto.
+
+### Prueba de integración de los tres procesos
+
+Sobre una base de pruebas nueva, aplique los ocho scripts SQL en orden, ejecute `pruebas/04_p02_preparacion.sql` y siga los [casos de integración](pruebas/Pruebas.md#14-pruebas-de-integración). El guion verifica la cola, los reintentos, los cambios con autorización y la cancelación mediante P01, P02 y P03.

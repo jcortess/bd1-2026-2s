@@ -60,8 +60,11 @@ BEGIN
 END;
 $$;
 
+-- La firma anterior aceptaba llamadas sin instante de operación.
+DROP FUNCTION IF EXISTS public.uh_promover_espera(INTEGER, TIMESTAMPTZ);
+
 CREATE OR REPLACE FUNCTION public.uh_promover_espera(
-    p_grupo INTEGER, p_instante TIMESTAMPTZ DEFAULT NULL
+    p_grupo INTEGER, p_instante TIMESTAMPTZ
 ) RETURNS INTEGER
 LANGUAGE plpgsql VOLATILE
 SET search_path = pg_catalog, public
@@ -73,12 +76,39 @@ DECLARE
     v_grupo public.grupo%ROWTYPE;
     v_candidato RECORD;
     v_motivo TEXT;
+    v_promovida INTEGER;
 BEGIN
+    IF p_instante IS NULL THEN
+        RAISE EXCEPTION 'Se requiere un instante para identificar la promoción'
+            USING ERRCODE = '22023';
+    END IF;
     v_instante := public.uh_iniciar_operacion_espera(p_instante);
     SELECT g.* INTO v_grupo FROM public.grupo g WHERE g.id_grupo = p_grupo;
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Grupo inexistente: %', p_grupo USING ERRCODE = '23503';
     END IF;
+    -- Tras el bloqueo, devolver la decisión ya registrada para ese grupo e instante.
+    SELECT h.id_solicitud INTO v_promovida
+    FROM public.historial_solicitud h
+    JOIN public.solicitud_matricula s ON s.id_solicitud = h.id_solicitud
+    WHERE s.id_grupo = p_grupo AND h.fecha_evento = v_instante
+      AND h.tipo_evento = 'transicion' AND h.estado_anterior = 'en_espera'
+      AND h.estado_nuevo = 'matriculada'
+    ORDER BY h.id_evento
+    LIMIT 1;
+
+    IF FOUND THEN
+        RETURN v_promovida;
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM public.historial_solicitud h
+        JOIN public.solicitud_matricula s ON s.id_solicitud = h.id_solicitud
+        WHERE s.id_grupo = p_grupo AND h.fecha_evento = v_instante
+          AND h.tipo_evento = 'evaluacion_espera'
+    ) THEN
+        RETURN NULL;
+    END IF;
+
     IF v_grupo.estado_oferta <> 'abierta'
        OR NOT public.uh_oferta_en_instante(p_grupo, v_instante)
        OR v_grupo.capacidad <= (
@@ -100,7 +130,7 @@ BEGIN
         JOIN public.admision a ON a.id_admision = s.id_admision
         WHERE s.id_grupo = p_grupo AND s.estado = 'en_espera'
           AND public.uh_estado_en_instante(s.id_solicitud, v_instante) = 'en_espera'
-        ORDER BY s.orden_espera, s.id_solicitud
+        ORDER BY s.orden_espera
     LOOP
         IF public.uh_candidato_elegible(v_candidato.id_solicitud, v_instante) THEN
             UPDATE public.solicitud_matricula
@@ -133,9 +163,13 @@ BEGIN
 END;
 $$;
 
+-- Retirar la firma previa para evitar ambigüedad con los parámetros opcionales.
+DROP FUNCTION IF EXISTS public.uh_cambiar_grupo(INTEGER, INTEGER, INTEGER, TIMESTAMPTZ);
+
 CREATE OR REPLACE FUNCTION public.uh_cambiar_grupo(
     p_origen INTEGER, p_destino INTEGER, p_solicitud_nueva INTEGER,
-    p_instante TIMESTAMPTZ DEFAULT NULL
+    p_instante TIMESTAMPTZ DEFAULT NULL,
+    p_excepciones JSONB DEFAULT '[]'::JSONB
 ) RETURNS INTEGER
 LANGUAGE plpgsql VOLATILE
 SET search_path = pg_catalog, public
@@ -148,6 +182,8 @@ DECLARE
     v_origen public.solicitud_matricula%ROWTYPE;
     v_destino public.grupo%ROWTYPE;
     v_nueva public.solicitud_matricula%ROWTYPE;
+    v_excepciones JSONB;
+    v_plan INTEGER;
 BEGIN
     IF p_solicitud_nueva IS NULL OR p_solicitud_nueva <= 0 THEN
         RAISE EXCEPTION 'Se requiere un identificador válido para la nueva solicitud'
@@ -155,12 +191,16 @@ BEGIN
     END IF;
     v_instante := public.uh_iniciar_operacion_espera(p_instante);
 
+    v_excepciones := public.uh_normalizar_excepciones(p_excepciones);
     SELECT s.* INTO v_nueva FROM public.solicitud_matricula s
     WHERE s.id_solicitud = p_solicitud_nueva;
     IF FOUND THEN
         IF v_nueva.id_solicitud_anterior IS NOT NULL
            AND v_nueva.id_solicitud_anterior = p_origen AND v_nueva.id_grupo = p_destino
            AND (p_instante IS NULL OR v_nueva.fecha_solicitud = p_instante)
+           AND v_excepciones = public.uh_excepciones_registradas(
+               p_solicitud_nueva, v_nueva.fecha_solicitud
+           )
            AND EXISTS (
                SELECT 1 FROM public.historial_solicitud h
                WHERE h.id_solicitud = p_solicitud_nueva AND h.tipo_evento = 'transicion'
@@ -220,21 +260,41 @@ BEGIN
             USING ERRCODE = '23514', CONSTRAINT = 'uh_p03_cambio_cupo';
     END IF;
 
-    -- El retiro y el alta del destino son una sola sentencia. La validación normal
-    -- aplica al resultado conjunto, incluidos admisión, currícula, horario e historia.
+    IF public.uh_hay_espera_elegible(p_destino, v_instante) THEN
+        RAISE EXCEPTION 'La lista de espera tiene prioridad para el cupo del destino'
+            USING ERRCODE = '23514', CONSTRAINT = 'uh_p03_cambio_prioridad_espera';
+    END IF;
+
+    v_plan := public.uh_plan_aplicable(v_origen.id_admision, v_instante);
+    PERFORM public.uh_validar_alcance_excepciones(p_excepciones, v_plan, v_destino.codigo_curso);
+
+    -- El retiro, el alta y las nuevas autorizaciones se validan en conjunto.
     WITH retiro AS (
         UPDATE public.solicitud_matricula
         SET estado = 'retirada', momento_transicion = v_instante
         WHERE id_solicitud = p_origen
         RETURNING id_admision
+    ), nueva AS (
+        INSERT INTO public.solicitud_matricula (
+            id_solicitud, id_admision, id_grupo, id_solicitud_anterior,
+            id_version_plan_evaluada, fecha_solicitud, estado
+        )
+        SELECT p_solicitud_nueva, r.id_admision, p_destino, p_origen,
+               v_plan, v_instante, 'matriculada'
+        FROM retiro r
+        RETURNING id_solicitud
     )
-    INSERT INTO public.solicitud_matricula (
-        id_solicitud, id_admision, id_grupo, id_solicitud_anterior,
-        id_version_plan_evaluada, fecha_solicitud, estado
+    INSERT INTO public.excepcion_requisito (
+        id_excepcion, id_solicitud, id_requisito, id_autorizador, fecha_autorizacion, motivo
     )
-    SELECT p_solicitud_nueva, r.id_admision, p_destino, p_origen,
-           public.uh_plan_aplicable(r.id_admision, v_instante), v_instante, 'matriculada'
-    FROM retiro r;
+    SELECT (consecutivo.ultimo + row_number() OVER (ORDER BY e.id_requisito))::INTEGER,
+           nueva.id_solicitud, e.id_requisito, e.id_autorizador, v_instante, btrim(e.motivo)
+    FROM nueva
+    CROSS JOIN (
+        SELECT COALESCE(MAX(x.id_excepcion), 0) AS ultimo FROM public.excepcion_requisito x
+    ) consecutivo
+    CROSS JOIN jsonb_to_recordset(p_excepciones)
+        AS e(id_requisito INTEGER, id_autorizador INTEGER, motivo TEXT);
 
     PERFORM public.uh_validar_integridad();
     RETURN p_solicitud_nueva;
@@ -244,6 +304,6 @@ $$;
 REVOKE EXECUTE ON FUNCTION public.uh_iniciar_operacion_espera(TIMESTAMPTZ),
     public.uh_retirar_matricula(INTEGER, TIMESTAMPTZ),
     public.uh_promover_espera(INTEGER, TIMESTAMPTZ),
-    public.uh_cambiar_grupo(INTEGER, INTEGER, INTEGER, TIMESTAMPTZ) FROM PUBLIC;
+    public.uh_cambiar_grupo(INTEGER, INTEGER, INTEGER, TIMESTAMPTZ, JSONB) FROM PUBLIC;
 
 COMMIT;

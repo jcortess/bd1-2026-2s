@@ -106,6 +106,73 @@ CREATE OR REPLACE FUNCTION public.uh_conflicto_matricula(
     END;
 $$;
 
+-- Una plaza libre se reserva para quien sigue en espera y puede ocuparla.
+CREATE OR REPLACE FUNCTION public.uh_hay_espera_elegible(
+    p_grupo INTEGER, p_instante TIMESTAMPTZ
+) RETURNS BOOLEAN LANGUAGE sql STABLE AS $$
+    SELECT EXISTS (
+        SELECT 1 FROM public.solicitud_matricula s
+        WHERE s.id_grupo = p_grupo AND s.estado = 'en_espera'
+          AND public.uh_estado_en_instante(s.id_solicitud, p_instante) = 'en_espera'
+          AND public.uh_candidato_elegible(s.id_solicitud, p_instante)
+    );
+$$;
+
+CREATE OR REPLACE FUNCTION public.uh_normalizar_excepciones(
+    p_excepciones JSONB
+) RETURNS JSONB LANGUAGE plpgsql STABLE AS $$
+DECLARE
+    v_excepciones JSONB;
+    v_validas BOOLEAN;
+BEGIN
+    IF jsonb_typeof(p_excepciones) IS DISTINCT FROM 'array' THEN
+        RAISE EXCEPTION 'Se requiere un arreglo de excepciones' USING ERRCODE = '22023';
+    END IF;
+
+    SELECT COALESCE(jsonb_agg(jsonb_build_array(e.id_requisito, e.id_autorizador, btrim(e.motivo))
+                             ORDER BY e.id_requisito), '[]'::JSONB),
+           count(*) = count(DISTINCT e.id_requisito)
+               AND COALESCE(bool_and(e.id_autorizador IS NOT NULL
+                                     AND COALESCE(e.motivo ~ '[^[:space:]]', FALSE)), TRUE)
+    INTO v_excepciones, v_validas
+    FROM jsonb_to_recordset(p_excepciones) AS e(id_requisito INTEGER, id_autorizador INTEGER, motivo TEXT);
+
+    IF NOT v_validas THEN
+        RAISE EXCEPTION 'Cada excepción requiere un requisito distinto, autorizador y motivo'
+            USING ERRCODE = '22023';
+    END IF;
+    RETURN v_excepciones;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.uh_excepciones_registradas(
+    p_solicitud INTEGER, p_instante TIMESTAMPTZ
+) RETURNS JSONB LANGUAGE sql STABLE AS $$
+    SELECT COALESCE(jsonb_agg(jsonb_build_array(e.id_requisito, e.id_autorizador, e.motivo)
+                             ORDER BY e.id_requisito), '[]'::JSONB)
+    FROM public.excepcion_requisito e
+    WHERE e.id_solicitud = p_solicitud AND e.fecha_autorizacion = p_instante;
+$$;
+
+CREATE OR REPLACE FUNCTION public.uh_validar_alcance_excepciones(
+    p_excepciones JSONB, p_plan INTEGER, p_curso TEXT
+) RETURNS void LANGUAGE plpgsql STABLE AS $$
+BEGIN
+    IF EXISTS (
+        SELECT 1
+        FROM jsonb_to_recordset(p_excepciones)
+            AS e(id_requisito INTEGER, id_autorizador INTEGER)
+        LEFT JOIN public.requisito_curso r ON r.id_requisito = e.id_requisito
+        LEFT JOIN public.persona_autorizadora a ON a.id_autorizador = e.id_autorizador
+        WHERE a.id_autorizador IS NULL OR r.id_version_plan IS DISTINCT FROM p_plan
+              OR r.codigo_curso_objetivo IS DISTINCT FROM p_curso
+    ) THEN
+        RAISE EXCEPTION 'La excepción debe identificar un autorizador y un requisito del curso y plan evaluados'
+            USING ERRCODE = '22023';
+    END IF;
+END;
+$$;
+
 CREATE OR REPLACE FUNCTION public.uh_resolver_matricula(
     p_solicitud INTEGER,
     p_admision INTEGER,
@@ -136,7 +203,6 @@ DECLARE
     v_orden INTEGER;
     v_exentos INTEGER[];
     v_excepciones JSONB;
-    v_autorizaciones_validas BOOLEAN;
     v_conflicto TEXT;
     v_pendientes TEXT;
     v_ocupadas BIGINT;
@@ -149,28 +215,17 @@ BEGIN
 
     IF p_solicitud IS NULL OR p_solicitud <= 0
        OR p_admision IS NULL OR p_grupo IS NULL
-       OR (p_instante IS NOT NULL AND NOT isfinite(p_instante))
-       OR jsonb_typeof(p_excepciones) IS DISTINCT FROM 'array' THEN
-        RAISE EXCEPTION 'Identificadores, instante o arreglo de excepciones inválidos'
+       OR (p_instante IS NOT NULL AND NOT isfinite(p_instante)) THEN
+        RAISE EXCEPTION 'Identificadores o instante inválidos'
             USING ERRCODE = '22023';
     END IF;
 
     -- Es el bloqueo de 05. Se toma antes de leer; tras esperar se usan datos confirmados.
     PERFORM pg_advisory_xact_lock(4301, 3);
 
-    SELECT array_agg(e.id_requisito ORDER BY e.id_requisito),
-           COALESCE(jsonb_agg(jsonb_build_array(e.id_requisito, e.id_autorizador, btrim(e.motivo))
-                             ORDER BY e.id_requisito), '[]'::JSONB),
-           count(*) = count(DISTINCT e.id_requisito)
-               AND COALESCE(bool_and(e.id_autorizador IS NOT NULL
-                                     AND COALESCE(e.motivo ~ '[^[:space:]]', FALSE)), TRUE)
-    INTO v_exentos, v_excepciones, v_autorizaciones_validas
-    FROM jsonb_to_recordset(p_excepciones) AS e(id_requisito INTEGER, id_autorizador INTEGER, motivo TEXT);
-
-    IF NOT v_autorizaciones_validas THEN
-        RAISE EXCEPTION 'Cada excepción requiere un requisito distinto, autorizador y motivo'
-            USING ERRCODE = '22023';
-    END IF;
+    v_excepciones := public.uh_normalizar_excepciones(p_excepciones);
+    SELECT array_agg(e.id_requisito) INTO v_exentos
+    FROM jsonb_to_recordset(p_excepciones) AS e(id_requisito INTEGER);
 
     SELECT s.* INTO v_solicitud FROM public.solicitud_matricula s
     WHERE s.id_solicitud = p_solicitud;
@@ -179,12 +234,8 @@ BEGIN
         IF v_solicitud.id_admision <> p_admision OR v_solicitud.id_grupo <> p_grupo
            OR v_solicitud.id_solicitud_anterior IS NOT NULL
            OR (p_instante IS NOT NULL AND v_solicitud.fecha_solicitud <> p_instante)
-           OR v_excepciones IS DISTINCT FROM (
-               SELECT COALESCE(jsonb_agg(jsonb_build_array(e.id_requisito, e.id_autorizador, e.motivo)
-                                         ORDER BY e.id_requisito), '[]'::JSONB)
-               FROM public.excepcion_requisito e
-               WHERE e.id_solicitud = p_solicitud
-                 AND e.fecha_autorizacion = v_solicitud.fecha_solicitud
+           OR v_excepciones IS DISTINCT FROM public.uh_excepciones_registradas(
+               p_solicitud, v_solicitud.fecha_solicitud
            ) THEN
             RAISE EXCEPTION 'El identificador % corresponde a otra solicitud', p_solicitud
                 USING ERRCODE = '23505';
@@ -214,18 +265,7 @@ BEGIN
     v_instante := COALESCE(p_instante, clock_timestamp());
     v_plan := public.uh_plan_aplicable(p_admision, v_instante);
 
-    IF EXISTS (
-        SELECT 1
-        FROM jsonb_to_recordset(p_excepciones)
-            AS e(id_requisito INTEGER, id_autorizador INTEGER, motivo TEXT)
-        LEFT JOIN public.requisito_curso r ON r.id_requisito = e.id_requisito
-        LEFT JOIN public.persona_autorizadora a ON a.id_autorizador = e.id_autorizador
-        WHERE a.id_autorizador IS NULL OR r.id_version_plan IS DISTINCT FROM v_plan
-              OR r.codigo_curso_objetivo IS DISTINCT FROM v_grupo.codigo_curso
-    ) THEN
-        RAISE EXCEPTION 'La excepción debe identificar un autorizador y un requisito del curso y plan evaluados'
-            USING ERRCODE = '22023';
-    END IF;
+    PERFORM public.uh_validar_alcance_excepciones(p_excepciones, v_plan, v_grupo.codigo_curso);
 
     v_estado := 'rechazada';
     IF NOT v_admision.activa OR v_admision.fecha_ingreso > public.uh_fecha_academica(v_instante) THEN
@@ -266,6 +306,8 @@ BEGIN
                 v_motivo := 'El grupo no tiene cupo disponible.';
                 SELECT COALESCE(MAX(s.orden_espera), 0) + 1 INTO v_orden
                 FROM public.solicitud_matricula s WHERE s.id_grupo = p_grupo;
+            ELSIF public.uh_hay_espera_elegible(p_grupo, v_instante) THEN
+                v_motivo := 'La lista de espera tiene prioridad para el cupo disponible.';
             ELSE
                 v_estado := 'matriculada';
                 v_motivo := 'Matrícula confirmada.';
@@ -306,7 +348,10 @@ $$;
 
 REVOKE EXECUTE ON FUNCTION public.uh_resolver_matricula(
     INTEGER, INTEGER, INTEGER, TIMESTAMPTZ, JSONB
-) FROM PUBLIC;
+), public.uh_hay_espera_elegible(INTEGER, TIMESTAMPTZ),
+   public.uh_normalizar_excepciones(JSONB),
+   public.uh_excepciones_registradas(INTEGER, TIMESTAMPTZ),
+   public.uh_validar_alcance_excepciones(JSONB, INTEGER, TEXT) FROM PUBLIC;
 
 CREATE OR REPLACE VIEW public.uh_decisiones_matricula AS
 SELECT s.id_solicitud, s.id_admision, s.id_grupo, s.id_version_plan_evaluada, s.fecha_solicitud,

@@ -903,7 +903,7 @@ El estudiante aprobó expresamente dos decisiones adicionales: exigir una evalua
 
 ## Interacción 06 — Implementación de G03-P02: resolución de matrícula
 
-### Prompt reformulado
+### Prompt 
 
 > Implementa el proceso G03-P02 del proyecto Universidad Horizonte en PostgreSQL 17.11. Utiliza como referencias el enunciado general, el anexo de matrícula del Grupo 03, el modelo físico consolidado y los scripts de instalación e integridad `01` a `05`. Ajusta la implementación a los criterios AC-G03-P02-01 a AC-G03-P02-04.
 >
@@ -925,7 +925,7 @@ Se contrastó la implementación con el anexo y se comprobó la aplicación del 
 
 ## Interacción 07 — Implementación y verificación de G03-P03
 
-### Prompt reformulado
+### Prompt 
 
 > Implementa y valida el proceso G03-P03 de Universidad Horizonte en PostgreSQL 17.11. Utiliza como referencias el anexo del Grupo 03, el modelo físico y la lógica de matrícula de G03-P02. Cubre los criterios AC-G03-P03-01 a AC-G03-P03-04.
 >
@@ -943,7 +943,7 @@ El 28 de noviembre de 2026 se ejecutaron los guiones de P03 en PostgreSQL 17.11 
 
 ## Interacción 08 — Implementación y verificación de G03-P01
 
-### Prompt reformulado
+### Prompt 
 
 > Implementa y valida el proceso G03-P01 de Universidad Horizonte en PostgreSQL 17.11. Utiliza el anexo del Grupo 03 y el esquema existente. Cubre los criterios AC-G03-P01-01 a AC-G03-P01-04.
 >

@@ -630,6 +630,41 @@ BEGIN
 END;
 $nulos$;
 
+-- Aislar las PK restantes para obtener el diagnóstico de identidad correspondiente.
+DO $identidad$
+DECLARE
+    v_caso RECORD;
+    v_restriccion TEXT;
+    v_cantidad INTEGER := 0;
+BEGIN
+    FOR v_caso IN
+        SELECT * FROM (VALUES
+            ('pk_carrera', $sql$INSERT INTO carrera (id_carrera) VALUES (10)$sql$),
+            ('pk_sede', $sql$INSERT INTO sede (id_sede, nombre) VALUES (1, 'Sede de prueba')$sql$),
+            ('pk_estudiante', $sql$INSERT INTO estudiante (numero_institucional, nombre, primer_apellido, segundo_apellido) VALUES ('UH-ALU1', 'Otro', 'Estudiante', NULL)$sql$),
+            ('pk_docente', $sql$INSERT INTO docente (id_docente, nombre) VALUES (1, 'Docente de prueba')$sql$),
+            ('pk_curso', $sql$INSERT INTO curso (codigo_institucional, nombre, cantidad_creditos, id_escuela) VALUES ('UH-PROG1', 'Curso de prueba', 4, 1)$sql$),
+            ('pk_version_plan_estudios',
+             $sql$INSERT INTO version_plan_estudios (id_version_plan, inicio_vigencia, fin_vigencia, id_carrera) VALUES (102, DATE '2028-01-01', DATE '2029-12-31', 10)$sql$),
+            ('pk_espacio', $sql$INSERT INTO espacio (id_espacio, id_sede, capacidad, ubicacion) VALUES (1, 2, 15, 'Espacio de prueba')$sql$),
+            ('pk_ventana_periodo',
+             $sql$INSERT INTO ventana_periodo (id_ventana, id_periodo, tipo_ventana, inicio, fin) VALUES (1, 1, 'retiro', '2026-09-01 00:00-06', '2026-09-02 00:00-06')$sql$),
+            ('pk_admision', $sql$INSERT INTO admision (id_admision, numero_institucional, id_sede, id_version_plan, fecha_ingreso, condicion_academica, activa) VALUES (1, 'UH-ALU2', 2, 201, DATE '2026-09-01', 'regular', TRUE)$sql$)
+        ) casos(restriccion, sentencia)
+    LOOP
+        BEGIN
+            EXECUTE v_caso.sentencia;
+            RAISE EXCEPTION 'Se aceptó el duplicado de %', v_caso.restriccion;
+        EXCEPTION WHEN unique_violation THEN
+            GET STACKED DIAGNOSTICS v_restriccion = CONSTRAINT_NAME;
+            IF v_restriccion IS DISTINCT FROM v_caso.restriccion THEN RAISE; END IF;
+            v_cantidad := v_cantidad + 1;
+        END;
+    END LOOP;
+    RAISE NOTICE 'Identidad base: % duplicados rechazados por su PK (23505)', v_cantidad;
+END;
+$identidad$;
+
 -- Confirmacion de que los rechazos no mutaron los hechos de referencia.
 DO $posterior$
 BEGIN
