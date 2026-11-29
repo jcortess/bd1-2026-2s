@@ -1,6 +1,6 @@
 # Huellas Seguras · Grupo 05
 
-IC-4301 Bases de Datos I · Segunda entrega · Consolidación integrada 2.0.
+IC-4301 Bases de Datos I · Segunda entrega · Consolidación integrada 2.1, revisión de Paula.
 
 | Integrante | Responsabilidad de la segunda entrega |
 |---|---|
@@ -8,7 +8,7 @@ IC-4301 Bases de Datos I · Segunda entrega · Consolidación integrada 2.0.
 | María Paula Romero Garro | G05-P02, reportes, evaluaciones y diagnósticos, solicitudes y compatibilidad |
 | Jean Carlos Segura Vargas | G05-P03, indicaciones y aplicaciones, reserva, adopción y cierre |
 
-**Estado integrado 2.0 (28 de noviembre de 2026):** 28 tablas físicas: nueve de Jason, diez de Paula (incluida la ampliación de compatibilidad) y nueve de Jean Carlos. Se conservan las 27 relaciones originales de P1. Los tres procesos están implementados; la FK contextual de adopción de origen sustituye el bloqueo provisional de reingreso. La cobertura de pruebas y sus límites se detallan en la [matriz de integridad](modelo/Matriz_Integridad.md) y en [Integración](Integracion.md).
+**Estado integrado 2.1 (28 de noviembre de 2026):** 28 tablas físicas: nueve de Jason, diez de Paula (incluida la ampliación de compatibilidad) y nueve de Jean Carlos. Se conservan las 27 relaciones originales de P1. Los tres procesos están implementados; la FK contextual de adopción de origen sustituye el bloqueo provisional de reingreso. La cobertura de pruebas y sus límites se detallan en la [matriz de integridad](modelo/Matriz_Integridad.md) y en [Integración](Integracion.md).
 
 ## Instalación completa recomendada
 
@@ -174,7 +174,7 @@ Los scripts no incorporan pausas cronometradas que pretendan demostrar el bloque
 - [Conciliación y fuentes](modelo/Conciliacion_Paula.md), [casos individuales](pruebas/Casos_Paula.md), [operaciones y concurrencia](Procesos_Negocio.md) y [contrato de integración](Integracion.md#contrato-de-paula-para-jean-carlos).
 - [Aporte a defensa](Defensa.md), [control de cambios](Control_de_Cambios.md) y [uso transparente de IA](Uso_de_IA.md).
 
-La integración posterior de P03 incorpora las nueve tablas, la corrección A2 y el reingreso contextual. La evidencia histórica de P02 se conserva; el conteo específico de RESERVA antes y después de aprobar una solicitud todavía requiere prueba directa en la instalación integrada.
+La integración posterior de P03 incorpora las nueve tablas, la corrección A2 y el reingreso contextual. La revisión de Paula del 28-11 ejecutó el conteo antes/después de aprobación sobre RESERVA real y el recorrido hasta entrega, además de repetir su concurrencia en 28 tablas. Véase [cierre de integración](#cierre-de-integración-de-paula-28-11-2026). La evidencia histórica de 19 tablas se conserva identificada como tal.
 
 ## Bloque de Jean Carlos G05-P03
 
@@ -241,3 +241,37 @@ En una base de datos independiente, ejecutar los siguientes archivos en orden:
 6. `pruebas/13_cobertura_adicional_jeank.sql`
 
 Los resultados se documentan en [Ejecución de cobertura adicional](evidencias/Ejecucion_Jeank_Cobertura.md).
+
+## Cierre de integración de Paula 28-11-2026
+
+Revisión 2.1 del bloque y de la consolidación a cargo de Paula. La implementación de producción se conserva. Se adaptó su suite 02 para distinguir el modo aislado 09 y el completo 15: en el último, comprueba RESERVA real y prepara fundamento de cierre de la etapa usada en P13. Se conserva el instalador 15 del equipo como entrada principal; el 09 sigue siendo válido para reproducir la versión aislada.
+
+Sobre una base **nueva**, instalar 15 y ejecutar **14 una vez**. No ejecutar antes 02 ni preparaciones 05/06/08 de Jean Carlos en esa misma base: el guion 14 ya incluye 02 y 03 y requiere el estado inicial documentado. Después puede ejecutarse la auditoría 16 y repetirse las consultas 04 sin modificar datos. Con un cliente local configurado:
+
+```sh
+createdb -U postgres -T template0 -E UTF8 huellas_g05_cierre_paula
+psql -X -v ON_ERROR_STOP=1 -U postgres -d huellas_g05_cierre_paula -f sql/15_instalar_proyecto_completo.sql
+psql -X -v ON_ERROR_STOP=1 -U postgres -d huellas_g05_cierre_paula -f pruebas/14_integracion_paula.sql
+psql -X -v ON_ERROR_STOP=1 -U postgres -d huellas_g05_cierre_paula -f pruebas/16_auditoria_modelo_paula.sql
+```
+
+La nueva ejecución comprobada utilizó **PostgreSQL y psql 18.6 en Ubuntu/WSL**, UTF-8, `btree_gist` y `America/Costa_Rica`; se distingue de la ejecución 16.16 de Jean Carlos y de las pruebas parciales de 24-11. Reproducción en PowerShell desde esta carpeta usando el entorno que se verificó:
+
+```powershell
+$rutaGrupo = (Get-Location).Path.Replace('\','/').Replace('C:','/mnt/c')
+$basePaula = 'huellas_g05_cierre_paula'
+wsl -d Ubuntu -u root -- runuser -u postgres -- createdb -T template0 -E UTF8 $basePaula
+wsl -d Ubuntu -u root -- runuser -u postgres -- psql -X -v ON_ERROR_STOP=1 -d $basePaula -f "$rutaGrupo/sql/15_instalar_proyecto_completo.sql"
+wsl -d Ubuntu -u root -- runuser -u postgres -- psql -X -v ON_ERROR_STOP=1 -d $basePaula -f "$rutaGrupo/pruebas/14_integracion_paula.sql"
+wsl -d Ubuntu -u root -- runuser -u postgres -- psql -X -v ON_ERROR_STOP=1 -d $basePaula -f "$rutaGrupo/pruebas/16_auditoria_modelo_paula.sql"
+```
+
+Si el servicio de esa instancia propia de pruebas está detenido, iniciar su clúster con `wsl -d Ubuntu -u root -- pg_ctlcluster 18 main start`. Elegir otro nombre de base en cada repetición; no se incluye eliminación de bases. Para la carrera, en esta misma base ejecutar 00 de `concurrencia_paula/`, después 01 en A y 02 en B, observar 05 antes de liberar A; repetir 03/04 con observador y terminar con 06. Se usan los guiones existentes y el prefijo WSL anterior en tres terminales distintas. La preparación y el verificador mutan datos de prueba y se ejecutan una sola vez. El [apartado de carreras](#dos-sesiones-concurrentes-de-paula) detalla la intercalación; sustituir su nombre de base por `$basePaula`. Volver a ejecutar 16 después para auditar el estado final.
+
+Resultados: **140 casos** (113 rechazos previstos, 27 aserciones de datos), dos carreras reales de P02 y reintento informado; una entrega confirmada con reserva/estancia/ingreso consistentes y otro animal de la misma solicitud sin adjudicar. El contraste documental verificó **28 tablas, 194 atributos y 62 FK**. También pasó la suite 02 en otra base nueva instalada con 09: 120 casos del modo aislado. Los resultados no se suman como si fueran casos diferentes.
+
+- [Resultado vigente de Paula](evidencias/Resultados_Paula.md#revisión-vigente-de-integración--28-11-2026) y [casos adicionales](pruebas/Casos_Paula.md#integración-de-paula-sobre-las-28-tablas).
+- [Instalación](evidencias/Ejecucion_Paula_Integracion_Instalacion.md), [suite integrada](evidencias/Ejecucion_Paula_Integracion.md), [concurrencia](evidencias/Ejecucion_Paula_Integracion_Concurrencia.md) y [auditoría](evidencias/Ejecucion_Paula_Integracion_Auditoria.md).
+- [Regresión aislada de 09](evidencias/Ejecucion_Paula_Regresion_Aislada_20261128.md).
+
+La matriz ya incorpora la evidencia PJ-13…PJ-18/PC-08/PC-09 aportada por Jean Carlos y elimina los pendientes que esos casos resolvieron. Conserva las categorías de su bloque todavía sin prueba específica, con responsable. El guion histórico de Jason espera en I10 un bloqueo provisional ya retirado y se mantiene para su instalación aislada; no se declara nueva regresión completa de Jason sobre 28 tablas. La defensa y la revisión humana del equipo siguen pendientes; la automatización no las sustituye.

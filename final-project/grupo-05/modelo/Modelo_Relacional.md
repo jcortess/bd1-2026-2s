@@ -1,10 +1,10 @@
 # Modelo relacional consolidado · Grupo 05
 
-Versión de consolidación 2.0, 28 de noviembre de 2026. Jason Madrigal Pineda, María Paula Romero Garro y Jean Carlos Segura Vargas. Se parte del resultado **normalizado** de P1 §5.8–5.9, no del diagrama inicial §4.8 ni del recorte de ocho tablas de Lab03. [Fuentes y conciliación](Conciliacion_Paula.md) · [Diccionario físico por atributo](Diccionario_Datos.md) · [Diagrama físico](Diagrama_Relacional.md) · [Matriz](Matriz_Integridad.md).
+Versión de consolidación 2.1, revisión de Paula del 28 de noviembre de 2026. Jason Madrigal Pineda, María Paula Romero Garro y Jean Carlos Segura Vargas. Se parte del resultado **normalizado** de P1 §5.8–5.9, no del diagrama inicial §4.8 ni del recorte de ocho tablas de Lab03. [Fuentes y conciliación](Conciliacion_Paula.md) · [Diccionario físico por atributo](Diccionario_Datos.md) · [Diagrama físico](Diagrama_Relacional.md) · [Matriz](Matriz_Integridad.md).
 
 Hay **28 tablas físicas implementadas**: las nueve de Jason, las nueve de Paula, la ampliación `compatibilidad_animal_hogar` y las nueve de Jean Carlos. Se conservan las 27 relaciones originales del modelo normalizado de P1 y se incorpora la ampliación necesaria para representar la compatibilidad individual entre animal, hogar e ingreso.
 
-La instalación integrada se realiza mediante `sql/15_instalar_proyecto_completo.sql`. Se dispone de pruebas secuenciales, de concurrencia y de atomicidad para los escenarios principales de G05-P03.
+La instalación integrada se realiza mediante `sql/15_instalar_proyecto_completo.sql`. Además de la evidencia de Jean Carlos, la revisión de Paula ejecutó 140 casos en las 28 tablas, incluyendo aprobación/compatibilidad sin reservas automáticas, consumo clínico y entrega individual con atomicidad; repitió las carreras P02. El contraste actual verificó 194 atributos y 62 FK. [Ejecución integrada](../evidencias/Ejecucion_Paula_Integracion.md) · [auditoría documental y física](../evidencias/Ejecucion_Paula_Integracion_Auditoria.md).
 
 ## Correspondencia completa de las 27 relaciones y ampliación
 
@@ -38,7 +38,7 @@ Todas las relaciones originales mantienen su nombre en minúsculas dentro de `hu
 | 24 | ADOPCION_RESPONSABLE | Fuera del recorte | `adopcion_responsable`; asociación M:N, PK compuesta y comprobación diferida de responsables. | Jean Carlos; PJ-04/PJ-07/PJ-11/PJ-12. |
 | 25 | SEGUIMIENTO_ADOPCION | Fuera del recorte | `seguimiento_adopcion`; planificación, resultado, estados y autorreferencia contextual para reprogramaciones. | Jean Carlos; PS01–PS05. |
 | 26 | RESTRICCION_PERSONA | Fuera del recorte | `restriccion_persona`; decisión documentada, responsable y periodo de vigencia independiente de devoluciones. | Jean Carlos; PJ-03/PJ-09. |
-| 27 | RESULTADO_ETAPA | Fuera del recorte | `resultado_etapa`; resultado no adoptivo, ingreso único, responsable, circunstancias y destino obligatorio en traslado. | Jean Carlos; PJ-08 para exclusión con adopción. |
+| 27 | RESULTADO_ETAPA | Fuera del recorte | `resultado_etapa`; resultado no adoptivo, ingreso único, responsable, circunstancias y destino obligatorio en traslado. | Jean Carlos; PJ-08 para exclusión, PJ-17 para traslado válido y PJ-18 para destino obligatorio. |
 | 28 | Ampliación RN-19 / calificación F10–F14 | No existía | `compatibilidad_animal_hogar`; valoraciones sucesivas individualizadas, no renominación de interés ni reserva. | Paula; P03/P04/P10/P11/R09/H02. |
 
 ## Claves y cardinalidades del bloque de Paula

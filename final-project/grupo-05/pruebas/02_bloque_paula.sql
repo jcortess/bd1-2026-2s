@@ -1,7 +1,12 @@
 \set ON_ERROR_STOP on
 SET search_path = huellas, pg_catalog;
 SET TIME ZONE 'America/Costa_Rica';
--- Base nueva instalada con 09_instalar_bloque_paula.sql. No repetir sobre sus resultados.
+-- Base nueva: instalador 09 (histórico) o 15 (28 tablas). No repetir sobre sus resultados.
+-- La presencia de P03 cambia la comprobación de reservas, no la regla RN-19.
+SELECT to_regclass('huellas.reserva') IS NOT NULL AS integrado \gset
+\if :integrado
+SELECT count(*) AS reservas_inicio FROM reserva \gset
+\endif
 -- Cada esperado está escrito ANTES de ejecutar. La evidencia se construye con
 -- valores leídos y GET STACKED DIAGNOSTICS, nunca con un aviso preparado de éxito.
 CREATE TEMP TABLE resultado_paula(codigo text PRIMARY KEY,esperado text,observado jsonb);
@@ -69,9 +74,19 @@ SELECT pg_temp.rechaza('P03-sin-aprobacion',format(
     $$SELECT _exigir_compatibilidad(%s,'HS-01',1,'2026-10-08')$$,:general),'P2024');
 BEGIN;
 SET LOCAL ROLE huellas_g05_operador;
+\if :integrado
+SELECT count(*) AS reservas_pre_aprobacion FROM reserva \gset
+\endif
 SELECT decidir_solicitud('05000000-0000-0000-0000-000000000003',:general,:recepcion,'2026-10-07 11:00',
     1,'APROBADA','Condiciones generales adecuadas; valorar cada animal') AS aprobacion \gset
 COMMIT;
+\if :integrado
+SELECT pg_temp.comprueba('P04-aprobacion-sin-reserva',
+    (SELECT count(*)=:reservas_pre_aprobacion FROM reserva)
+    AND NOT EXISTS (SELECT FROM reserva WHERE solicitud_id=:general),
+    jsonb_build_object('antes',:reservas_pre_aprobacion,'despues',(SELECT count(*) FROM reserva),
+        'reservas_solicitud',(SELECT count(*) FROM reserva WHERE solicitud_id=:general)));
+\endif
 SELECT pg_temp.rechaza('P03-interes-no-compatible',format(
     $$SELECT _exigir_compatibilidad(%s,'HS-01',1,'2026-10-08')$$,:general),'P2026');
 
@@ -427,6 +442,11 @@ INSERT INTO ingreso(animal_codigo,fecha_ingreso,lugar_ingreso,condicion_general,
 INSERT INTO evaluacion_salud(animal_codigo,ingreso_id,tipo_evaluacion,fecha_evaluacion)
     VALUES('PA-ETAPAS',:etapa_a,'INICIAL','2026-10-04');
 UPDATE ingreso SET fecha_cierre='2026-10-05' WHERE id_ingreso=:etapa_a;
+\if :integrado
+-- Antecedente no adoptivo preparado, con cierre y fundamento de esa etapa.
+INSERT INTO resultado_etapa(ingreso_id,tipo_resultado,fecha,circunstancias,responsable_id)
+    VALUES(:etapa_a,'CUIDADO_PROLONGADO','2026-10-05','Antecedente ficticio de cuidado prolongado',1);
+\endif
 INSERT INTO ingreso(animal_codigo,fecha_ingreso,lugar_ingreso,condicion_general,circunstancia_ingreso,detalle_circunstancia)
     VALUES('PA-ETAPAS','2026-10-05','Sede ficticia','Alerta','OTRA','Continuación ficticia de cuidado') RETURNING id_ingreso AS etapa_b \gset
 SELECT pg_temp.rechaza('P13-revision-sin-inicial-etapa',format($$INSERT INTO evaluacion_salud
@@ -457,7 +477,7 @@ SELECT pg_temp.rechaza('P14-aislamiento',$$SELECT asociar_animal(1,'HS-03','2026
 SELECT codigo,esperado,observado FROM resultado_paula WHERE codigo='P14-aislamiento';
 ROLLBACK;
 
--- P15 | Lectura final después de COMMIT/ROLLBACK. No se suplanta RESERVA pendiente.
+-- P15 | Lectura final después de COMMIT/ROLLBACK, en la versión instalada.
 SELECT pg_temp.comprueba('P15-final',
     (SELECT count(*)=5 FROM solicitud_adopcion) AND (SELECT count(*)=4 FROM solicitud_animal)
     AND (SELECT count(*)=3 FROM compatibilidad_animal_hogar)
@@ -467,10 +487,15 @@ SELECT pg_temp.comprueba('P15-final',
     AND EXISTS (SELECT FROM reporte_animal WHERE reporte_id=1 AND animal_codigo='HS-02')
     AND (SELECT estado='APROBADA' AND decision_id=:aprobacion FROM estado_actual_solicitud WHERE id_solicitud=:general)
     AND NOT EXISTS (SELECT FROM evento_solicitud WHERE clave_operacion='05000000-0000-0000-0000-000000000107')
-    AND to_regclass('huellas.reserva') IS NULL,
+    AND (to_regclass('huellas.reserva') IS NOT NULL)=:'integrado'::boolean,
     jsonb_build_object('solicitudes',(SELECT count(*) FROM solicitud_adopcion),
         'compatibilidades',(SELECT count(*) FROM compatibilidad_animal_hogar),'evaluaciones',(SELECT count(*) FROM evaluacion_salud),
         'disponibilidades',(SELECT count(*) FROM cambio_disponibilidad),'reserva',to_regclass('huellas.reserva')));
+\if :integrado
+SELECT pg_temp.comprueba('P16-sin-efectos-en-reservas',
+    (SELECT count(*)=:reservas_inicio FROM reserva),
+    jsonb_build_object('antes_suite',:reservas_inicio,'despues_suite',(SELECT count(*) FROM reserva)));
+\endif
 SELECT codigo,esperado,observado FROM resultado_paula ORDER BY codigo;
 SELECT id_solicitud,solicitante_id,estado,decision_id,es_general FROM estado_actual_solicitud ORDER BY id_solicitud;
 SELECT solicitud_id,animal_codigo,ingreso_id,resultado,fecha FROM compatibilidad_vigente ORDER BY solicitud_id,animal_codigo;

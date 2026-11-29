@@ -2,6 +2,8 @@
 
 Generado a partir de las 28 tablas físicas y sus claves foráneas, correspondientes al modelo integrado de Jason, Paula y Jean Carlos. Se conservan las 27 relaciones originales del modelo normalizado de P1 y la ampliación `compatibilidad_animal_hogar`.
 
+Revisión de Paula del 28-11-2026: se cotejaron los 194 atributos y las 62 FK con una instalación nueva del motor. Todas las aristas usan ahora el nombre de su restricción para enlazarlas al diccionario y al SQL; se conservaron las asociaciones y cardinalidades. [Auditoría actual](../evidencias/Ejecucion_Paula_Integracion_Auditoria.md).
+
 Los tipos de dominio se muestran sin prefijo de esquema. PK identifica la clave primaria, FK las referencias y UK las restricciones de unicidad. Las claves compuestas se detallan en el [diccionario](Diccionario_Datos.md).
 
 Las relaciones expresan las cardinalidades estructurales. Los CHECK, índices parciales, funciones y triggers complementan las reglas de integridad, incluyendo exclusividad de reservas, coherencia contextual y formalización atómica de adopciones.
@@ -305,41 +307,41 @@ erDiagram
         texto_no_vacio condiciones_traslado "NULL"
     }
 
-    evaluacion_salud ||--o{ indicacion : "revision veterinaria"
-    indicacion o|--o{ indicacion : "sustitucion clinica"
+    evaluacion_salud ||--o{ indicacion : "indicacion_revision_fk"
+    indicacion o|--o{ indicacion : "indicacion_indicacion_sustituida_id_fkey"
 
-    indicacion ||--o{ indicacion_diagnostico : "contexto de indicacion"
-    diagnostico_revision ||--o{ indicacion_diagnostico : "contexto de diagnostico"
+    indicacion ||--o{ indicacion_diagnostico : "indicacion_diagnostico_contexto_fk"
+    diagnostico_revision ||--o{ indicacion_diagnostico : "indicacion_diagnostico_revision_fk"
 
-    indicacion ||--o{ aplicacion_indicacion : "aplicaciones"
-    persona o|--o{ aplicacion_indicacion : "responsable ejecucion"
+    indicacion ||--o{ aplicacion_indicacion : "aplicacion_indicacion_indicacion_id_fkey"
+    persona o|--o{ aplicacion_indicacion : "aplicacion_indicacion_responsable_id_fkey"
 
-    solicitud_animal ||--o{ reserva : "interes individual"
-    ingreso ||--o{ reserva : "contexto de ingreso"
-    compatibilidad_animal_hogar ||--o{ reserva : "compatibilidad"
-    persona ||--o{ reserva : "responsable reserva"
+    solicitud_animal ||--o{ reserva : "reserva_solicitud_animal_fk"
+    ingreso ||--o{ reserva : "reserva_ingreso_animal_fk"
+    compatibilidad_animal_hogar ||--o{ reserva : "reserva_compatibilidad_fk"
+    persona ||--o{ reserva : "reserva_responsable_id_fkey"
 
-    reserva ||--o| adopcion : "formalizacion"
-    solicitud_animal ||--o{ adopcion : "solicitud animal"
-    ingreso ||--o| adopcion : "cierre adoptivo"
-    compatibilidad_animal_hogar ||--o{ adopcion : "compatibilidad"
-    persona ||--o{ adopcion : "responsable entrega"
+    reserva ||--o| adopcion : "adopcion_reserva_contexto_fk"
+    solicitud_animal ||--o{ adopcion : "adopcion_solicitud_animal_fk"
+    ingreso ||--o| adopcion : "adopcion_ingreso_animal_fk"
+    compatibilidad_animal_hogar ||--o{ adopcion : "adopcion_compatibilidad_fk"
+    persona ||--o{ adopcion : "adopcion_responsable_entrega_id_fkey"
 
-    adopcion ||--|{ adopcion_responsable : "responsables adoptivos"
-    persona ||--o{ adopcion_responsable : "persona responsable"
+    adopcion ||--|{ adopcion_responsable : "adopcion_responsable_adopcion_id_fkey"
+    persona ||--o{ adopcion_responsable : "adopcion_responsable_persona_id_fkey"
 
-    adopcion ||--o{ seguimiento_adopcion : "seguimientos"
-    persona ||--o{ seguimiento_adopcion : "responsable seguimiento"
-    seguimiento_adopcion o|--o| seguimiento_adopcion : "reprogramacion"
+    adopcion ||--o{ seguimiento_adopcion : "seguimiento_adopcion_adopcion_id_fkey"
+    persona ||--o{ seguimiento_adopcion : "seguimiento_adopcion_responsable_id_fkey"
+    seguimiento_adopcion o|--o| seguimiento_adopcion : "seguimiento_origen_fk"
 
-    persona ||--o{ restriccion_persona : "persona afectada"
-    persona ||--o{ restriccion_persona : "responsable decision"
+    persona ||--o{ restriccion_persona : "restriccion_persona_persona_afectada_id_fkey"
+    persona ||--o{ restriccion_persona : "restriccion_persona_responsable_decision_id_fkey"
 
-    ingreso ||--o| resultado_etapa : "resultado no adoptivo"
-    persona ||--o{ resultado_etapa : "responsable resultado"
-    organizacion_externa o|--o{ resultado_etapa : "destino traslado"
+    ingreso ||--o| resultado_etapa : "resultado_etapa_ingreso_id_fkey"
+    persona ||--o{ resultado_etapa : "resultado_etapa_responsable_id_fkey"
+    organizacion_externa o|--o{ resultado_etapa : "resultado_etapa_organizacion_destino_id_fkey"
 
-    adopcion o|--o| ingreso : "origen devolucion recuperacion"
+    adopcion o|--o| ingreso : "ingreso_adopcion_origen_fk"
 
 ```
 

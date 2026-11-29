@@ -1,5 +1,37 @@
 # Resultados ejecutados · Paula · G05-P02
 
+## Revisión vigente de integración · 28-11-2026
+
+La parte de Paula se revalidó sobre el esquema completo de **28 tablas, 194 atributos y 62 FK**, partiendo del commit de Jean Carlos `9373325`. Se conservaron sin cambios las tablas y rutinas de producción de los tres bloques. El instalador completo 15 terminó con salida cero en la base nueva `huellas_g05_paula_integracion_20261128_a`, PostgreSQL/psql **18.6**, Ubuntu/WSL, UTF-8 y `America/Costa_Rica`. La ejecución de Jean Carlos en 16.16 se mantiene como evidencia distinta; esta intervención no afirma una nueva ejecución en 16.16.
+
+| Verificación actual | Ejecución real / resultado |
+|---|---|
+| Instalación desde cero | [15 completo](Ejecucion_Paula_Integracion_Instalacion.md): 28 tablas; no se borraron bases anteriores. |
+| Suite propia y recorrido integrado | [14_integracion_paula.sql](../pruebas/14_integracion_paula.sql): **140 casos identificados**, 113 rechazos por la causa prevista y 27 aserciones de datos, cotejados uno a uno con la [transcripción](Ejecucion_Paula_Integracion.md). Son 122 casos de 02 en modo completo y 18 PI. |
+| Aprobación y compatibilidad sin reserva automática | P04/P16 y PI04/PI07 consultaron RESERVA real antes/después: 0→0. PI08 creó una reserva explícita, vinculada a solicitud 13, HS-01, ingreso 1 y compatibilidad 12. |
+| Consumo de contexto por P03 | La operación pública rechazó falta de aprobación P2024, interés sin valoración favorable P2026 y resultado individual NO_FAVORABLE P2026. La aprobación general y la compatibilidad del otro animal no se perdieron. |
+| Fallo intermedio y reintento | PI09 obtuvo P1006 por estancia esperada incorrecta, después de escrituras de formalización. PI10 leyó cero adopciones y reserva/ingreso/estancia abiertos. PI11 rechazó responsables vacíos con P3032. El reintento con la misma clave abortada y estancia correcta confirmó una sola adopción. |
+| Formalización individual persistida | PI12 obtuvo adopción 2 CONSISTENTE: reserva, ingreso y estancia cerrados al `2026-10-15 12:00-06`, persona 101 registrada como responsable. PI13 dejó HS-02 sin reserva/adopción, con su resultado NO_FAVORABLE. PI14 rechazó reenviar la clave confirmada con P3024. El salto de ID es efecto de la secuencia del intento revertido, no otra adopción. |
+| Integración clínica A2 | PI15 rechazó evaluación de indicación ajena con `23503 / indicacion_diagnostico_contexto_fk`; PI16 rechazó diagnóstico existente en catálogo sin aparición en la revisión con `23503 / indicacion_diagnostico_revision_fk`. PI17 aceptó el vínculo correcto. PI18 confirmó que el fixture se revirtió: tres asociaciones originales y ningún diagnóstico temporal residual. |
+| Concurrencia P02 sobre 28 tablas | [Dos sesiones y observador](Ejecucion_Paula_Integracion_Concurrencia.md): A 478/B 482, espera real Lock/advisory y P2021 después de COMMIT de A; A 495/B 499, espera real y confirmación de B después de ROLLBACK de A. C-P03 confirmó reenvío sin duplicados y nueva decisión con antecedente preservado. Los PID son de esta ejecución y pueden cambiar. |
+| Auditoría del modelo | [16 y lecturas posteriores](Ejecucion_Paula_Integracion_Auditoria.md): inventario completo, restricciones validadas, recepción/inicial por contexto, ausencia de cierre sin resultado y adopción consistente. Las 28 tablas carecen de DML directo para el rol; esquema sin CREATE operativo y funciones SECURITY DEFINER sin EXECUTE público. |
+| Diccionario y diagrama | Coinciden los 194 atributos, su orden, tipos y nulabilidad física; las 62 FK se localizaron en ambos documentos. Se uniformaron 26 etiquetas del diagrama con los nombres de restricción, conservando asociaciones/cardinalidades. |
+| Compatibilidad con el modo histórico | [Base nueva aislada](Ejecucion_Paula_Regresion_Aislada_20261128.md), instalador 09: la suite 02 adaptada mantuvo los **120 casos históricos** correctos. No se suman otra vez a los 140 de la ejecución integrada. |
+
+Las acciones, precondiciones, esperados, observados y cierre de cada situación adicional están en [Casos integrados de Paula](../pruebas/Casos_Paula.md#integración-de-paula-sobre-las-28-tablas). En los fixtures reversibles se capturan datos antes de ROLLBACK y se verifica su restauración; las operaciones de solicitud, reserva y entrega tienen COMMIT seguido de lecturas. Las consultas finales de auditoría se ejecutaron en otra conexión.
+
+**Pendientes que no se presentan como trabajo de Paula terminado:** el equipo debe ensayar/grabar la defensa, revisar humanamente el diseño y publicar solo con autorización. La [matriz](../modelo/Matriz_Integridad.md#pendientes-delimitados-después-de-la-revisión-de-paula) conserva las categorías declarativas del bloque de Jean Carlos todavía sin prueba específica; él debe aportar esa evidencia y Jason adaptar su regresión completa si se quiere ejecutar sobre las 28 tablas. I10 de Jason sigue siendo histórico porque espera la restricción provisional retirada. Sus archivos no se modificaron unilateralmente. No se afirma que se hayan repetido ahora los 33 casos completos de Jean Carlos ni toda la regresión de Jason: sí se ejecutó el recorrido compartido documentado arriba.
+
+Reproducción actual: [README, cierre de integración de Paula](../README.md#cierre-de-integración-de-paula-28-11-2026). Cambios de esta revisión: pruebas 02/04, nuevos guiones 14/16, consolidación documental y cinco evidencias nuevas; no se cambió ningún archivo de `sql/`, ni las pruebas de Jason o de Jean Carlos. No se hizo commit, push, merge ni PR.
+
+La revisión compartida [D-INT-01](../Integracion.md#decisión-compartida-d-int-01-por-revisar-con-jean-carlos) queda explícita: P3033 exige que el solicitante aparezca entre los responsables de formalización, mientras el modelo original distingue ambos roles. Se conservó la implementación de Jean Carlos y se dejó a su revisión humana el fundamento de esa condición adicional; las pruebas técnicas no equivalen a aprobarla.
+
+Verificación final de archivos: 14 modificados y siete nuevos, todos dentro de `final-project/grupo-05/`; documentación UTF-8, enlaces locales existentes y archivos menores de 1 MiB. `git diff --check` sin errores. Rama `grupo-05`, HEAD `9373325728171482e268f701086a0a6ce7fff024`, divergencia local/remota 0/0; `main` conserva `c1bbe678949fceff811211ac45a209393935f065`. El cotejo final de códigos confirmó 140 casos esperados/observados únicos y 120 en la base aislada. No se modificó Lab03 ni se prepararon cambios en el índice de Git.
+
+## Evidencia histórica de Paula · 24-11-2026
+
+El texto restante conserva lo observado con la versión de 19 tablas, su estado de Git y los pendientes que existían entonces. La integración de Jean Carlos y la revisión vigente anterior sustituyen esos pendientes históricos; las transcripciones anteriores no se retocan para presentarlas como ejecuciones nuevas.
+
 Estado: las nueve relaciones de Paula, la ampliación de compatibilidad y las operaciones de G05-P02 están implementadas y probadas. La entrega del equipo sigue incompleta por las nueve relaciones y G05-P03 de Jean Carlos. Esta evidencia no sustituye su trabajo ni afirma la integración de tablas ausentes.
 
 ## Entorno, instalación y fuentes

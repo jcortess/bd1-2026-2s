@@ -1,8 +1,10 @@
 # Diccionario físico consolidado
 
-Versión de consolidación 2.0, 28 de noviembre de 2026. Integra los bloques de Jason, Paula y Jean Carlos, con las 28 tablas físicas del esquema huellas: las 27 relaciones originales del modelo P1 y la ampliación compatibilidad_animal_hogar.
+Versión de consolidación 2.1, revisión de Paula del 28 de noviembre de 2026. Integra los bloques de Jason, Paula y Jean Carlos, con las 28 tablas físicas del esquema huellas: las 27 relaciones originales del modelo P1 y la ampliación compatibilidad_animal_hogar.
 
 La implementación integrada fue instalada y validada en PostgreSQL 16.16 mediante sql/15_instalar_proyecto_completo.sql. Se conserva la documentación de catálogo de los bloques anteriores, originalmente obtenida en PostgreSQL 18.6, y se incorpora la documentación del bloque G05-P03.
+
+El 28-11 Paula revalidó este diccionario contra una instalación nueva en PostgreSQL 18.6: 28 tablas, 194 atributos, tipos y nulabilidad física concordantes y 62 FK localizadas en las secciones correspondientes. No se reemplaza la evidencia original 16.16 por una ejecución que no se hizo; ambos entornos quedan distinguidos. [Auditoría actual](../evidencias/Ejecucion_Paula_Integracion_Auditoria.md).
 
 Cada sección define la relación de todas sus filas. NN es obligatoriedad física; las condiciones adicionales están en la descripción, CHECK y triggers de la misma sección. Todos los tipos `huellas.*` se definen en los scripts 01/05. `texto_no_vacio` exige al menos un carácter no blanco; `instante` es `timestamptz` finito; `especie_animal` usa `^[A-Z][A-Z0-9_]*$`; `estado_solicitud` contiene los siete estados RN-18. Los instantes tienen precisión de microsegundos y se muestran en Costa Rica. NULL significa ausencia; no sustituir datos desconocidos por cero o cadena vacía. Los IDs generados admiten saltos al revertir transacciones.
 
@@ -802,7 +804,7 @@ Mecanismos adicionales:
 | Atributo | Descripción y dominio | Tipo PostgreSQL | Obligatorio | Predeterminado | Claves y referencias |
 |---|---|---|---|---|---|
 | `adopcion_id` | Adopción a la que pertenece el registro. | `bigint` | Sí | — | adopcion_responsable_adopcion_id_fkey: FOREIGN KEY (adopcion_id) REFERENCES huellas.adopcion(id_adopcion); adopcion_responsable_pkey: PRIMARY KEY (adopcion_id, persona_id) |
-| `persona_id` | Persona adoptante responsable. | `bigint` | Sí | — | adopcion_responsable_persona_id_fkey: FOREIGN KEY (persona_id) REFERENCES huellas.persona(id_persona); adopcion_responsable_pkey: PRIMARY KEY (adopcion_id, persona_id) |
+| `persona_id` | Persona registrada como responsable de la formalización; no equivale por sí sola a un rol de adoptante. | `bigint` | Sí | — | adopcion_responsable_persona_id_fkey: FOREIGN KEY (persona_id) REFERENCES huellas.persona(id_persona); adopcion_responsable_pkey: PRIMARY KEY (adopcion_id, persona_id) |
 
 Restricciones declarativas:
 

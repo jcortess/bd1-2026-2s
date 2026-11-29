@@ -143,3 +143,27 @@ Con asistencia de ChatGPT se diseñaron ocho pruebas adicionales, posteriormente
 Se verificaron la independencia entre aprobación y reserva, la finalización independiente de reservas, el límite temporal de restricciones, el contexto de reingresos, los traslados y la integridad histórica clínica.
 
 No se atribuye una aprobación humana conjunta ni se inventan resultados, enlaces de video o minutajes de defensa.
+
+## Revisión de integración de Paula · 28-11-2026
+
+Solicitud actual: «entonces prosigue con lo que falta de mi parte», tras identificar la incorporación de Jean Carlos y la necesidad de revalidar P02, consolidar evidencia y preparar la defensa. Se utilizó **ChatGPT Codex**, terminal/Git, Python para cotejar resultados/documentación y PostgreSQL/psql para ejecuciones reales. No se usaron agentes delegados ni herramientas de mensajería/publicación.
+
+Se partió de `9373325`, grupo-05, árbol limpio y sin divergencia tras fetch. La asistencia incorporada adaptó `pruebas/02_bloque_paula.sql` y la consulta 04; creó `14_integracion_paula.sql`, `16_auditoria_modelo_paula.sql` y cinco transcripciones de esta fecha; actualizó modelo/diccionario/diagrama/matriz, casos, README, integración, procesos, cambios y la participación de Paula en Defensa. **No se modificó ningún archivo de `sql/`, ni las pruebas de Jason o Jean Carlos.** Se consumieron sus operaciones reales sin recrearlas ni sustituirlas.
+
+Propuestas de Codex aplicadas: distinguir modo aislado/completo en la suite; sustituir la expectativa de RESERVA ausente por conteos reales antes/después de aprobación/compatibilidad; preparar el resultado no adoptivo que fundamenta el cierre del fixture P13; probar ambas FK de indicación/diagnóstico con referencias existentes; usar un fallo de estancia esperada para comprobar atomicidad y reintentar la clave abortada; uniformar etiquetas de FK del diagrama sin cambiar cardinalidades. No se infiere aprobación humana conjunta.
+
+Validaciones nuevas comprobadas:
+
+- Instalación completa 15 desde base nueva `huellas_g05_paula_integracion_20261128_a`, PostgreSQL/psql **18.6**, Ubuntu/WSL, UTF-8 y Costa Rica. Se conserva por separado la evidencia de Jean Carlos en 16.16.
+- **140 identificadores previstos y observados** en 14: 113 rechazos por su causa prevista y 27 aserciones de valores/contextos. Incluye 122 de 02 en modo completo y 18 PI; no es repetición de todos los casos de Jean Carlos. La primera ejecución terminó sin errores inesperados.
+- Aprobación y compatibilidad mantuvieron RESERVA en 0. La reserva explícita consumió el contexto correcto. Tras P1006 no quedaron adopción ni cierres parciales; el reintento correcto confirmó una entrega CONSISTENTE y mantuvo al otro animal sin adjudicar.
+- Las dos FK clínicas rechazaron el contexto inválido con `23503` y nombre de restricción previsto; vínculo válido aceptado en fixture y restauración posterior a ROLLBACK.
+- Dos sesiones simultáneas por carrera P02 y una observadora: espera advisory, COMMIT de A/rechazo P2021 en B y ROLLBACK de A/confirmación en B. Historia y reenvío informado comprobados después.
+- Auditoría 16: inventario, recepción/inicial y cierres; 28 tablas sin DML directo operativo y ninguna SECURITY DEFINER con EXECUTE público. Catálogo, diccionario y diagrama concordantes en 194 atributos y 62 FK.
+- Suite 02 ejecutada también en otra base nueva, `huellas_g05_paula_aislado_20261128`, con 09: 120 casos correctos. Se conserva su modo aislado sin borrar ni simular RESERVA.
+
+Hallazgos documentales corregidos: P15 esperaba una tabla ausente aunque ya estaba instalada; la matriz seguía marcando pendientes cubiertos por PJ-13…PJ-18 y PC-08/PC-09 de Jean Carlos; el diagrama mezclaba rótulos semánticos y nombres de FK. Se normalizaron esos rótulos para trazabilidad, sin afirmar que faltaran físicamente las referencias. Tipos y nulos del diccionario ya coincidían; se verificaron sin inventar correcciones estructurales.
+
+Límites: las categorías del bloque de Jean Carlos aún sin caso aislado conservan responsable en la matriz. El I10 histórico de Jason espera la restricción provisional retirada; él debe adaptar su regresión completa sobre 28 tablas. No se atribuye nueva ejecución de sus suites completas a esta revisión. Se conservaron sus aportes y evidencias anteriores. Revisión humana, ensayo/grabación y enlace de defensa siguen pendientes del equipo. No hubo commit, push, merge ni PR.
+
+Se registró D-INT-01 como interpretación compartida pendiente: el modelo original separa adoptante principal de responsables del trámite, mientras P3033 exige incluir al solicitante entre estos últimos. Se neutralizó la descripción documental del atributo, sin cambiar la condición productiva de Jean Carlos ni presentarla como aprobada humanamente.

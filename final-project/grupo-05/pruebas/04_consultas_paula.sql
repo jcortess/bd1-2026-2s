@@ -26,5 +26,5 @@ WHERE a.estado='RECHAZADA' ORDER BY a.id_solicitud,b.id_solicitud;
 SELECT * FROM huellas.historial_evaluaciones WHERE animal_codigo='HS-01' ORDER BY fecha_evaluacion,id_evaluacion;
 SELECT * FROM huellas.resumen_revisiones ORDER BY codigo_interno;
 SELECT * FROM huellas.disponibilidad_actual ORDER BY animal_codigo,ingreso_id;
--- RESERVA no está implementada en esta versión: no convertir ausencia en integración comprobada.
-SELECT to_regclass('huellas.reserva') AS reserva_pendiente_de_integrar;
+-- Funciona tanto con el bloque histórico 09 como con el modelo completo 15.
+SELECT to_regclass('huellas.reserva') AS relacion_reserva;
