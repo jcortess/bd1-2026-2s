@@ -96,6 +96,7 @@ BEGIN
 
 
     -- Registrar cada labor de la propuesta.
+    -- El alcance de emergencia es opcional.
 
     FOR v_labor IN
         SELECT value
@@ -114,7 +115,8 @@ BEGIN
             precio_estimado,
             estado_labor,
             labor_previa_id,
-            labor_revisada_id
+            labor_revisada_id,
+            alcance_emergencia
         )
         VALUES (
             v_labor_id,
@@ -125,7 +127,8 @@ BEGIN
             (v_labor ->> 'precio_estimado')::NUMERIC,
             'Pendiente',
             (v_labor ->> 'labor_previa_id')::INTEGER,
-            (v_labor ->> 'labor_revisada_id')::INTEGER
+            (v_labor ->> 'labor_revisada_id')::INTEGER,
+            v_labor ->> 'alcance_emergencia'
         );
 
 
