@@ -1,0 +1,166 @@
+# Matriz de integridad y trazabilidad
+
+## Taller Ruta 27 — Grupo 02
+
+## 1. Propósito
+
+Relacionar los requisitos del negocio con su implementación física, mecanismos de integridad y evidencias de aceptación.
+
+## 2. Convenciones
+
+- PK: clave primaria.
+- FK: clave foránea.
+- UNIQUE: restricción de unicidad.
+- CHECK: restricción de dominio.
+- NOT NULL: atributo obligatorio.
+- TR: trigger.
+- OP: operación controlada.
+- Verificado: comportamiento comprobado mediante una prueba ejecutada.
+- Parcial: existen mecanismos y alguna evidencia, pero faltan escenarios específicos.
+- Pendiente: comprobación todavía no ejecutada o incorporada.
+
+## 3. Correspondencia entre el modelo anterior y actual
+
+| Relación Proyecto 1 | Relación actual | Tratamiento |
+|---|---|---|
+| CLIENTE | cliente | Conservada y reutilizada. |
+| CONTACTO_CLIENTE | contacto_cliente | Incorporada al modelo físico completo. |
+| VEHICULO | vehiculo | Conservada y reutilizada. |
+| PERSONAL | personal | Conservada y reutilizada. |
+| ORDEN_TRABAJO | orden_trabajo | Adaptada al modelo actualizado. |
+| OBJETO_DANO | objeto_dano | Incorporada al modelo físico completo. |
+| HISTORIAL_ORDEN | historial_orden | Ampliada con motivo. |
+| HISTORIAL_FECHA_PROMETIDA | historial_fecha_prometida | Implementada para P03. |
+| HALLAZGO | hallazgo | Ampliada con autoría. |
+| PROPUESTA | propuesta | Implementada con versiones. |
+| LABOR | labor | Ampliada con autorización aplicada y emergencia. |
+| AUTORIZACION_LABOR | autorizacion_labor | Adaptada a facultades y contexto. |
+| PARTICIPACION_TECNICA | participacion_tecnica | Implementada con intervalos y tiempo efectivo. |
+| ESPECIALIDAD_TECNICO | especialidad_tecnico | Implementada con vigencia histórica. |
+| PRUEBA | prueba | Implementada con autor y resultado. |
+| REPUESTO | repuesto | Incorporada al modelo físico. |
+| PROVEEDOR_REPUESTO | proveedor_repuesto | Incorporada al modelo físico. |
+| REPUESTO_PROPUESTO | repuesto_propuesto | Implementada para P01. |
+| CONSUMO_REPUESTO | consumo_repuesto | Implementada para P02. |
+| MOVIMIENTO_INVENTARIO | movimiento_inventario | Implementada con origen y cantidades. |
+| PIEZA_RETIRADA | pieza_retirada | Incorporada al modelo físico. |
+| ENTREGA | entrega | Incorporada con facultad de retiro. |
+| GARANTIA_RECLAMO | garantia_reclamo | Separación del otorgamiento de garantía. |
+| Nueva relación | facultad_cliente_orden | Representación efectiva por visita. |
+| Nueva relación | historial_labor | Conservación de cambios de ejecución. |
+| Nueva relación | garantia | Garantía independiente del reclamo. |
+
+## 4. Matriz de integridad por relación
+
+Las restricciones exactas de claves, tipos y nulabilidad se detallan en Diccionario_de_Datos.md.
+
+| ID | Relación | Regla o necesidad | Mecanismo | Evidencia disponible | Cobertura |
+|---|---|---|---|---|---|
+| MI-01 | cliente | Identidad y contacto habilitado. | PK, UNIQUE, CHECK, NOT NULL, trg_cliente_contacto. | Datos iniciales, Lab03, INT-01. | Parcial. |
+| MI-02 | contacto_cliente | Contacto válido asociado a un cliente. | PK, FK, UNIQUE, CHECK, trg_contacto_obligatorio. | Datos iniciales, INT-01. | Parcial. |
+| MI-03 | vehiculo | Identidad estable mediante VIN de 17 caracteres. | PK, CHECK, NOT NULL. | Datos iniciales y Lab03. | Parcial. |
+| MI-04 | personal | Identidad y roles válidos. | PK, CHECK, NOT NULL. | Lab03 y pruebas P02. | Parcial. |
+| MI-05 | orden_trabajo | Identidad de visita, referencias, kilometraje y recepción. | PK, FK, CHECK, sp_registrar_orden. | Pruebas_Lab03.txt. | Parcial. |
+| MI-06 | objeto_dano | Registro de objeto o daño correspondiente a una orden. | PK, FK, CHECK, NOT NULL. | Instalación y datos iniciales. | Parcial. |
+| MI-07 | historial_orden | Estado, responsable y conservación de antecedentes. | PK, FK, CHECK, TR de protección, OP P03. | Lab03, INT-09. | Parcial; falta P03. |
+| MI-08 | historial_fecha_prometida | Conservación de fecha anterior, nueva, motivo y actor. | PK, FK, CHECK, TR de protección, OP P03. | Instalación actualizada. | Pendiente de P03 formal. |
+| MI-09 | hallazgo | Diagnóstico asociado a orden y técnico. | PK, FK, UNIQUE, CHECK, trg_autor_hallazgo. | Datos iniciales y Lab03. | Parcial. |
+| MI-10 | propuesta | Versión única por orden y conservación de antecedentes. | PK, FK, UNIQUE, CHECK, bloqueo y TR de protección. | P01, persistencia y concurrencia. | Parcial. |
+| MI-11 | labor | Correspondencia de propuesta, hallazgo, dependencia y autorización. | PK, FK compuestas, CHECK, TR y OP. | P01, P02, INT-02 e INT-03. | Parcial. |
+| MI-12 | autorizacion_labor | Decisión individual con facultad válida. | PK, FK compuestas, CHECK, TR y OP. | P01 y persistencia. | Parcial. |
+| MI-13 | participacion_tecnica | Técnico válido, intervalo y tiempo efectivo. | PK, FK, CHECK, TR y OP. | P02, AJ-01 a AJ-05. | Parcial. |
+| MI-14 | especialidad_tecnico | Especialidad con rol y vigencia. | PK, FK, UNIQUE, CHECK, trg_especialidad_tecnico. | Datos iniciales y P02. | Parcial. |
+| MI-15 | prueba | Autor, momento y resultado técnico. | PK, FK, CHECK, NOT NULL, OP y TR de protección. | P02 y concurrencia P02. | Parcial. |
+| MI-16 | repuesto | Identidad, descripción y unidad de manejo. | PK, CHECK, NOT NULL. | Datos iniciales y P02. | Parcial. |
+| MI-17 | proveedor_repuesto | Código de proveedor y precio de referencia. | PK, FK, UNIQUE, CHECK. | Instalación y datos iniciales. | Parcial. |
+| MI-18 | repuesto_propuesto | Cantidad y precio estimados. | PK, FK, CHECK, TR de protección. | P01 y P02. | Parcial. |
+| MI-19 | consumo_repuesto | Cantidad real, precio y movimiento asociado. | PK, FK compuestas, CHECK, TR diferido y OP. | P02, persistencia e INT-04. | Parcial. |
+| MI-20 | movimiento_inventario | Origen válido y existencias no negativas. | PK, FK, UNIQUE, CHECK, TR y bloqueo. | P02, persistencia e INT-05. | Parcial. |
+| MI-21 | pieza_retirada | Pieza asociada a labor y destino documentado. | PK, FK, CHECK, NOT NULL. | Modelo instalado. | Pendiente de prueba específica. |
+| MI-22 | entrega | Facultad de retiro, fecha y kilometraje coherentes. | PK, FK compuesta, UNIQUE, CHECK, trg_validar_entrega. | INT-06 e INT-07. | Parcial; falta alta válida. |
+| MI-23 | garantia_reclamo | Nueva visita del mismo vehículo y garantía relacionada. | PK, FK compuesta, UNIQUE, CHECK y TR. | Modelo instalado. | Pendiente de prueba específica. |
+| MI-24 | facultad_cliente_orden | Facultad individual, contexto, respaldo y vigencia. | PK, FK, UNIQUE, CHECK y OP. | P01 e INT-06. | Parcial. |
+| MI-25 | historial_labor | Antecedentes de inicio y finalización. | PK, FK, CHECK, TR de protección y OP. | P02, persistencia, concurrencia y AJ-03. | Parcial. |
+| MI-26 | garantia | Garantía independiente y límites de vigencia. | PK, FK, CHECK, fn_garantia_vigente. | INT-08A a INT-08D. | Parcial. |
+
+## 5. Trazabilidad de procesos
+
+| Criterio | Implementación | Prueba y evidencia | Estado |
+|---|---|---|---|
+| AC-G02-P01-01 | fn_publicar_propuesta y vw_versiones_propuestas. | 02_proceso_P01.sql, concurrencia P01. | Verificado. |
+| AC-G02-P01-02 | sp_autorizar_labor y vw_autorizacion_actual. | 02_proceso_P01.sql, persistencia. | Verificado. |
+| AC-G02-P01-03 | sp_autorizar_labor y referencias compuestas. | Pruebas negativas P01. | Verificado. |
+| AC-G02-P01-04 | autorizacion_aplicada_id y sp_iniciar_labor. | P02 y persistencia. | Verificado. |
+| AC-G02-P02-01 | Participaciones, pruebas, consumos y vistas. | 03_proceso_P02.sql y 07_ajustes_finales.sql. | Verificado. |
+| AC-G02-P02-02 | Autorización aplicada y excepción de emergencia. | 03_proceso_P02.sql. | Verificado. |
+| AC-G02-P02-03 | Dependencias, estados y bloqueos. | P02, INT-03 y concurrencia P02. | Verificado. |
+| AC-G02-P02-04 | labor_revisada_id y conservación de pruebas. | 03_proceso_P02.sql. | Verificado. |
+| AC-G02-P03-01 | Historiales y vistas de consulta. | Prueba formal pendiente. | Pendiente. |
+| AC-G02-P03-02 | Procedimientos de estado y promesa. | Prueba formal pendiente. | Pendiente. |
+| AC-G02-P03-03 | sp_cambiar_estado_orden. | Prueba formal de retroceso pendiente. | Pendiente. |
+| AC-G02-P03-04 | Bloqueo de orden y transacción de promesa. | Atomicidad y concurrencia pendientes. | Pendiente. |
+
+## 6. Integridad transaccional
+
+| Aspecto | Mecanismo | Evidencia |
+|---|---|---|
+| Publicación de propuestas | Operación atómica con bloqueo de orden. | Pruebas_P01.txt. |
+| Registro de ejecución | Bloqueo de orden y labor. | Pruebas_P02.txt. |
+| Consumo de repuestos | Consumo y movimiento dentro de la misma operación. | Pruebas_P02.txt y Pruebas_Integridad.txt. |
+| Persistencia | COMMIT y consulta desde otra conexión. | Persistencia_Ejecucion.txt y Persistencia_Verificacion.txt. |
+| Concurrencia P01 | Bloqueo previo al cálculo de versión. | P01_Concurrencia_A.txt, B.txt y Verificacion.txt. |
+| Concurrencia P02 | Bloqueo previo a registrar o completar la labor. | P02_Concurrencia_A.txt, B.txt y Verificacion.txt. |
+| Concurrencia P03 | Bloqueo previo al cambio de orden. | Pendiente de ejecución formal. |
+
+## 7. Rutas de escritura
+
+El rol taller_operador utiliza las operaciones controladas para publicar propuestas, registrar decisiones, ejecutar reparaciones, registrar órdenes y gestionar estados y promesas.
+
+Los registros de procesos no asignados se preparan mediante operaciones administrativas y datos ficticios.
+
+Las restricciones declarativas y los triggers se aplican a las operaciones correspondientes. Las validaciones incorporadas exclusivamente en procedimientos dependen de que se utilicen las rutas de escritura habilitadas.
+
+El administrador conserva permisos de instalación y preparación de datos. Por tanto, no se considera equivalente al operador del taller.
+
+## 8. Cobertura de pruebas complementarias
+
+| Prueba | Regla comprobada | Resultado |
+|---|---|---|
+| INT-01 | Cliente sin contacto habilitado. | Rechazado. |
+| INT-02 | Modificación de precio histórico. | Rechazado. |
+| INT-03 | Dependencias circulares. | Rechazado. |
+| INT-04 | Consumo sin movimiento. | Rechazado. |
+| INT-05 | Inventario insuficiente. | Rechazado. |
+| INT-06 | Facultad de retiro incorrecta. | Rechazado. |
+| INT-07 | Kilometraje de salida inferior al ingreso. | Rechazado. |
+| INT-08A | Garantía vigente. | Aceptado. |
+| INT-08B | Garantía antes de ambos límites. | Aceptado. |
+| INT-08C | Garantía al alcanzar límite temporal. | Vencida. |
+| INT-08D | Garantía al alcanzar límite de kilometraje. | Vencida. |
+| INT-09 | Eliminación de historial. | Rechazado. |
+| AJ-01 | Participación con fecha futura. | Rechazado. |
+| AJ-02 | Registro de participación abierta. | Aceptado. |
+| AJ-03 | Completar labor con participación abierta. | Rechazado. |
+| AJ-04 | Cierre válido de participación. | Aceptado. |
+| AJ-05 | Finalización duplicada. | Rechazado. |
+
+## 9. Aplicabilidad y alcance
+
+Todas las relaciones requieren verificar su identidad, dominios y nulabilidad.
+
+Las referencias no aplican a relaciones independientes que no contienen claves foráneas, como cliente, vehiculo, personal y repuesto. Sin embargo, sí corresponde comprobar su comportamiento cuando otras relaciones las referencian.
+
+La concurrencia funcional se demuestra en los tres procesos asignados. No se exige construir un flujo independiente para cada catálogo o relación complementaria.
+
+Las reglas temporales se verifican en relaciones que representan vigencia, fechas, intervalos o antecedentes.
+
+## 10. Pendientes de cierre
+
+- Completar pruebas de identidad, referencias y dominios por relación.
+- Verificar altas válidas de piezas retiradas, entregas y reclamos.
+- Revisar conservación de facultades y especialidades históricas.
+- Verificar permisos efectivos del operador.
+- Incorporar las pruebas formales del proceso P03.
+- Actualizar la cobertura de esta matriz utilizando los resultados reales.
+
+La existencia de una tabla o restricción no constituye por sí sola evidencia suficiente de aceptación.
