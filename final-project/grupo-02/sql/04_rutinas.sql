@@ -1,11 +1,11 @@
-
--- LABORATORIO 3 - TALLER RUTA 27
+-- PROYECTO FINAL - TALLER RUTA 27
+-- Grupo 02
+-- Reutilizacion de funciones y procedimiento del Lab03.
 
 
 -- ==========================================
 -- FUNCION 1: TOTAL DE ORDENES POR CLIENTE
 -- ==========================================
--- Cuenta las visitas facturadas a un cliente.
 
 CREATE OR REPLACE FUNCTION fn_total_ordenes_cliente(
     p_cliente_id INTEGER
@@ -28,8 +28,8 @@ $$;
 -- ==========================================
 -- FUNCION 2: PRIORIDAD DE UNA ORDEN
 -- ==========================================
--- Determina la prioridad segun el hallazgo
--- mas urgente registrado en una orden.
+-- La prioridad es informativa.
+-- No representa una autorizacion de reparacion.
 
 CREATE OR REPLACE FUNCTION fn_prioridad_orden(
     p_orden_id INTEGER
@@ -40,6 +40,7 @@ AS $$
 DECLARE
     v_nivel INTEGER;
 BEGIN
+
     SELECT MAX(
         CASE urgencia
             WHEN 'Baja' THEN 1
@@ -67,6 +68,7 @@ BEGIN
     ELSE
         RETURN 'Baja prioridad';
     END IF;
+
 END;
 $$;
 
@@ -74,8 +76,9 @@ $$;
 -- ==========================================
 -- PROCEDIMIENTO: REGISTRAR ORDEN
 -- ==========================================
--- Registra una orden de trabajo y su estado
--- inicial, despues de validar condiciones.
+-- Se conserva la recepcion del Lab03.
+-- Se incorpora el respaldo de la facultad
+-- de aprobacion correspondiente a la visita.
 
 CREATE OR REPLACE PROCEDURE sp_registrar_orden(
     p_orden_id INTEGER,
@@ -86,45 +89,97 @@ CREATE OR REPLACE PROCEDURE sp_registrar_orden(
     p_receptor_id INTEGER,
     p_kilometraje_ingreso INTEGER,
     p_nivel_combustible VARCHAR(10),
-    p_motivo_informado TEXT
+    p_motivo_informado TEXT,
+    p_respaldo_autorizacion TEXT
 )
 LANGUAGE plpgsql
 AS $$
+DECLARE
+    v_fecha_recepcion TIMESTAMP;
 BEGIN
+
     -- Validar identificador.
+
     IF p_orden_id IS NULL OR p_orden_id <= 0 THEN
+
         RAISE EXCEPTION
             'El identificador de orden debe ser positivo';
+
     END IF;
+
 
     -- Validar kilometraje.
+
     IF p_kilometraje_ingreso IS NULL
        OR p_kilometraje_ingreso < 0 THEN
+
         RAISE EXCEPTION
             'El kilometraje de ingreso no puede ser negativo ni nulo';
+
     END IF;
 
+
     -- Comprobar que el vehiculo exista.
+
     IF NOT EXISTS (
         SELECT 1
         FROM vehiculo
         WHERE vin = p_vin
     ) THEN
+
         RAISE EXCEPTION
             'No existe el vehículo con VIN %', p_vin;
+
     END IF;
 
+
     -- Evitar registrar una orden duplicada.
+
     IF EXISTS (
         SELECT 1
         FROM orden_trabajo
         WHERE orden_id = p_orden_id
     ) THEN
+
         RAISE EXCEPTION
             'Ya existe la orden %', p_orden_id;
+
     END IF;
 
+
+    -- Validar responsable de recepcion.
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM personal
+        WHERE personal_id = p_receptor_id
+          AND rol = 'Recepción'
+    ) THEN
+
+        RAISE EXCEPTION
+            'El responsable debe tener rol de recepcion';
+
+    END IF;
+
+
+    -- La identidad del autorizador no demuestra
+    -- por si sola su facultad.
+
+    IF p_respaldo_autorizacion IS NULL
+       OR TRIM(p_respaldo_autorizacion) = '' THEN
+
+        RAISE EXCEPTION
+            'Debe documentar el respaldo de la facultad';
+
+    END IF;
+
+
+    v_fecha_recepcion :=
+        clock_timestamp()::TIMESTAMP;
+
+
     -- Crear la orden de trabajo.
+
     INSERT INTO orden_trabajo (
         orden_id,
         vin,
@@ -132,6 +187,7 @@ BEGIN
         entregado_por_cliente_id,
         autorizador_cliente_id,
         receptor_id,
+        fecha_hora_recepcion,
         kilometraje_ingreso,
         nivel_combustible,
         motivo_informado
@@ -143,73 +199,49 @@ BEGIN
         p_entregado_por_cliente_id,
         p_autorizador_cliente_id,
         p_receptor_id,
+        v_fecha_recepcion,
         p_kilometraje_ingreso,
         p_nivel_combustible,
         p_motivo_informado
     );
 
+
     -- Registrar el estado inicial.
+
     INSERT INTO historial_orden (
         orden_id,
         estado,
-        personal_id
+        fecha_hora,
+        personal_id,
+        motivo
     )
     VALUES (
         p_orden_id,
         'Recibida',
-        p_receptor_id
+        v_fecha_recepcion,
+        p_receptor_id,
+        'Recepción inicial del vehículo'
     );
+
+
+    -- Registrar la facultad de aprobacion.
+
+    INSERT INTO facultad_cliente_orden (
+        orden_id,
+        cliente_id,
+        tipo_facultad,
+        fecha_inicio,
+        registrado_por,
+        respaldo_autorizacion
+    )
+    VALUES (
+        p_orden_id,
+        p_autorizador_cliente_id,
+        'Aprobar',
+        v_fecha_recepcion,
+        p_receptor_id,
+        p_respaldo_autorizacion
+    );
+
 END;
 $$;
-
-
--- ==========================================
--- COMPROBACION DE FUNCIONES
--- ==========================================
-
--- El cliente 101 tiene dos ordenes.
-SELECT fn_total_ordenes_cliente(101)
-    AS visitas_cliente_101;
-
--- La orden 9003 tiene un hallazgo critico.
-SELECT fn_prioridad_orden(9003)
-    AS prioridad_orden_9003;
-
--- La orden 9005 no tiene hallazgos.
-SELECT fn_prioridad_orden(9005)
-    AS prioridad_orden_sin_hallazgos;
-
-
--- ==========================================
--- TECNICA ADICIONAL: TABLA TEMPORAL
--- ==========================================
--- Crea un resumen de las prioridades
--- de las ordenes durante esta sesion.
-
-DROP TABLE IF EXISTS pg_temp.tmp_resumen_prioridades;
-
-CREATE TEMP TABLE tmp_resumen_prioridades AS
-SELECT
-    o.orden_id,
-    v.placa,
-    fn_prioridad_orden(o.orden_id) AS prioridad
-FROM orden_trabajo o
-JOIN vehiculo v
-    ON v.vin = o.vin;
-
--- Mostrar los resultados.
-SELECT *
-FROM tmp_resumen_prioridades
-ORDER BY orden_id;
-
--- ALTERNATIVA SIN TABLA TEMPORAL:
--- Esta consulta directa es mas sencilla
--- cuando el resumen solo se utiliza una vez.
-
--- SELECT
---     o.orden_id,
---     v.placa,
---     fn_prioridad_orden(o.orden_id) AS prioridad
--- FROM orden_trabajo o
--- JOIN vehiculo v
---     ON v.vin = o.vin;
