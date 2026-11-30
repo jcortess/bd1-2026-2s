@@ -1,0 +1,87 @@
+BEGIN
+SET
+ fn_publicar_propuesta 
+-----------------------
+                     1
+(1 row)
+
+CALL
+CALL
+DO
+psql:<stdin>:117: NOTICE:  G02-P01-V APROBADA
+ orden_id | propuesta_id | labor_id |     descripcion      | estado_labor | decision_actual | autorizacion_id | autorizador_cliente_id | persona_que_responde | facultad_id |         fecha_hora         |  medio   
+----------+--------------+----------+----------------------+--------------+-----------------+-----------------+------------------------+----------------------+-------------+----------------------------+----------
+     9001 |         5201 |     6101 | Cambio de pastillas  | Pendiente    | Aceptada        |               5 |                    101 | María Rojas          |           1 | 2026-11-30 01:37:05.936246 | Teléfono
+     9001 |         5201 |     6102 | Cambio de escobillas | Pendiente    | Rechazada       |               6 |                    101 | María Rojas          |           1 | 2026-11-30 01:37:05.940671 | Correo
+     9001 |         5201 |     6103 | Revision preventiva  | Pendiente    | Pendiente       |                 |                        |                      |             |                            | 
+(3 rows)
+
+ fn_publicar_propuesta 
+-----------------------
+                     2
+(1 row)
+
+psql:<stdin>:221: NOTICE:  G02-P01-L APROBADA
+DO
+ orden_id | propuesta_id | version | cantidad_labores | total_labores | total_repuestos | total_propuesta 
+----------+--------------+---------+------------------+---------------+-----------------+-----------------
+     9001 |         5201 |       1 |                3 |      45000.00 |     22000.00000 |     67000.00000
+     9001 |         5202 |       2 |                1 |      30000.00 |     56000.00000 |     86000.00000
+(2 rows)
+
+psql:<stdin>:291: NOTICE:  Rechazo esperado: El cliente 104 no tiene facultad vigente para aprobar esta orden
+DO
+psql:<stdin>:291: NOTICE:  G02-P01-I01 APROBADA
+psql:<stdin>:355: NOTICE:  Rechazo esperado: La labor no pertenece a la propuesta y orden indicadas
+psql:<stdin>:355: NOTICE:  G02-P01-I02 APROBADA
+DO
+DO
+psql:<stdin>:409: NOTICE:  Rechazo esperado: La labor no pertenece a la propuesta y orden indicadas
+psql:<stdin>:409: NOTICE:  G02-P01-I03 APROBADA
+psql:<stdin>:482: NOTICE:  Rechazo esperado: new row for relation "labor" violates check constraint "labor_precio_estimado_check"
+psql:<stdin>:482: NOTICE:  G02-P01-T APROBADA: sin registros parciales
+DO
+CALL
+DO
+psql:<stdin>:517: NOTICE:  AC-G02-P01-04 APROBADO
+ propuesta_id | version | labor_id | precio_labor | precio_repuestos | total_estimado | decision_actual 
+--------------+---------+----------+--------------+------------------+----------------+-----------------
+         5201 |       1 |     6101 |     25000.00 |      22000.00000 |    47000.00000 | Aceptada
+         5201 |       1 |     6102 |      5000.00 |                0 |        5000.00 | Rechazada
+         5201 |       1 |     6103 |     15000.00 |                0 |       15000.00 | Pendiente
+         5202 |       2 |     6104 |     30000.00 |      56000.00000 |    86000.00000 | Pendiente
+(4 rows)
+
+ labor_id | estado_labor | autorizacion_aplicada_id | autorizacion_aplicada 
+----------+--------------+--------------------------+-----------------------
+     6101 | En proceso   |                        5 | Aceptada
+     6102 | Pendiente    |                          | 
+     6103 | Pendiente    |                          | 
+     6104 | Pendiente    |                          | 
+(4 rows)
+
+ propuestas_incompletas 
+------------------------
+                      0
+(1 row)
+
+ labores_parciales 
+-------------------
+                 0
+(1 row)
+
+RESET
+SET CONSTRAINTS
+ROLLBACK
+ propuestas_restantes 
+----------------------
+                    0
+(1 row)
+
+ labores_restantes 
+-------------------
+                 0
+(1 row)
+
+DO
+psql:<stdin>:604: NOTICE:  PRUEBAS FUNCIONALES P01 FINALIZADAS CORRECTAMENTE
