@@ -141,3 +141,29 @@ BEGIN
 
 END;
 $$;
+-- Permiso complementario para finalizar participaciones.
+-- Se comprueba que el procedimiento exista.
+
+DO $$
+BEGIN
+
+    IF to_regprocedure(
+        'public.sp_finalizar_participacion(integer,timestamp without time zone,integer)'
+    ) IS NOT NULL THEN
+
+        REVOKE EXECUTE ON PROCEDURE
+        public.sp_finalizar_participacion(
+            INTEGER, TIMESTAMP, INTEGER
+        )
+        FROM PUBLIC;
+
+        GRANT EXECUTE ON PROCEDURE
+        public.sp_finalizar_participacion(
+            INTEGER, TIMESTAMP, INTEGER
+        )
+        TO taller_operador;
+
+    END IF;
+
+END;
+$$;
