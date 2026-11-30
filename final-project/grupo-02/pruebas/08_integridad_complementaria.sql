@@ -534,10 +534,7 @@ SELECT
     o.orden_id,
     f.cliente_id,
     f.facultad_id,
-    GREATEST(
-        o.fecha_hora_recepcion,
-        f.fecha_inicio
-    ),
+    clock_timestamp()::TIMESTAMP,
     o.kilometraje_ingreso,
     'Revision final ficticia',
     'Conforme'
@@ -649,6 +646,39 @@ BEGIN
 END;
 $$;
 
+-- Registrar una visita posterior del mismo vehiculo.
+
+SET ROLE taller_operador;
+
+DO $$
+DECLARE
+    v_orden orden_trabajo%ROWTYPE;
+BEGIN
+
+    SELECT *
+    INTO STRICT v_orden
+    FROM orden_trabajo
+    WHERE orden_id = 9001;
+
+    CALL sp_registrar_orden(
+        9903,
+        v_orden.vin,
+        v_orden.cliente_factura_id,
+        v_orden.entregado_por_cliente_id,
+        v_orden.autorizador_cliente_id,
+        v_orden.receptor_id,
+        v_orden.kilometraje_ingreso + 100,
+        '1/2',
+        'Revision posterior por garantia',
+        'Facultad ficticia para prueba'
+    );
+
+END;
+$$;
+
+RESET ROLE;
+
+
 -- Reclamo pendiente en otra visita
 -- correspondiente al mismo vehiculo.
 
@@ -661,7 +691,7 @@ INSERT INTO garantia_reclamo (
     justificacion
 )
 SELECT
-    9003,
+    9903,
     garantia_id,
     labor_id,
     'Evaluacion ficticia',
