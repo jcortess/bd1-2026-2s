@@ -677,3 +677,125 @@ END;
 $$;
 
 ROLLBACK;
+
+-- C-12: comprobar las condiciones de ingreso a espera.
+BEGIN;
+
+DO $$
+DECLARE
+    v_caso RECORD;
+    v_restriccion TEXT;
+BEGIN
+    FOR v_caso IN
+        SELECT * FROM (VALUES
+            (71980, 71981, 71982, 7016, 7025,
+             'uh_espera_matricula_duplicada'),
+            (71983, 71984, 71985, 7017, 7021,
+             'uh_espera_horario')
+        ) AS casos(
+            id_matricula, id_rechazo, id_espera,
+            id_admision, id_grupo, restriccion
+        )
+    LOOP
+        IF (SELECT estado FROM public.uh_resolver_matricula(
+                v_caso.id_matricula,
+                v_caso.id_admision,
+                v_caso.id_grupo,
+                '2026-09-25 10:00-06'
+            )) IS DISTINCT FROM 'matriculada' THEN
+            RAISE EXCEPTION 'No se preparo la matricula de origen';
+        END IF;
+
+        IF (SELECT estado FROM public.uh_resolver_matricula(
+                v_caso.id_rechazo,
+                v_caso.id_admision,
+                7031,
+                '2026-09-25 11:00-06'
+            )) IS DISTINCT FROM 'rechazada' THEN
+            RAISE EXCEPTION 'P02 no rechazo la solicitud incompatible';
+        END IF;
+
+        BEGIN
+            INSERT INTO public.solicitud_matricula (
+                id_solicitud, id_admision, id_grupo,
+                id_version_plan_evaluada, fecha_solicitud,
+                estado, razon_rechazo_espera, orden_espera
+            ) VALUES (
+                v_caso.id_espera,
+                v_caso.id_admision,
+                7031, 102,
+                '2026-09-25 11:01-06',
+                'en_espera', 'Sin cupo', 1
+            );
+
+            SET CONSTRAINTS ALL IMMEDIATE;
+
+            RAISE EXCEPTION 'Se acepto un ingreso incompatible a espera';
+
+        EXCEPTION WHEN check_violation THEN
+            GET STACKED DIAGNOSTICS
+                v_restriccion = CONSTRAINT_NAME;
+
+            IF v_restriccion IS DISTINCT FROM
+                v_caso.restriccion THEN
+                RAISE;
+            END IF;
+        END;
+
+        IF EXISTS (
+            SELECT 1 FROM public.solicitud_matricula
+            WHERE id_solicitud = v_caso.id_espera
+        ) OR EXISTS (
+            SELECT 1 FROM public.historial_solicitud
+            WHERE id_solicitud = v_caso.id_espera
+        ) OR (
+            SELECT estado FROM public.solicitud_matricula
+            WHERE id_solicitud = v_caso.id_matricula
+        ) IS DISTINCT FROM 'matriculada'
+           OR (
+            SELECT estado FROM public.solicitud_matricula
+            WHERE id_solicitud = v_caso.id_rechazo
+        ) IS DISTINCT FROM 'rechazada' THEN
+            RAISE EXCEPTION 'El ingreso rechazado altero los datos';
+        END IF;
+
+        RAISE NOTICE 'Rechazo correcto: %', v_restriccion;
+    END LOOP;
+
+    -- Una solicitud inicialmente elegible puede perder
+    -- elegibilidad despues de ingresar a espera.
+
+    IF (SELECT estado FROM public.uh_resolver_matricula(
+            71986, 7018, 7031, '2026-09-25 11:00-06'
+        )) IS DISTINCT FROM 'en_espera' THEN
+        RAISE EXCEPTION 'Se rechazo un ingreso valido en espera';
+    END IF;
+
+    IF (SELECT estado FROM public.uh_resolver_matricula(
+            71987, 7018, 7025, '2026-09-25 12:00-06'
+        )) IS DISTINCT FROM 'matriculada' THEN
+        RAISE EXCEPTION 'Se rechazo una matricula posterior valida';
+    END IF;
+
+    IF public.uh_candidato_elegible(
+        71986, '2026-09-25 13:00-06'
+    ) IS DISTINCT FROM FALSE THEN
+        RAISE EXCEPTION 'No se detecto la perdida posterior de elegibilidad';
+    END IF;
+
+    SET CONSTRAINTS ALL IMMEDIATE;
+
+    IF (SELECT estado FROM public.solicitud_matricula
+        WHERE id_solicitud = 71986) IS DISTINCT FROM 'en_espera'
+       OR (SELECT COUNT(*) FROM public.historial_solicitud
+           WHERE id_solicitud = 71986
+             AND tipo_evento = 'transicion'
+             AND estado_nuevo = 'en_espera') <> 1 THEN
+        RAISE EXCEPTION 'Se altero el ingreso historico valido';
+    END IF;
+
+    RAISE NOTICE 'C-12 verificado: ingreso a espera compatible y perdida posterior de elegibilidad';
+END;
+$$;
+
+ROLLBACK;

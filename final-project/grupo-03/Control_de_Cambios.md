@@ -608,7 +608,7 @@ Este inventario complementa los cambios de identidad, atributos, dominios, restr
 | Objetos físicos | `uh_fecha_ingreso_espera`, `uh_bloquear_contexto`, `uh_validar_integridad`, `uh_validar_promocion`, `uh_resolver_matricula` y `uh_promover_espera`. |
 | Validación | La prueba heredada rechaza el orden manual invertido. La prueba de integración comprueba posiciones, historial y promoción con identificadores invertidos. [Evidencia](evidencias/Resultados.md#15-desempate-de-la-lista-de-espera). |
 
-## CC-S2-XX — Integridad de las evaluaciones de espera
+## CC-S2-08 — Integridad de las evaluaciones de espera
 
 | Campo | Registro |
 | --- | --- |
@@ -620,7 +620,7 @@ Este inventario complementa los cambios de identidad, atributos, dominios, restr
 | Archivos | `sql/05_integridad_avanzada.sql`, `sql/07_gestionar_matricula.sql`, `pruebas/03_pruebas_integridad_avanzada.sql`, `pruebas/13_integracion_p01_p02_p03.sql`, `Procesos_Negocio.md`, `modelo/06_Matriz_Trazabilidad.md`, `pruebas/Pruebas.md`, `evidencias/Resultados.md` y `Control_de_Cambios.md`. |
 | Validación | El 29/11/2026 se comprobó la instalación desde cero, la batería avanzada, los ocho casos de integración y la aceptación secuencial de G03-P03 con lectura posterior al COMMIT. C-06 y C-07 confirmaron la corrección sin regresiones observadas. |
 
-## CC-S2-XX — Integridad de adjudicaciones directas y prioridad retrospectiva
+## CC-S2-09 — Integridad de adjudicaciones directas y prioridad retrospectiva
 
 | Campo | Registro |
 | --- | --- |
@@ -632,7 +632,7 @@ Este inventario complementa los cambios de identidad, atributos, dominios, restr
 | Archivos | `sql/05_integridad_avanzada.sql`, `sql/06_resolver_matricula.sql`, `pruebas/13_integracion_p01_p02_p03.sql`, `Procesos_Negocio.md`, `modelo/06_Matriz_Trazabilidad.md`, `pruebas/Pruebas.md`, `evidencias/Resultados.md` y `Control_de_Cambios.md`. |
 | Validación | El 29/11/2026 se comprobó la instalación desde cero, la batería avanzada, los once casos de integración y las pruebas secuenciales de G03-P02 y G03-P03 con lectura posterior al COMMIT. C-08, C-09 y C-10 confirmaron la corrección de los tres defectos. Se conservaron los diagnósticos y operaciones válidas examinados en las pruebas anteriores. |
 
-## CC-S2-XX — Reintentos de modificaciones de oferta
+## CC-S2-10 — Reintentos de modificaciones de oferta
 
 | Campo | Registro |
 | --- | --- |
@@ -643,3 +643,29 @@ Este inventario complementa los cambios de identidad, atributos, dominios, restr
 | Impacto | Se evita repetir los efectos de modificaciones previamente registradas. Se conservan las firmas, relaciones, atributos, funciones, triggers, controles de cupo y protección de ofertas canceladas. No se incorpora almacenamiento adicional. |
 | Archivos | `sql/08_gestionar_oferta.sql`, `pruebas/13_integracion_p01_p02_p03.sql`, `pruebas/11_p01_aceptacion.sql`, `Procesos_Negocio.md`, `pruebas/Pruebas.md`, `modelo/06_Matriz_Trazabilidad.md`, `evidencias/Resultados.md` y `Control_de_Cambios.md`. |
 | Validación | El 29/11/2026 se comprobó la instalación desde cero, los doce casos de integración y la aceptación secuencial de G03-P01. C-11 confirmó los reintentos de cupo y estado sin duplicar efectos. G03-P01-R comprobó el reintento posterior al COMMIT y una conexión independiente confirmó el estado vigente y los ocho eventos originales de oferta. Se conservaron los ocho rechazos previstos de P01. |
+
+## CC-S2-11 — Dominios temporales y concordancia del modelo consolidado
+
+| Campo | Registro |
+| --- | --- |
+| Origen | Secciones 2.1, 3 y 4 de la consigna general del Proyecto 2. Revisión de concordancia entre los documentos del modelo y su implementación física. |
+| Elementos afectados | Atributos temporales, representación conceptual, definición de transiciones, evaluaciones de espera, excepciones académicas y correcciones de calificación. |
+| Situación anterior | Los tipos temporales de PostgreSQL permitían almacenar valores infinitos. Existían diferencias puntuales entre el modelo conceptual, las definiciones documentales de algunos atributos y las garantías implementadas. |
+| Modificación realizada | Se incorporaron nueve restricciones de finitud y se reforzaron tres restricciones temporales existentes. Se corrigieron los atributos representados de sede y periodo académico, la cardinalidad del historial de solicitudes y las definiciones de transición, espera, excepciones y correcciones de calificación. Se actualizaron las referencias documentales y los comentarios residuales. |
+| Justificación | Garantizar que las fechas e instantes representen valores temporales finitos y que la documentación describa los mismos hechos, atributos y cardinalidades que la implementación. |
+| Reglas relacionadas | Reglas de temporalidad, vigencia, trayectoria académica, solicitudes, excepciones e integridad histórica identificadas en la matriz de trazabilidad. |
+| Impacto | Se conservan las 26 relaciones, los 135 atributos y la nulabilidad prevista. No se incorporan entidades ni atributos adicionales. Los valores infinitos quedan excluidos de los dominios temporales afectados. |
+| Archivos | `sql/01_esquema_base.sql`, `sql/03_esquema_relaciones.sql`, `sql/04_datos_relaciones.sql`, `pruebas/01_pruebas_base.sql`, `pruebas/Pruebas.md`, `modelo/01_Analisis_del_Caso.md`, `modelo/02_Modelo_Conceptual.md`, `modelo/03_Modelo_Relacional.md`, `modelo/04_Diccionario_Datos.md`, `modelo/05_Normalizacion.md`, `modelo/06_Matriz_Trazabilidad.md`, `diagramas/Modelo_Conceptual.svg`, `Procesos_Negocio.md`, `README.md`, `evidencias/Resultados.md` y `Control_de_Cambios.md`. |
+| Validación | La instalación limpia del 29/11/2026 confirmó el rechazo de una ventana con instante final infinito mediante `ck_ventana_intervalo`. Las seis comprobaciones de auditoría finalizaron con los resultados previstos y una conexión independiente confirmó la ausencia de efectos persistentes indebidos. Véase [Validación final de integridad sobre instalación limpia](evidencias/Resultados.md#validación-final-de-integridad-sobre-instalación-limpia). |
+
+## CC-S2-12 — Compatibilidad académica y horaria al ingresar en espera
+
+| Campo | Registro |
+| --- | --- |
+| Origen y reglas | Revisión final de integridad. RN-10, RN-12 y AC-G03-P02-03. |
+| Situación anterior | La operación pública de matrícula rechazaba solicitudes incompatibles por duplicidad de curso o choque de horario. Las escrituras administrativas directas podían registrar esas mismas solicitudes en espera. |
+| Modificación y justificación | Se incorporan dos comprobaciones diferidas en `uh_validar_integridad()` para impedir ingresos en espera incompatibles con matrículas del mismo estudiante. La validación utiliza el instante efectivo del ingreso, preservando las solicitudes que pierden elegibilidad posteriormente. |
+| Objetos físicos | `uh_validar_integridad`, `uh_espera_matricula_duplicada` y `uh_espera_horario`. |
+| Impacto | Se mantienen las relaciones, atributos, firmas, funciones y triggers existentes. Las condiciones de ingreso en espera quedan protegidas frente a escrituras administrativas directas sin alterar el mecanismo de reevaluación de candidatos. |
+| Archivos | `sql/05_integridad_avanzada.sql`, `pruebas/13_integracion_p01_p02_p03.sql`, `pruebas/Pruebas.md`, `Procesos_Negocio.md`, `modelo/06_Matriz_Trazabilidad.md`, `README.md`, `evidencias/Resultados.md` y `Control_de_Cambios.md`. |
+| Validación | El 29/11/2026 se verificaron la instalación desde cero, la batería de integridad avanzada, los trece casos de integración y la aceptación de G03-P02 y G03-P03 con comprobaciones posteriores al COMMIT. C-12 confirmó los dos rechazos esperados y la conservación de ingresos válidos ante una pérdida posterior de elegibilidad. Véase [Resultados](evidencias/Resultados.md#compatibilidad-académica-y-horaria-al-ingresar-en-espera-c-12). |

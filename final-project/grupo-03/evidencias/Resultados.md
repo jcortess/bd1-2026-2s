@@ -649,3 +649,57 @@ Se conservaron exactamente ocho eventos de oferta entre los cuatro grupos, inclu
 Las ejecuciones de `13_integracion_p01_p02_p03.sql`, `11_p01_aceptacion.sql` y `12_p01_comprobar.sql` finalizaron satisfactoriamente.
 
 [Procedimiento reproducible](../pruebas/Pruebas.md#14-pruebas-de-integración)
+
+## Validación final de integridad sobre instalación limpia
+
+Fecha de ejecución: 29/11/2026. PostgreSQL 17.11 mediante Docker Compose, usuario `bd1`, base independiente `uh_auditoria_final_20261129_215854`.
+
+Se instalaron satisfactoriamente los ocho scripts SQL en orden y se ejecutó `pruebas/04_p02_preparacion.sql`. Se reprodujeron los seis escenarios que habían identificado defectos de integridad durante la revisión del modelo físico y los procesos.
+
+| Comprobación | Resultado esperado | Resultado observado |
+| --- | --- | --- |
+| Prioridad de espera | Rechazar una adjudicación directa que desplace a una solicitud elegible. | La inserción de 71998 fue rechazada por omitir una solicitud elegible en espera. |
+| Requisitos de ingreso en espera | Impedir que una solicitud sin requisitos satisfechos permanezca en espera. | La validación diferida rechazó 71991 por incumplimiento del requisito académico. |
+| Prioridad retrospectiva | Respetar la cola existente en el instante efectivo de adjudicación. | Se promovió 71999 y se rechazó la solicitud retrospectiva 71998 por prioridad de espera. |
+| Dominio temporal | Rechazar una ventana cuyo instante final sea infinito. | La ventana 799 fue rechazada mediante `ck_ventana_intervalo`. |
+| Evaluación de elegibilidad | Impedir una evaluación de inelegibilidad para una solicitud elegible. | La evaluación de 71999 fue rechazada después de comprobar que la solicitud era elegible. |
+| Reintento de oferta | Reconocer una modificación anterior sin repetir sus efectos. | Se conservaron exactamente dos cambios de cupo, de 0 a 1 y de 1 a 2. El reintento mantuvo la capacidad en 2. |
+
+Las operaciones inválidas produjeron los rechazos previstos. Las demás transacciones finalizaron con `ROLLBACK`.
+
+Una conexión independiente confirmó los siguientes valores:
+
+| Indicador | Resultado |
+| --- | ---: |
+| Solicitudes de matrícula residuales | 0 |
+| Eventos residuales de solicitud | 0 |
+| Excepciones residuales | 0 |
+| Ventanas inválidas | 0 |
+| Cambios residuales de cupo en 7031 | 0 |
+| Capacidad original del grupo 7031 | 0 |
+
+La ejecución final de `uh_validar_integridad()` terminó sin excepciones y con código de salida 0.
+
+**Conclusión:** las seis reproducciones de los defectos originales produjeron los resultados corregidos, sin efectos persistentes indebidos. La instalación desde una base nueva y la validación final fueron satisfactorias.
+
+[Procedimiento de integración](../pruebas/Pruebas.md#14-pruebas-de-integración)
+
+## Compatibilidad académica y horaria al ingresar en espera (C-12)
+
+Fecha de ejecución: 29/11/2026. PostgreSQL 17.11 mediante Docker Compose, usuario `bd1`. Instalación desde cero en dos bases de evaluación independientes.
+
+| Comprobación | Resultado esperado | Resultado observado |
+| --- | --- | --- |
+| Duplicidad de curso y periodo | Rechazar el ingreso directo en espera de un estudiante que ya mantiene una matrícula del mismo curso y periodo. | La inserción de 71982 fue rechazada mediante `uh_espera_matricula_duplicada`. Se conservaron la matrícula 71980 y el rechazo 71981, sin registrar la solicitud inválida ni su evento. |
+| Choque de horario | Rechazar el ingreso directo en espera cuando existe una matrícula con horario incompatible. | La inserción de 71985 fue rechazada mediante `uh_espera_horario`. Se conservaron la matrícula 71983 y el rechazo 71984, sin registrar la solicitud inválida ni su evento. |
+| Pérdida posterior de elegibilidad | Conservar un ingreso históricamente válido cuando el estudiante obtiene posteriormente una matrícula incompatible. | La solicitud 71986 ingresó correctamente en espera. La matrícula posterior 71987 fue aceptada y la reevaluación determinó que 71986 ya no era elegible. Se conservó su estado de espera y su único evento de ingreso. |
+
+La integración emitió el aviso `C-12 verificado: ingreso a espera compatible y perdida posterior de elegibilidad`.
+
+Los trece casos C-01 a C-12 y D-01 finalizaron satisfactoriamente. Las cinco transacciones de integración terminaron con `ROLLBACK`.
+
+La batería de integridad avanzada conservó sus resultados esperados. La aceptación de G03-P02 y la lectura posterior al COMMIT confirmaron 17 solicitudes: ocho matriculadas, siete rechazadas y dos en espera. G03-P03 conservó los cinco rechazos previstos y confirmó 12 solicitudes y 19 eventos históricos.
+
+**Conclusión:** los ingresos administrativos en espera respetan las condiciones de compatibilidad académica y horaria en el instante efectivo, sin invalidar ingresos legítimos debido a cambios posteriores de elegibilidad. Las comprobaciones ejecutadas finalizaron satisfactoriamente.
+
+[Procedimiento reproducible](../pruebas/Pruebas.md#14-pruebas-de-integración)

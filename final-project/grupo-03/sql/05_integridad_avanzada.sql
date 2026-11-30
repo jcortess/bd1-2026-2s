@@ -1580,6 +1580,80 @@ BEGIN
         RAISE EXCEPTION 'Correccion academica no coincide con expediente e historial'
             USING ERRCODE = '23514', CONSTRAINT = 'uh_historial_calificacion';
     END IF;
+    -- El ingreso a espera no puede coincidir con una matricula
+    -- del mismo estudiante, curso y periodo en su instante efectivo.
+    IF EXISTS (
+        SELECT 1
+        FROM public.historial_solicitud h
+        JOIN public.solicitud_matricula s
+            ON s.id_solicitud = h.id_solicitud
+        JOIN public.admision a
+            ON a.id_admision = s.id_admision
+        JOIN public.grupo g
+            ON g.id_grupo = s.id_grupo
+        JOIN public.admision oa
+            ON oa.numero_institucional = a.numero_institucional
+        JOIN public.solicitud_matricula otra
+            ON otra.id_admision = oa.id_admision
+        JOIN public.grupo og
+            ON og.id_grupo = otra.id_grupo
+        WHERE h.tipo_evento = 'transicion'
+          AND h.estado_nuevo = 'en_espera'
+          AND otra.id_solicitud <> s.id_solicitud
+          AND og.codigo_curso = g.codigo_curso
+          AND og.id_periodo = g.id_periodo
+          AND public.uh_estado_en_instante(
+              otra.id_solicitud, h.fecha_evento
+          ) = 'matriculada'
+    ) THEN
+        RAISE EXCEPTION 'Ingreso en espera con matricula duplicada del mismo curso y periodo'
+            USING ERRCODE = '23514',
+                  CONSTRAINT = 'uh_espera_matricula_duplicada';
+    END IF;
+
+    -- El ingreso a espera tampoco puede coincidir con una
+    -- matricula cuyo horario fuera incompatible en ese instante.
+    IF EXISTS (
+        SELECT 1
+        FROM public.historial_solicitud h
+        JOIN public.solicitud_matricula s
+            ON s.id_solicitud = h.id_solicitud
+        JOIN public.admision a
+            ON a.id_admision = s.id_admision
+        JOIN public.grupo g
+            ON g.id_grupo = s.id_grupo
+        JOIN public.periodo_academico p
+            ON p.id_periodo = g.id_periodo
+        JOIN public.admision oa
+            ON oa.numero_institucional = a.numero_institucional
+        JOIN public.solicitud_matricula otra
+            ON otra.id_admision = oa.id_admision
+        JOIN public.grupo og
+            ON og.id_grupo = otra.id_grupo
+        JOIN public.periodo_academico op
+            ON op.id_periodo = og.id_periodo
+        JOIN public.bloque_horario b
+            ON b.id_grupo = g.id_grupo
+        JOIN public.bloque_horario ob
+            ON ob.id_grupo = og.id_grupo
+        WHERE h.tipo_evento = 'transicion'
+          AND h.estado_nuevo = 'en_espera'
+          AND otra.id_solicitud <> s.id_solicitud
+          AND public.uh_estado_en_instante(
+              otra.id_solicitud, h.fecha_evento
+          ) = 'matriculada'
+          AND b.dia_semana = ob.dia_semana
+          AND b.hora_inicio < ob.hora_fin
+          AND ob.hora_inicio < b.hora_fin
+          AND GREATEST(p.fecha_inicio, op.fecha_inicio)
+              + ((b.dia_semana - EXTRACT(ISODOW FROM
+                  GREATEST(p.fecha_inicio, op.fecha_inicio))::INTEGER + 7) % 7)
+              <= LEAST(p.fecha_finalizacion, op.fecha_finalizacion)
+    ) THEN
+        RAISE EXCEPTION 'Ingreso en espera con choque de horario'
+            USING ERRCODE = '23514',
+                  CONSTRAINT = 'uh_espera_horario';
+    END IF;
 END;
 $$;
 

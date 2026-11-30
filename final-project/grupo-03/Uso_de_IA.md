@@ -958,3 +958,57 @@ Se utilizó ChatGPT en modo Work para preparar las operaciones `uh_registrar_ven
 ### Verificación y estado
 
 El 28 de noviembre de 2026 se ejecutaron las pruebas en PostgreSQL 17.11. La consulta posterior confirmó cuatro grupos de los casos secuenciales, ocho cambios de oferta y la conservación de la matrícula del grupo cancelado. Ocho rechazos se verificaron por código y restricción. En las pruebas concurrentes se observó el bloqueo entre sesiones y se confirmó una sola reserva del aula. La reducción de cupo se rechazó y la matrícula confirmada se conservó. [Guiones](pruebas/Pruebas.md#13-pruebas-de-aceptación-de-g03-p01) · [Resultados](evidencias/Resultados.md#13-aceptación-de-g03-p01)
+
+## Interacción 09 — Auditoría integral y correcciones finales del Proyecto 2
+
+### Prompt
+
+> Realiza una revisión completa, exhaustiva y crítica del Proyecto 2 de Universidad Horizonte, Grupo 03, para comprobar su cumplimiento respecto a los requisitos establecidos por el profesor y determinar si el proyecto está listo para su entrega y defensa.
+>
+> Consulta directamente la consigna general del Proyecto 2, el anexo específico del Grupo 03, la especificación de control de cambios, el enunciado original del Proyecto 1, los documentos corregidos del modelo, los componentes reutilizados de Lab03 y el material pertinente del curso. Contrasta estas fuentes con el contenido real de la rama del proyecto.
+>
+> Revisa el análisis del caso, el modelo conceptual, el modelo relacional, el diccionario de datos, la normalización y la matriz de trazabilidad. Comprueba la correspondencia entre entidades, relaciones, atributos, claves, referencias, dominios, nulabilidad, cardinalidades y reglas de negocio, así como su coherencia con la implementación física.
+>
+> Examina los scripts SQL de instalación, datos, integridad avanzada y operaciones correspondientes a G03-P01, G03-P02 y G03-P03. Verifica la cobertura de los criterios de aceptación, la integridad contextual y temporal, los requisitos y correquisitos, las excepciones autorizadas, la conservación del historial, las transiciones de estado, la lista de espera, la atomicidad, la concurrencia y los reintentos de operaciones.
+>
+> Revisa los casos de prueba, sus resultados observados, las comprobaciones posteriores a las transacciones, las instrucciones de reproducción, el README, la documentación de procesos y el control de cambios. Identifica contradicciones, omisiones, defectos funcionales y discrepancias entre lo documentado y lo implementado.
+>
+> No te limites a confirmar que el proyecto funciona. Busca situaciones concretas que permitan incumplir las reglas del caso, incluidas escrituras administrativas directas, casos de frontera, modificaciones retrospectivas y operaciones repetidas. Cuando exista un posible defecto, proporciona una prueba reproducible en PostgreSQL utilizando PowerShell y Docker Compose para comprobarlo antes de modificar la implementación.
+>
+> Distingue los incumplimientos reales de las recomendaciones opcionales. No inventes requisitos, no amplíes el alcance de los procesos asignados y no introduzcas estructuras, archivos ni mecanismos adicionales cuando los existentes permitan resolver correctamente el problema.
+>
+> Atiende los defectos individualmente. Para cada corrección indica el archivo afectado, el contenido original, si corresponde agregar, sustituir o eliminar contenido y el resultado exacto que debe incorporarse. No modifiques directamente el repositorio ni alteres elementos ajenos a la corrección.
+>
+> Comprueba las modificaciones mediante instalaciones desde bases nuevas y pruebas de regresión. Verifica los diagnósticos específicos de los rechazos, la conservación de las operaciones válidas, la persistencia de los resultados confirmados y la ausencia de efectos parciales. Actualiza la documentación, las evidencias, la matriz de trazabilidad y el control de cambios según los resultados realmente observados.
+>
+> Realiza una revisión final de la versión publicada, identifica cualquier incumplimiento restante y determina qué falta para cerrar el proyecto. Conserva las decisiones y correcciones previamente verificadas, evita repetir trabajo innecesario y limita las modificaciones a los requisitos aplicables.
+
+### Aporte incorporado y decisiones técnicas
+
+Se utilizó ChatGPT para contrastar la documentación y la implementación del proyecto con los requisitos generales y específicos de la asignación, identificar inconsistencias y preparar correcciones verificables.
+
+La revisión permitió corregir discrepancias entre el análisis del caso, el modelo conceptual, el modelo relacional, el diccionario, la normalización y la matriz de trazabilidad. Se ajustaron las definiciones de atributos, cardinalidades, transiciones, posiciones de espera, excepciones académicas y correcciones de calificación. También se actualizaron referencias documentales y descripciones de mecanismos físicos.
+
+En la implementación PostgreSQL se incorporaron restricciones para impedir el almacenamiento de fechas e instantes infinitos. Se reforzó la validación de las evaluaciones de espera, de los requisitos académicos necesarios para ingresar a la cola y de la prioridad de los candidatos elegibles frente a adjudicaciones directas o retrospectivas.
+
+Se corrigió el reconocimiento de reintentos de modificaciones de oferta mediante la consulta del historial existente, evitando repetir los efectos de operaciones previamente registradas sin impedir modificaciones nuevas.
+
+Durante la revisión final se identificó una diferencia adicional entre las condiciones evaluadas por la operación pública de matrícula y las escrituras administrativas directas. Se incorporaron comprobaciones diferidas para impedir ingresos en espera incompatibles con una matrícula del mismo curso y periodo o con un horario traslapado. Estas comprobaciones utilizan el instante histórico de ingreso y permiten conservar solicitudes que perdieron elegibilidad posteriormente.
+
+Se decidió mantener la arquitectura física existente, las 26 relaciones, los 135 atributos, las firmas de las operaciones y los mecanismos transaccionales implementados. Las correcciones reutilizan las restricciones, funciones, historiales y controles existentes, sin incorporar estructuras innecesarias.
+
+El estudiante revisó las propuestas, decidió cuáles incorporar, realizó personalmente las modificaciones en el repositorio y ejecutó las pruebas correspondientes. La herramienta asistió en la preparación de los cambios, las comprobaciones SQL, los comandos de ejecución y la actualización de la documentación.
+
+### Verificación y estado
+
+El 29 de noviembre de 2026 se ejecutaron pruebas de integridad avanzada, aceptación de los tres procesos asignados, comprobaciones de persistencia y regresiones de integración en PostgreSQL 17.11 mediante Docker Compose.
+
+Se incorporaron y verificaron los casos C-06 a C-12, relativos a evaluaciones de espera, continuidad de promociones, adjudicaciones administrativas directas, requisitos de ingreso en espera, prioridad retrospectiva, reintentos de modificaciones de oferta y compatibilidad académica y horaria al ingresar en espera.
+
+Se reprodujeron seis escenarios que habían identificado defectos durante la auditoría inicial. La ejecución sobre una base nueva confirmó los rechazos esperados, la conservación de la prioridad histórica y la ausencia de efectos duplicados al reintentar una modificación de oferta. Una conexión independiente comprobó que no quedaron solicitudes, eventos, excepciones, ventanas inválidas ni cambios de cupo residuales. La función `uh_validar_integridad()` terminó sin excepciones.
+
+Las dos comprobaciones adicionales de ingreso en espera identificaron la aceptación indebida de solicitudes con duplicidad de curso o choque de horario mediante escritura directa. Después de incorporar la corrección, C-12 confirmó los rechazos mediante `uh_espera_matricula_duplicada` y `uh_espera_horario`, así como la conservación de una solicitud inicialmente elegible que obtuvo posteriormente otra matrícula incompatible.
+
+La última ejecución de regresión confirmó los trece casos C-01 a C-12 y D-01, la batería de integridad avanzada y las pruebas secuenciales de G03-P02 y G03-P03. Las cinco transacciones de integración finalizaron con `ROLLBACK`. Las comprobaciones independientes posteriores al COMMIT confirmaron 17 solicitudes en G03-P02 y 12 solicitudes con 19 eventos históricos en G03-P03.
+
+Las modificaciones y sus comprobaciones se documentan en el [Control de cambios](Control_de_Cambios.md), los [guiones de prueba](pruebas/Pruebas.md), la [matriz de trazabilidad](modelo/06_Matriz_Trazabilidad.md) y los [resultados observados](evidencias/Resultados.md).
