@@ -182,3 +182,29 @@ Evidencia: Pruebas_Proteccion_Historica.txt.
 
 El total no incluye las pruebas funcionales de aceptación, reutilización del Lab03, persistencia ni concurrencia.
 
+
+## 14. Validación de la instalación definitiva
+
+Se realizó una instalación independiente en la base taller_ruta27_definitiva.
+
+Se ejecutaron correctamente los siguientes siete archivos:
+
+- sql/05_pruebas.sql
+- pruebas/01_integridad_general.sql
+- pruebas/02_proceso_P01.sql
+- pruebas/03_proceso_P02.sql
+- pruebas/07_ajustes_finales.sql
+- pruebas/08_integridad_complementaria.sql
+- pruebas/09_proteccion_historica.sql
+
+La ejecución consolidada terminó con el mensaje VALIDACION DEFINITIVA COMPLETADA.
+
+Evidencias:
+
+- Instalacion_Definitiva.txt
+- Validacion_Definitiva.txt
+
+Commit de la validación: c1cc7c5.
+
+La validación formal de P03 permanece pendiente de integración.
+
