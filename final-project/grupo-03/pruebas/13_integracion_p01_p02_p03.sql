@@ -187,3 +187,493 @@ $$;
 
 SET CONSTRAINTS ALL IMMEDIATE;
 ROLLBACK;
+-- Integridad de las evaluaciones y continuidad de una cola parcialmente evaluada.
+BEGIN;
+
+DO $$
+DECLARE
+    v_restriccion TEXT;
+    v_instante TIMESTAMPTZ := '2026-09-27 11:00-06';
+BEGIN
+    IF (SELECT estado FROM public.uh_resolver_matricula(
+            71999, 7016, 7031, '2026-09-25 11:00-06'
+        )) IS DISTINCT FROM 'en_espera'
+       OR (SELECT estado FROM public.uh_resolver_matricula(
+            71998, 7017, 7031, '2026-09-25 11:01-06'
+        )) IS DISTINCT FROM 'en_espera' THEN
+        RAISE EXCEPTION 'No se preparo correctamente la cola';
+    END IF;
+
+    PERFORM public.uh_modificar_oferta(
+        7031, 1, 'Ampliacion para comprobar evaluaciones',
+        p_cupo => 1,
+        p_instante => '2026-09-25 11:30-06'
+    );
+
+    -- Ambos candidatos deben ser inicialmente elegibles.
+    IF public.uh_candidato_elegible(71999, v_instante)
+           IS DISTINCT FROM TRUE
+       OR public.uh_candidato_elegible(71998, v_instante)
+           IS DISTINCT FROM TRUE THEN
+        RAISE EXCEPTION 'La preparacion no produjo dos candidatos elegibles';
+    END IF;
+
+    -- Una evaluacion falsa no puede incorporarse al historial.
+    BEGIN
+        INSERT INTO public.historial_solicitud (
+            id_evento, id_solicitud, tipo_evento,
+            estado_anterior, estado_nuevo, fecha_evento, motivo
+        )
+        SELECT COALESCE(MAX(id_evento), 0) + 1,
+               71999, 'evaluacion_espera',
+               'en_espera', 'en_espera', v_instante,
+               'Admision inactiva'
+        FROM public.historial_solicitud;
+
+        SET CONSTRAINTS ALL IMMEDIATE;
+
+        RAISE EXCEPTION 'Se acepto una evaluacion de inelegibilidad falsa';
+
+    EXCEPTION WHEN check_violation THEN
+        GET STACKED DIAGNOSTICS
+            v_restriccion = CONSTRAINT_NAME;
+
+        IF v_restriccion IS DISTINCT FROM
+               'uh_evaluacion_espera_elegible' THEN
+            RAISE;
+        END IF;
+    END;
+
+    IF EXISTS (
+        SELECT 1 FROM public.historial_solicitud
+        WHERE id_solicitud = 71999
+          AND tipo_evento = 'evaluacion_espera'
+    ) THEN
+        RAISE EXCEPTION 'La evaluacion falsa dejo efectos parciales';
+    END IF;
+
+    RAISE NOTICE 'C-06 verificado: evaluacion falsa rechazada sin efectos';
+
+    -- La primera persona deja de ser elegible.
+    UPDATE public.admision
+    SET activa = FALSE
+    WHERE id_admision = 7016;
+
+    IF public.uh_candidato_elegible(71999, v_instante)
+           IS DISTINCT FROM FALSE THEN
+        RAISE EXCEPTION 'La primera solicitud sigue siendo elegible';
+    END IF;
+
+    -- Registrar una evaluacion legitima pero parcial de la cola.
+    INSERT INTO public.historial_solicitud (
+        id_evento, id_solicitud, tipo_evento,
+        estado_anterior, estado_nuevo, fecha_evento, motivo
+    )
+    SELECT COALESCE(MAX(id_evento), 0) + 1,
+           71999, 'evaluacion_espera',
+           'en_espera', 'en_espera', v_instante,
+           'Admision inactiva'
+    FROM public.historial_solicitud;
+
+    IF public.uh_promover_espera(7031, v_instante)
+           IS DISTINCT FROM 71998 THEN
+        RAISE EXCEPTION 'La evaluacion parcial bloqueo al siguiente elegible';
+    END IF;
+
+    IF public.uh_promover_espera(7031, v_instante)
+           IS DISTINCT FROM 71998 THEN
+        RAISE EXCEPTION 'El reintento no devolvio la promocion confirmada';
+    END IF;
+
+    -- Reactivar la admision no invalida la evaluacion anterior.
+    UPDATE public.admision
+    SET activa = TRUE
+    WHERE id_admision = 7016;
+
+    SET CONSTRAINTS ALL IMMEDIATE;
+
+    IF (SELECT estado FROM public.solicitud_matricula
+        WHERE id_solicitud = 71999)
+           IS DISTINCT FROM 'en_espera'
+       OR (SELECT estado FROM public.solicitud_matricula
+           WHERE id_solicitud = 71998)
+           IS DISTINCT FROM 'matriculada'
+       OR (SELECT COUNT(*) FROM public.historial_solicitud
+           WHERE id_solicitud = 71999
+             AND tipo_evento = 'evaluacion_espera'
+             AND fecha_evento = v_instante) <> 1
+       OR (SELECT COUNT(*) FROM public.historial_solicitud
+           WHERE id_solicitud = 71998
+             AND tipo_evento = 'transicion'
+             AND estado_anterior = 'en_espera'
+             AND estado_nuevo = 'matriculada') <> 1 THEN
+        RAISE EXCEPTION 'La promocion o su historial resultaron incoherentes';
+    END IF;
+
+    RAISE NOTICE 'C-07 verificado: evaluacion parcial, promocion, reintento e historia coherentes';
+END;
+$$;
+
+SET CONSTRAINTS ALL IMMEDIATE;
+ROLLBACK;
+
+-- Integridad de adjudicaciones directas e ingresos a espera.
+BEGIN;
+
+DO $$
+DECLARE
+    v_restriccion TEXT;
+    v_excepciones JSONB;
+BEGIN
+    -- C-08: una adjudicacion directa no puede desplazar la cola.
+
+    IF (SELECT estado FROM public.uh_resolver_matricula(
+            71999, 7016, 7031, '2026-09-25 11:00-06'
+        )) IS DISTINCT FROM 'en_espera' THEN
+        RAISE EXCEPTION 'No se preparo la solicitud en espera';
+    END IF;
+
+    PERFORM public.uh_modificar_oferta(
+        7031, 1, 'Ampliacion para comprobar prioridad',
+        p_cupo => 1,
+        p_instante => '2026-09-25 11:30-06'
+    );
+
+    IF public.uh_candidato_elegible(
+        71999, '2026-09-25 12:00-06'
+    ) IS DISTINCT FROM TRUE THEN
+        RAISE EXCEPTION 'El candidato preparado no es elegible';
+    END IF;
+
+    BEGIN
+        INSERT INTO public.solicitud_matricula (
+            id_solicitud, id_admision, id_grupo,
+            id_version_plan_evaluada, fecha_solicitud, estado
+        ) VALUES (
+            71998, 7017, 7031, 102,
+            '2026-09-25 12:00-06', 'matriculada'
+        );
+
+        SET CONSTRAINTS ALL IMMEDIATE;
+
+        RAISE EXCEPTION 'La escritura directa desplazo la cola';
+
+    EXCEPTION WHEN check_violation THEN
+        GET STACKED DIAGNOSTICS
+            v_restriccion = CONSTRAINT_NAME;
+
+        IF v_restriccion IS DISTINCT FROM 'uh_espera_prioridad' THEN
+            RAISE;
+        END IF;
+    END;
+
+    IF EXISTS (
+        SELECT 1 FROM public.solicitud_matricula
+        WHERE id_solicitud = 71998
+    ) OR EXISTS (
+        SELECT 1 FROM public.historial_solicitud
+        WHERE id_solicitud = 71998
+    ) OR (
+        SELECT estado FROM public.solicitud_matricula
+        WHERE id_solicitud = 71999
+    ) IS DISTINCT FROM 'en_espera' THEN
+        RAISE EXCEPTION 'La adjudicacion rechazada dejo efectos';
+    END IF;
+
+    RAISE NOTICE 'C-08 verificado: adjudicacion directa rechazada sin efectos';
+
+    -- C-09: el ingreso en espera exige requisitos satisfechos.
+
+    IF (SELECT estado FROM public.uh_resolver_matricula(
+            71990, 7014, 7026, '2026-09-25 12:00-06'
+        )) IS DISTINCT FROM 'rechazada' THEN
+        RAISE EXCEPTION 'La solicitud sin requisito no fue rechazada';
+    END IF;
+
+    BEGIN
+        INSERT INTO public.solicitud_matricula (
+            id_solicitud, id_admision, id_grupo,
+            id_version_plan_evaluada, fecha_solicitud,
+            estado, razon_rechazo_espera, orden_espera
+        ) VALUES (
+            71991, 7014, 7026, 102,
+            '2026-09-25 12:01-06',
+            'en_espera', 'Sin cupo', 1
+        );
+
+        SET CONSTRAINTS ALL IMMEDIATE;
+
+        RAISE EXCEPTION 'Se registro espera sin requisito satisfecho';
+
+    EXCEPTION WHEN check_violation THEN
+        GET STACKED DIAGNOSTICS
+            v_restriccion = CONSTRAINT_NAME;
+
+        IF v_restriccion IS DISTINCT FROM 'uh_espera_requisitos' THEN
+            RAISE;
+        END IF;
+    END;
+
+    IF EXISTS (
+        SELECT 1 FROM public.solicitud_matricula
+        WHERE id_solicitud = 71991
+    ) OR EXISTS (
+        SELECT 1 FROM public.historial_solicitud
+        WHERE id_solicitud = 71991
+    ) THEN
+        RAISE EXCEPTION 'El ingreso rechazado dejo efectos';
+    END IF;
+
+    -- Una excepcion valida permite ingresar en espera.
+
+    SELECT jsonb_build_array(jsonb_build_object(
+        'id_requisito', r.id_requisito,
+        'id_autorizador', 1,
+        'motivo', 'Autorizacion especifica de prueba'
+    ))
+    INTO STRICT v_excepciones
+    FROM public.requisito_curso r
+    WHERE r.id_version_plan = 102
+      AND r.codigo_curso_objetivo = 'UH-PROG2';
+
+    IF (SELECT estado FROM public.uh_resolver_matricula(
+            71991, 7014, 7026,
+            '2026-09-25 12:01-06', v_excepciones
+        )) IS DISTINCT FROM 'en_espera' THEN
+        RAISE EXCEPTION 'Se rechazo una espera con excepcion valida';
+    END IF;
+
+    IF NOT public.uh_requisitos_satisfechos(
+        71991, '2026-09-25 12:01-06'
+    ) OR (
+        SELECT COUNT(*) FROM public.excepcion_requisito
+        WHERE id_solicitud = 71991
+    ) <> 1 THEN
+        RAISE EXCEPTION 'La espera autorizada no conservo su contexto';
+    END IF;
+
+    SET CONSTRAINTS ALL IMMEDIATE;
+    SET CONSTRAINTS ALL DEFERRED;
+
+    RAISE NOTICE 'C-09 verificado: espera sin requisito rechazada y espera autorizada aceptada';
+
+    -- C-10: preservar la prioridad anterior a una promocion.
+
+    PERFORM public.uh_modificar_oferta(
+        7031, 1, 'Segunda ampliacion de prueba',
+        p_cupo => 2,
+        p_instante => '2026-09-25 11:45-06'
+    );
+
+    IF public.uh_promover_espera(
+        7031, '2026-09-27 11:00-06'
+    ) IS DISTINCT FROM 71999 THEN
+        RAISE EXCEPTION 'No se confirmo la promocion preparada';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM public.uh_resolver_matricula(
+            71998, 7017, 7031, '2026-09-25 12:00-06'
+        ) r
+        WHERE r.estado = 'rechazada'
+          AND r.motivo LIKE 'La lista de espera tiene prioridad%'
+    ) THEN
+        RAISE EXCEPTION 'La adjudicacion retrospectiva ignoro la cola';
+    END IF;
+
+    -- La escritura directa tampoco puede eludir la prioridad historica.
+
+    BEGIN
+        INSERT INTO public.solicitud_matricula (
+            id_solicitud, id_admision, id_grupo,
+            id_version_plan_evaluada, fecha_solicitud, estado
+        ) VALUES (
+            71997, 7018, 7031, 102,
+            '2026-09-25 12:01-06', 'matriculada'
+        );
+
+        SET CONSTRAINTS ALL IMMEDIATE;
+
+        RAISE EXCEPTION 'Se acepto una matricula retrospectiva directa';
+
+    EXCEPTION WHEN check_violation THEN
+        GET STACKED DIAGNOSTICS
+            v_restriccion = CONSTRAINT_NAME;
+
+        IF v_restriccion IS DISTINCT FROM 'uh_espera_prioridad' THEN
+            RAISE;
+        END IF;
+    END;
+
+    -- Tampoco se permite reconsiderar directamente el rechazo.
+
+    BEGIN
+        UPDATE public.solicitud_matricula
+        SET estado = 'matriculada',
+            momento_transicion = '2026-09-25 12:02-06',
+            razon_rechazo_espera = NULL
+        WHERE id_solicitud = 71998;
+
+        SET CONSTRAINTS ALL IMMEDIATE;
+
+        RAISE EXCEPTION 'La reconsideracion directa desplazo la cola historica';
+
+    EXCEPTION WHEN check_violation THEN
+        GET STACKED DIAGNOSTICS
+            v_restriccion = CONSTRAINT_NAME;
+
+        IF v_restriccion IS DISTINCT FROM 'uh_espera_prioridad' THEN
+            RAISE;
+        END IF;
+    END;
+
+    IF (
+        SELECT COUNT(*) FROM public.solicitud_matricula
+        WHERE id_grupo = 7031 AND estado = 'matriculada'
+    ) <> 1 OR (
+        SELECT estado FROM public.solicitud_matricula
+        WHERE id_solicitud = 71999
+    ) IS DISTINCT FROM 'matriculada'
+       OR (
+        SELECT estado FROM public.solicitud_matricula
+        WHERE id_solicitud = 71998
+    ) IS DISTINCT FROM 'rechazada'
+       OR EXISTS (
+        SELECT 1 FROM public.solicitud_matricula
+        WHERE id_solicitud = 71997
+    ) OR (
+        SELECT COUNT(*) FROM public.historial_solicitud
+        WHERE id_solicitud = 71999
+          AND tipo_evento = 'transicion'
+          AND estado_anterior = 'en_espera'
+          AND estado_nuevo = 'matriculada'
+    ) <> 1 THEN
+        RAISE EXCEPTION 'La prioridad retrospectiva altero estados o historia';
+    END IF;
+
+    RAISE NOTICE 'C-10 verificado: prioridad retrospectiva protegida en P02 y escrituras directas';
+END;
+$$;
+
+SET CONSTRAINTS ALL IMMEDIATE;
+ROLLBACK;
+
+-- C-11: reintentos de modificaciones de oferta sin duplicar efectos.
+BEGIN;
+
+DO $$
+DECLARE
+    v_instante TIMESTAMPTZ := '2026-09-25 11:30-06';
+BEGIN
+    -- Dos modificaciones diferentes en el mismo instante.
+    PERFORM public.uh_modificar_oferta(
+        7031, 1, 'Primera modificacion',
+        p_cupo => 1, p_instante => v_instante
+    );
+
+    PERFORM public.uh_modificar_oferta(
+        7031, 1, 'Segunda modificacion',
+        p_cupo => 2, p_instante => v_instante
+    );
+
+    -- Repetir la primera operacion no debe deshacer la segunda.
+    IF public.uh_modificar_oferta(
+        7031, 1, 'Primera modificacion',
+        p_cupo => 1, p_instante => v_instante
+    ) IS DISTINCT FROM 7031 THEN
+        RAISE EXCEPTION 'El reintento no devolvio el grupo original';
+    END IF;
+
+    IF (SELECT capacidad FROM public.grupo
+        WHERE id_grupo = 7031) IS DISTINCT FROM 2
+       OR (SELECT COUNT(*) FROM public.historial_oferta
+           WHERE id_grupo = 7031
+             AND tipo_cambio = 'cambio_cupo') <> 2 THEN
+        RAISE EXCEPTION 'El reintento modifico el cupo o duplico el historial';
+    END IF;
+
+    -- Una operacion realmente nueva puede restablecer el cupo anterior.
+    PERFORM public.uh_modificar_oferta(
+        7031, 1, 'Primera modificacion',
+        p_cupo => 1,
+        p_instante => '2026-09-25 12:00-06'
+    );
+
+    -- Reintentar la segunda operacion tampoco debe modificar el cupo.
+    PERFORM public.uh_modificar_oferta(
+        7031, 1, 'Segunda modificacion',
+        p_cupo => 2, p_instante => v_instante
+    );
+
+    IF (SELECT capacidad FROM public.grupo
+        WHERE id_grupo = 7031) IS DISTINCT FROM 1
+       OR (SELECT COUNT(*) FROM public.historial_oferta
+           WHERE id_grupo = 7031
+             AND tipo_cambio = 'cambio_cupo') <> 3 THEN
+        RAISE EXCEPTION 'No se distinguio un cambio nuevo de un reintento';
+    END IF;
+
+    -- Verificar los valores anteriores y nuevos de cada evento.
+    IF EXISTS (
+        SELECT 1
+        FROM (VALUES
+            (0, 1, v_instante, 'Primera modificacion'),
+            (1, 2, v_instante, 'Segunda modificacion'),
+            (2, 1, TIMESTAMPTZ '2026-09-25 12:00-06',
+             'Primera modificacion')
+        ) esperado(anterior, nuevo, instante, motivo)
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM public.historial_oferta h
+            WHERE h.id_grupo = 7031
+              AND h.tipo_cambio = 'cambio_cupo'
+              AND h.cupo_anterior = esperado.anterior
+              AND h.cupo_nuevo = esperado.nuevo
+              AND h.fecha_cambio = esperado.instante
+              AND h.motivo = esperado.motivo
+              AND h.id_responsable = 1
+        )
+    ) THEN
+        RAISE EXCEPTION 'El historial de cupos no coincide';
+    END IF;
+
+    -- Aplicar la misma garantia a cambios de estado.
+    PERFORM public.uh_modificar_oferta(
+        7031, 1, 'Cierre de prueba',
+        p_estado => 'cerrada',
+        p_instante => '2026-09-25 13:00-06'
+    );
+
+    PERFORM public.uh_modificar_oferta(
+        7031, 1, 'Reapertura de prueba',
+        p_estado => 'abierta',
+        p_instante => '2026-09-25 14:00-06'
+    );
+
+    PERFORM public.uh_modificar_oferta(
+        7031, 1, 'Cierre de prueba',
+        p_estado => 'cerrada',
+        p_instante => '2026-09-25 13:00-06'
+    );
+
+    IF (SELECT estado_oferta FROM public.grupo
+        WHERE id_grupo = 7031) IS DISTINCT FROM 'abierta'
+       OR (SELECT COUNT(*) FROM public.historial_oferta
+           WHERE id_grupo = 7031
+             AND tipo_cambio = 'cierre') <> 1
+       OR (SELECT COUNT(*) FROM public.historial_oferta
+           WHERE id_grupo = 7031
+             AND tipo_cambio = 'apertura') <> 2 THEN
+        RAISE EXCEPTION 'El reintento altero el estado o duplico eventos';
+    END IF;
+
+    PERFORM public.uh_validar_integridad();
+
+    SET CONSTRAINTS ALL IMMEDIATE;
+
+    RAISE NOTICE 'C-11 verificado: reintentos de cupo y estado sin duplicar efectos';
+END;
+$$;
+
+ROLLBACK;

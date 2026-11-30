@@ -51,7 +51,8 @@ CREATE TABLE traslado_plan (
     id_admision INTEGER NOT NULL,
     id_version_origen INTEGER NOT NULL,
     id_version_destino INTEGER NOT NULL,
-    fecha TIMESTAMP WITH TIME ZONE NOT NULL,
+    fecha TIMESTAMP WITH TIME ZONE NOT NULL CONSTRAINT ck_traslado_fecha_finita CHECK 
+(isfinite(fecha)),
     motivo TEXT NOT NULL,
     id_autorizador INTEGER NOT NULL,
     CONSTRAINT fk_traslado_admision FOREIGN KEY (id_admision)
@@ -76,7 +77,8 @@ CREATE TABLE reconocimiento_academico (
     id_version_plan INTEGER NOT NULL,
     codigo_curso_satisfecho TEXT NOT NULL,
     resolucion_academica TEXT NOT NULL,
-    fecha_resolucion TIMESTAMP WITH TIME ZONE NOT NULL,
+    fecha_resolucion TIMESTAMP WITH TIME ZONE NOT NULL CONSTRAINT ck_reconocimiento_fecha_finita 
+CHECK (isfinite(fecha_resolucion)),
     CONSTRAINT fk_reconocimiento_admision FOREIGN KEY (id_admision)
         REFERENCES admision (id_admision),
     CONSTRAINT fk_reconocimiento_curso_origen FOREIGN KEY (codigo_curso_reconocido)
@@ -123,7 +125,8 @@ CREATE TABLE historial_oferta (
     estado_nuevo TEXT,
     cupo_anterior INTEGER,
     cupo_nuevo INTEGER,
-    fecha_cambio TIMESTAMP WITH TIME ZONE NOT NULL,
+    fecha_cambio TIMESTAMP WITH TIME ZONE NOT NULL CONSTRAINT ck_historial_oferta_fecha_finita 
+CHECK (isfinite(fecha_cambio)),
     motivo TEXT NOT NULL,
     id_responsable INTEGER NOT NULL,
     CONSTRAINT fk_historial_oferta_grupo FOREIGN KEY (id_grupo)
@@ -175,11 +178,13 @@ CREATE TABLE solicitud_matricula (
     id_grupo INTEGER NOT NULL,
     id_solicitud_anterior INTEGER,
     id_version_plan_evaluada INTEGER NOT NULL,
-    fecha_solicitud TIMESTAMP WITH TIME ZONE NOT NULL,
+    fecha_solicitud TIMESTAMP WITH TIME ZONE NOT NULL CONSTRAINT ck_solicitud_fecha_finita CHECK 
+(isfinite(fecha_solicitud)),
     estado TEXT NOT NULL,
     razon_rechazo_espera TEXT,
     orden_espera INTEGER,
-    momento_transicion TIMESTAMP WITH TIME ZONE,
+    momento_transicion TIMESTAMP WITH TIME ZONE CONSTRAINT ck_solicitud_transicion_finita CHECK 
+(momento_transicion IS NULL OR isfinite(momento_transicion)),
     calificacion TEXT,
     resultado_academico TEXT,
     CONSTRAINT fk_solicitud_admision FOREIGN KEY (id_admision)
@@ -222,7 +227,8 @@ CREATE TABLE historial_solicitud (
     tipo_evento TEXT NOT NULL,
     estado_anterior TEXT,
     estado_nuevo TEXT,
-    fecha_evento TIMESTAMP WITH TIME ZONE NOT NULL,
+    fecha_evento TIMESTAMP WITH TIME ZONE NOT NULL CONSTRAINT ck_historial_solicitud_fecha_finita 
+CHECK (isfinite(fecha_evento)),
     motivo TEXT,
     id_actor INTEGER,
     CONSTRAINT fk_historial_solicitud_solicitud FOREIGN KEY (id_solicitud)
@@ -263,7 +269,8 @@ CREATE TABLE excepcion_requisito (
     id_solicitud INTEGER NOT NULL,
     id_requisito INTEGER NOT NULL,
     id_autorizador INTEGER NOT NULL,
-    fecha_autorizacion TIMESTAMP WITH TIME ZONE NOT NULL,
+    fecha_autorizacion TIMESTAMP WITH TIME ZONE NOT NULL CONSTRAINT ck_excepcion_fecha_finita 
+CHECK (isfinite(fecha_autorizacion)),
     motivo TEXT NOT NULL,
     CONSTRAINT fk_excepcion_solicitud FOREIGN KEY (id_solicitud)
         REFERENCES solicitud_matricula (id_solicitud),
@@ -281,7 +288,8 @@ CREATE TABLE historial_correccion_calificacion (
     calificacion_nueva TEXT,
     resultado_anterior TEXT,
     resultado_nuevo TEXT,
-    fecha_correccion TIMESTAMP WITH TIME ZONE NOT NULL,
+    fecha_correccion TIMESTAMP WITH TIME ZONE NOT NULL CONSTRAINT ck_correccion_fecha_finita 
+CHECK (isfinite(fecha_correccion)),
     motivo TEXT NOT NULL,
     id_autorizador INTEGER NOT NULL,
     CONSTRAINT fk_correccion_solicitud FOREIGN KEY (id_solicitud)

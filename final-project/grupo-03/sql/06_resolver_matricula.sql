@@ -106,15 +106,21 @@ CREATE OR REPLACE FUNCTION public.uh_conflicto_matricula(
     END;
 $$;
 
--- Una plaza libre se reserva para quien sigue en espera y puede ocuparla.
+-- Una plaza libre se reserva para quien esperaba en el instante efectivo
+-- de la adjudicacion y cumple las condiciones de elegibilidad.
 CREATE OR REPLACE FUNCTION public.uh_hay_espera_elegible(
     p_grupo INTEGER, p_instante TIMESTAMPTZ
 ) RETURNS BOOLEAN LANGUAGE sql STABLE AS $$
     SELECT EXISTS (
-        SELECT 1 FROM public.solicitud_matricula s
-        WHERE s.id_grupo = p_grupo AND s.estado = 'en_espera'
-          AND public.uh_estado_en_instante(s.id_solicitud, p_instante) = 'en_espera'
-          AND public.uh_candidato_elegible(s.id_solicitud, p_instante)
+        SELECT 1
+        FROM public.solicitud_matricula s
+        WHERE s.id_grupo = p_grupo
+          AND public.uh_estado_en_instante(
+              s.id_solicitud, p_instante
+          ) = 'en_espera'
+          AND public.uh_candidato_elegible(
+              s.id_solicitud, p_instante
+          ) IS TRUE
     );
 $$;
 

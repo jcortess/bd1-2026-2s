@@ -85,7 +85,7 @@ Esta matriz coteja las **13 asociaciones originales** y las **siete incorporadas
 | Habilita ventanas | **Incorporada** | — | Periodo 0..N ventanas; cada Ventana pertenece a 1 periodo. | Hecho conceptual nuevo: no existía como asociación independiente en el inventario anterior. |
 | Identifica autorizaciones | **Incorporada** | — | Una persona puede intervenir en 0..N hechos; cada hecho autorizado requiere 1 persona. | Hecho conceptual nuevo: no existía como asociación independiente en el inventario anterior. |
 | Documenta cambios de oferta | **Incorporada** | — | Grupo 0..N cambios; cada cambio afecta 1 grupo y tiene 1 responsable. | Hecho conceptual nuevo: no existía como asociación independiente en el inventario anterior. |
-| Documenta eventos de solicitud | **Incorporada** | — | Solicitud 0..N eventos; cada evento pertenece a 1 solicitud. | Hecho conceptual nuevo: no existía como asociación independiente en el inventario anterior. |
+| Documenta eventos de solicitud | **Incorporada** | — | Solicitud 1..N eventos; cada evento pertenece a 1 solicitud. | Hecho conceptual nuevo: no existía como asociación independiente en el inventario anterior. El registro inicial de cada solicitud genera obligatoriamente su primer evento histórico. |
 | Concede excepción | **Incorporada** | — | Solicitud 0..N excepciones; cada Excepción se refiere a 1 regla y 1 autorizante. | Hecho conceptual nuevo: no existía como asociación independiente en el inventario anterior. |
 | Documenta corrección | **Incorporada** | — | Solicitud 0..N correcciones; cada Corrección afecta 1 solicitud y tiene 1 autorizante. | Hecho conceptual nuevo: no existía como asociación independiente en el inventario anterior. |
 

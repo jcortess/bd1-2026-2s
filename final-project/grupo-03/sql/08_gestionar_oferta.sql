@@ -137,6 +137,27 @@ BEGIN
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Grupo inexistente: %', p_grupo USING ERRCODE = '23503';
     END IF;
+    -- Reconocer un cambio previamente registrado antes de comprobar
+    -- el estado vigente o la cronologia de una operacion nueva.
+    IF p_instante IS NOT NULL AND EXISTS (
+        SELECT 1
+        FROM public.historial_oferta h
+        WHERE h.id_grupo = p_grupo
+          AND h.id_responsable = p_responsable
+          AND h.fecha_cambio = v_instante
+          AND h.motivo = btrim(p_motivo)
+          AND (
+              (p_cupo IS NOT NULL
+               AND h.tipo_cambio = 'cambio_cupo'
+               AND h.cupo_nuevo = p_cupo)
+              OR
+              (p_estado IS NOT NULL
+               AND h.tipo_cambio IN ('apertura', 'cierre', 'cancelacion')
+               AND h.estado_nuevo = p_estado)
+          )
+    ) THEN
+        RETURN p_grupo;
+    END IF;
     IF p_estado = v_grupo.estado_oferta OR p_cupo = v_grupo.capacidad THEN
         RETURN p_grupo;
     END IF;
@@ -168,7 +189,8 @@ CREATE OR REPLACE VIEW public.uh_oferta_academica AS
 SELECT g.*, p.codigo_periodo, s.nombre AS sede, c.nombre AS curso,
        coalesce(d.docentes, '[]'::JSONB) AS docentes, coalesce(b.bloques, '[]'::JSONB) AS bloques,
        coalesce(v.ventanas, '[]'::JSONB) AS ventanas, m.ocupadas,
-       CASE WHEN g.estado_oferta = 'abierta' THEN g.capacidad - m.ocupadas ELSE 0 END AS cupos_para_nuevas
+       CASE WHEN g.estado_oferta = 'abierta' THEN g.capacidad - m.ocupadas ELSE 0 END AS 
+cupos_para_nuevas -- Limite superior de plazas libres; no garantiza adjudicacion.
 FROM public.grupo g
 JOIN public.periodo_academico p ON p.id_periodo = g.id_periodo
 JOIN public.sede s ON s.id_sede = g.id_sede

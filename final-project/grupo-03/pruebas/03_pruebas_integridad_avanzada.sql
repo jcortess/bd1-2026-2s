@@ -986,13 +986,13 @@ END;
 $$;
 SET CONSTRAINTS ALL DEFERRED;
 
--- Una evaluacion de espera puede conservar un motivo sin alterar el estado.
+-- Una evaluacion legitima se conserva aunque la admision vuelva a estar activa.
+UPDATE admision SET activa=FALSE WHERE id_admision=4;
 INSERT INTO historial_solicitud
-    (id_evento,id_solicitud,tipo_evento,estado_anterior,estado_nuevo,
-     fecha_evento,motivo)
-VALUES (810,2001,'evaluacion_espera','en_espera','en_espera',
-        '2026-07-05 10:00-06','Evaluacion pendiente');
+    (id_evento,id_solicitud,tipo_evento,estado_anterior,estado_nuevo,fecha_evento,motivo)
+VALUES (810,2001,'evaluacion_espera','en_espera','en_espera','2026-07-05 10:00-06','Admision inactiva');
 SET CONSTRAINTS ALL IMMEDIATE;
+UPDATE admision SET activa=TRUE WHERE id_admision=4;
 SET CONSTRAINTS ALL DEFERRED;
 SELECT pg_temp.esperar_rechazo(
     'evaluacion de espera sin antecedente de espera',

@@ -105,7 +105,7 @@ docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U bd1 -d $base -f /workspa
 if ($LASTEXITCODE -ne 0) { throw "Error durante las pruebas de integridad base." }
 ```
 
-**Resultado esperado:** comprobación de 16 relaciones, 57 atributos, 16 PK, 15 FK, cuatro restricciones `UNIQUE`, 25 restricciones `CHECK`, el índice único parcial y la exclusión GiST. Las operaciones positivas deben aceptarse. Los 53 casos negativos, las cinco comprobaciones adicionales de `NOT NULL` y los nueve duplicados de PK del bloque de identidad deben producir el diagnóstico previsto. El archivo debe finalizar con `ROLLBACK`.
+**Resultado esperado:** comprobación de 16 relaciones, 57 atributos, 16 PK, 15 FK, cuatro restricciones `UNIQUE`, 26 restricciones `CHECK`, el índice único parcial y la exclusión GiST. Las operaciones positivas deben aceptarse. Los 53 casos negativos, las cinco comprobaciones adicionales de `NOT NULL` y los nueve duplicados de PK del bloque de identidad deben producir el diagnóstico previsto. El archivo debe finalizar con `ROLLBACK`.
 
 #### Comprobar el estado posterior de las relaciones base
 
@@ -229,7 +229,7 @@ SELECT
 docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U bd1 -d $base -At -c $sqlCatalogo
 ```
 
-**Resultado esperado:** `21|94|t`, correspondiente a 21 funciones, 94 triggers de usuario y presencia del validador.
+**Resultado esperado:** `22|94|t`, correspondiente a 22 funciones, 94 triggers de usuario y presencia del validador.
 
 #### Ejecutar las pruebas de integridad avanzada
 
@@ -285,7 +285,7 @@ docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U bd1 -d $baseConcurrente 
 docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U bd1 -d $baseConcurrente -At -c $sqlCatalogo
 ```
 
-Antes de preparar los escenarios, las consultas deben devolver `26|135|4|5|5|1|1|0|0|0|0|0` y `21|94|t`. Ambas variables de consulta se definen en los apartados anteriores.
+Antes de preparar los escenarios, las consultas deben devolver `26|135|4|5|5|1|1|0|0|0|0|0` y `22|94|t`. Ambas variables de consulta se definen en los apartados anteriores.
 
 Abrir tres terminales en el directorio del grupo. En cada una, conectarse a la misma base de concurrencia. Si se eligió otro nombre al crearla, utilizar ese nombre en las tres conexiones.
 
@@ -337,4 +337,4 @@ El comando detiene y retira los contenedores del proyecto conservando el volumen
 
 ### Prueba de integración de los tres procesos
 
-Sobre una base de pruebas nueva, aplique los ocho scripts SQL en orden, ejecute `pruebas/04_p02_preparacion.sql` y siga los [casos de integración](pruebas/Pruebas.md#14-pruebas-de-integración). El guion verifica la cola, los reintentos, los cambios con autorización y la cancelación mediante P01, P02 y P03.
+Sobre una base de pruebas nueva, aplique los ocho scripts SQL en orden, ejecute `pruebas/04_p02_preparacion.sql` y siga los [casos de integración](pruebas/Pruebas.md#14-pruebas-de-integración). El guion comprende doce casos, C-01 a C-11 y D-01, que verifican la prioridad de espera, el desempate, las evaluaciones de elegibilidad, los cambios con autorización, los requisitos de ingreso en espera, las adjudicaciones administrativas directas y retrospectivas, la cancelación definitiva y los reintentos de promoción y modificación de oferta. Las cuatro transacciones de integración finalizan con `ROLLBACK`. Las comprobaciones y sus resultados observados se documentan en [Resultados.md](evidencias/Resultados.md).

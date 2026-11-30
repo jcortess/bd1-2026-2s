@@ -30,6 +30,13 @@ SELECT public.uh_modificar_oferta(7403, 2, 'Cancelación de la oferta virtual', 
 SELECT * FROM public.uh_resolver_matricula(74104, 7015, 7403, '2026-09-24 15:00-06');
 COMMIT;
 
+-- Reintentar un cierre confirmado despues de que la oferta fue reabierta.
+SELECT public.uh_modificar_oferta(
+    7401, 2, 'Cierre temporal',
+    p_estado => 'cerrada',
+    p_instante => '2026-09-24 13:00-06'
+);
+
 DO $$
 DECLARE
     v_caso RECORD;

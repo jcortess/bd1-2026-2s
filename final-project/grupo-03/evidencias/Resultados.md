@@ -585,3 +585,67 @@ Ejecución del 28/11/2026 en bases temporales independientes.
 | Integración P01–P03 | Se registró 71999 antes de 71998. La segunda quedó en posición 1, desplazó a 71999 a la posición 2 y se promovió primero. Repetir la promoción devolvió 71998 y una operación distinta promovió a 71999. El guion conservó los eventos de ingreso y pasó todas las comprobaciones antes de `ROLLBACK`. |
 | Aceptación previa | Pasaron las comprobaciones secuenciales de P01, P02 y P03. |
 | Actualización de una base existente | El cambio ordenó las dos solicitudes pendientes por su identificador. La promoción previa de 71999 y la respuesta de su reintento se conservaron. Al ampliar el cupo, se promovió primero a 71997. |
+
+## Integridad de las evaluaciones de espera (C-06 y C-07)
+
+Fecha de ejecución: 29/11/2026. PostgreSQL 17.11, usuario `bd1`. Instalación desde cero en una base de evaluación independiente.
+
+| Caso | Resultado esperado | Resultado observado |
+| --- | --- | --- |
+| C-06 | Rechazar una evaluación de inelegibilidad para una solicitud elegible, sin efectos parciales. | La evaluación de 71999 fue rechazada mediante `uh_evaluacion_espera_elegible`. No se incorporó el evento al historial. |
+| C-07 | Completar una evaluación parcial, promover al siguiente elegible y conservar la historia sin duplicaciones. | 71999 permaneció en espera con una única evaluación legítima; 71998 recibió la matrícula. El reintento devolvió 71998 y la reactivación de la admisión conservó el evento anterior. |
+
+La batería de integridad avanzada finalizó satisfactoriamente. Los casos C-01 a C-07 y D-01 del guion de integración superaron sus comprobaciones y finalizaron con `ROLLBACK`.
+
+La aceptación secuencial de G03-P03 conservó los cinco rechazos previstos. La lectura posterior al `COMMIT` confirmó 12 solicitudes y 19 eventos históricos. La solicitud 73012 permaneció en espera con su evaluación motivada y 73013 recibió la plaza. La solicitud 73082 permaneció en espera sin adjudicación.
+
+[Procedimiento reproducible](../pruebas/Pruebas.md#14-pruebas-de-integración)
+
+## Integridad de las adjudicaciones directas y prioridad retrospectiva (C-08 a C-10)
+
+Fecha de ejecución: 29/11/2026. PostgreSQL 17.11, usuario `bd1`. Instalación desde cero en dos bases de evaluación independientes.
+
+| Caso | Resultado esperado | Resultado observado |
+| --- | --- | --- |
+| C-08 | Rechazar una adjudicación administrativa directa que desplace a una solicitud elegible en espera. | La inserción de 71998 fue rechazada mediante `uh_espera_prioridad`. No se registraron la solicitud ni su evento histórico. 71999 permaneció en espera. |
+| C-09 | Rechazar el ingreso en espera sin requisitos satisfechos y admitirlo cuando exista una excepción válida. | La inserción directa de 71991 fue rechazada mediante `uh_espera_requisitos`, sin efectos parciales. La operación autorizada registró 71991 en espera y conservó exactamente una excepción válida. |
+| C-10 | Proteger la prioridad histórica frente a adjudicaciones con instante efectivo anterior a una promoción registrada. | Se confirmó la promoción de 71999. P02 registró 71998 como rechazada por prioridad de espera. La inserción directa de 71997 y la reconsideración administrativa de 71998 fueron rechazadas mediante `uh_espera_prioridad`. Se conservó una sola matrícula y una sola transición de promoción. |
+
+### Comprobaciones de regresión
+
+- La batería de integridad avanzada finalizó satisfactoriamente. El sobrecupo histórico encubierto por un retiro posterior continuó rechazándose mediante `uh_cupo_historico`. La adjudicación compuesta de un curso y su correquisito permaneció válida.
+- Los once casos de integración C-01 a C-10 y D-01 superaron sus comprobaciones. Las tres transacciones de prueba finalizaron con `ROLLBACK`.
+- La aceptación de G03-P02 y su lectura posterior al `COMMIT` confirmaron 17 solicitudes: ocho matriculadas, siete rechazadas y dos en espera.
+- La aceptación de G03-P03 conservó los cinco rechazos previstos. La lectura posterior al `COMMIT` confirmó 12 solicitudes y 19 eventos históricos, incluida la promoción de 73013, las evaluaciones de 73012 y 73082 y el cambio de grupo vinculado a 73021.
+
+Todas las ejecuciones correspondientes finalizaron satisfactoriamente.
+
+[Procedimiento reproducible](../pruebas/Pruebas.md#14-pruebas-de-integración)
+
+## Reintentos de modificaciones de oferta (C-11)
+
+Fecha de ejecución: 29/11/2026. PostgreSQL 17.11, usuario `bd1`. Instalación desde cero en dos bases de evaluación independientes.
+
+| Comprobación | Resultado esperado | Resultado observado |
+| --- | --- | --- |
+| Reintento de cambio de cupo | Reenviar el primer cambio después de una segunda modificación no debe alterar el cupo vigente. | El grupo 7031 conservó capacidad 2 y exactamente dos eventos de cambio de cupo. |
+| Nueva modificación | Una operación con instante distinto puede restablecer el cupo anterior. | Se aceptó el cambio de 2 a 1 y se conservaron exactamente tres eventos de cambio de cupo. |
+| Reintento de cambio de estado | Reenviar un cierre después de una reapertura no debe cerrar nuevamente el grupo. | El grupo 7031 permaneció abierto, con un evento de cierre y dos eventos de apertura. |
+| Reintento posterior al COMMIT | Reenviar el cierre confirmado de 7401 debe devolver su identificador sin repetir los efectos. | La operación devolvió 7401. La lectura independiente confirmó el grupo abierto, capacidad 3, dos matrículas y el historial original. |
+
+La integración emitió el aviso `C-11 verificado: reintentos de cupo y estado sin duplicar efectos`. Los doce casos C-01 a C-11 y D-01 finalizaron satisfactoriamente. Las cuatro transacciones de integración terminaron con `ROLLBACK`.
+
+La aceptación de G03-P01 conservó los ocho rechazos previstos, identificados mediante sus respectivos diagnósticos SQLSTATE y restricciones. La comprobación posterior confirmó los siguientes estados:
+
+| Grupo | Estado | Capacidad | Ocupación | Cupos para nuevas solicitudes |
+| --- | --- | ---: | ---: | ---: |
+| 7401 | abierta | 3 | 2 | 1 |
+| 7402 | abierta | 2 | 0 | 2 |
+| 7403 | cancelada | 3 | 1 | 0 |
+| 7404 | abierta | 1 | 0 | 1 |
+
+Se conservaron exactamente ocho eventos de oferta entre los cuatro grupos, incluida una única transición de cierre de 7401. La solicitud 74101 permaneció matriculada en el grupo cancelado 7403 y la solicitud 74104 permaneció rechazada.
+
+Las ejecuciones de `13_integracion_p01_p02_p03.sql`, `11_p01_aceptacion.sql` y `12_p01_comprobar.sql` finalizaron satisfactoriamente.
+
+[Procedimiento reproducible](../pruebas/Pruebas.md#14-pruebas-de-integración)

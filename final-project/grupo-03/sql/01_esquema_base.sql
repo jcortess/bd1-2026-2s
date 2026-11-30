@@ -59,7 +59,8 @@ CREATE TABLE periodo_academico (
     fecha_finalizacion DATE NOT NULL,
     CONSTRAINT uq_periodo_codigo UNIQUE (codigo_periodo),
     CONSTRAINT ck_periodo_codigo_no_vacio CHECK (codigo_periodo ~ '[^[:space:]]'),
-    CONSTRAINT ck_periodo_fechas CHECK (fecha_finalizacion >= fecha_inicio)
+    CONSTRAINT ck_periodo_fechas CHECK (isfinite(fecha_inicio) AND isfinite(fecha_finalizacion) 
+AND fecha_finalizacion >= fecha_inicio)
 );
 
 -- Subsistema curricular adaptado de lab03/grupo-03/sql/01_esquema.sql.
@@ -83,7 +84,8 @@ CREATE TABLE version_plan_estudios (
     CONSTRAINT fk_version_carrera FOREIGN KEY (id_carrera)
         REFERENCES carrera (id_carrera),
     CONSTRAINT ck_version_vigencia CHECK (
-        fin_vigencia IS NULL OR fin_vigencia >= inicio_vigencia
+        isfinite(inicio_vigencia) AND (fin_vigencia IS NULL OR (isfinite(fin_vigencia) AND 
+fin_vigencia >= inicio_vigencia))
     )
 );
 
@@ -136,7 +138,7 @@ CREATE TABLE ventana_periodo (
     CONSTRAINT ck_ventana_tipo CHECK (
         tipo_ventana IN ('matricula', 'modificacion', 'retiro')
     ),
-    CONSTRAINT ck_ventana_intervalo CHECK (fin > inicio),
+    CONSTRAINT ck_ventana_intervalo CHECK (isfinite(inicio) AND isfinite(fin) AND fin > inicio),
     CONSTRAINT ex_ventana_tipo_periodo_no_solapado EXCLUDE USING gist (
         id_periodo WITH =,
         tipo_ventana WITH =,
@@ -193,7 +195,8 @@ CREATE TABLE admision (
     numero_institucional TEXT NOT NULL,
     id_sede INTEGER NOT NULL,
     id_version_plan INTEGER NOT NULL,
-    fecha_ingreso DATE NOT NULL,
+    fecha_ingreso DATE NOT NULL CONSTRAINT ck_admision_fecha_finita CHECK 
+(isfinite(fecha_ingreso)),
     condicion_academica TEXT NOT NULL,
     activa BOOLEAN NOT NULL,
     CONSTRAINT fk_admision_estudiante FOREIGN KEY (numero_institucional)

@@ -1,7 +1,7 @@
 -- Universidad Horizonte, Grupo 03. Datos ficticios complementarios.
 -- Prerrequisitos: 01/02 base y 03_esquema_relaciones.sql, en ese orden.
 -- No constituyen resultados de ejecutar G03-P01, G03-P02 ni G03-P03.
--- Sus operaciones y transiciones se probaran en una transaccion revertida.
+-- Las comprobaciones de integridad y aceptacion se documentan en pruebas/ y evidencias/.
 
 BEGIN;
 SET LOCAL search_path TO public;

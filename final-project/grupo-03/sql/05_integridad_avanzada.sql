@@ -456,11 +456,24 @@ BEGIN
         RAISE EXCEPTION 'Los eventos historicos registrados son inmutables'
             USING ERRCODE = '23514', CONSTRAINT = 'uh_historial_inmutable';
     END IF;
+
     IF TG_TABLE_NAME = 'historial_solicitud' THEN
         IF NEW.tipo_evento = 'evaluacion_espera' THEN
+            IF public.uh_estado_en_instante(
+                   NEW.id_solicitud, NEW.fecha_evento
+               ) = 'en_espera'
+               AND public.uh_candidato_elegible(
+                   NEW.id_solicitud, NEW.fecha_evento
+               ) IS TRUE THEN
+                RAISE EXCEPTION 'No se puede registrar una omision de promocion para una solicitud elegible'
+                    USING ERRCODE = '23514',
+                          CONSTRAINT = 'uh_evaluacion_espera_elegible';
+            END IF;
+
             RETURN NEW;
         END IF;
     END IF;
+
     IF pg_trigger_depth() < 2 THEN
         RAISE EXCEPTION 'El evento se registra mediante el cambio efectivo del hecho'
             USING ERRCODE = '23514', CONSTRAINT = 'uh_historial_evento_automatico';
@@ -561,6 +574,82 @@ BEGIN
         v_instante := CASE WHEN nueva.estado='matriculada' THEN COALESCE(
             NULLIF(current_setting('universidad.instante_adjudicacion',TRUE),'')::TIMESTAMPTZ,
             nueva.fecha_solicitud) ELSE nueva.fecha_solicitud END;
+    END IF;
+    -- Un ingreso retrospectivo no puede alterar la prioridad de una promocion registrada.
+    IF nueva.estado = 'en_espera' AND EXISTS (
+        SELECT 1
+        FROM public.historial_solicitud h
+        JOIN public.solicitud_matricula s
+            ON s.id_solicitud = h.id_solicitud
+        WHERE s.id_grupo = nueva.id_grupo
+          AND h.tipo_evento = 'transicion'
+          AND h.estado_anterior = 'en_espera'
+          AND h.estado_nuevo = 'matriculada'
+          AND h.fecha_evento >= v_instante
+          AND (v_instante, nueva.id_solicitud)
+              < (
+                  public.uh_fecha_ingreso_espera(s.id_solicitud),
+                  s.id_solicitud
+              )
+    ) THEN
+        RAISE EXCEPTION
+            'El ingreso a espera contradice una promocion registrada'
+            USING ERRCODE = '23514',
+                  CONSTRAINT = 'uh_espera_prioridad';
+    END IF;
+    -- Una adjudicacion ajena a la promocion no puede desplazar
+    -- a una solicitud elegible que esperaba en el instante efectivo.
+    IF nueva.estado = 'matriculada'
+       AND v_estado_previo IS DISTINCT FROM 'en_espera'
+       AND EXISTS (
+           SELECT 1
+           FROM public.solicitud_matricula s
+           WHERE s.id_grupo = nueva.id_grupo
+             AND s.id_solicitud <> nueva.id_solicitud
+             AND public.uh_estado_en_instante(
+                 s.id_solicitud, v_instante
+             ) = 'en_espera'
+             AND public.uh_candidato_elegible(
+                 s.id_solicitud, v_instante
+             ) IS TRUE
+       ) THEN
+
+        -- Conservar los diagnosticos de sobrecupo cuando tambien
+        -- se incumple la capacidad vigente o historica.
+        IF (
+            SELECT COUNT(*)
+            FROM public.solicitud_matricula s
+            WHERE s.id_grupo = nueva.id_grupo
+              AND s.estado = 'matriculada'
+        ) > (
+            SELECT g.capacidad
+            FROM public.grupo g
+            WHERE g.id_grupo = nueva.id_grupo
+        ) THEN
+            RAISE EXCEPTION 'Cupo confirmado superior a capacidad del grupo'
+                USING ERRCODE = '23514',
+                      CONSTRAINT = 'uh_grupo_cupo';
+        END IF;
+
+        IF (
+            SELECT COUNT(*)
+            FROM public.solicitud_matricula s
+            WHERE s.id_grupo = nueva.id_grupo
+              AND s.id_solicitud <> nueva.id_solicitud
+              AND public.uh_estado_en_instante(
+                  s.id_solicitud, v_instante
+              ) = 'matriculada'
+        ) >= public.uh_cupo_en_instante(
+            nueva.id_grupo, v_instante
+        ) THEN
+            RAISE EXCEPTION 'Ocupacion historica superior al cupo autorizado en el instante'
+                USING ERRCODE = '23514',
+                      CONSTRAINT = 'uh_cupo_historico';
+        END IF;
+
+        RAISE EXCEPTION 'La adjudicacion directa omite una solicitud elegible en espera'
+            USING ERRCODE = '23514',
+                  CONSTRAINT = 'uh_espera_prioridad';
     END IF;
     v_actor := NULLIF(current_setting('universidad.autorizador', TRUE), '')::INTEGER;
     IF operacion = 'UPDATE' AND nueva.estado = 'anulada' AND v_actor IS NULL THEN
@@ -1255,6 +1344,22 @@ BEGIN
             USING ERRCODE='23514', CONSTRAINT='uh_espera_sin_ocupacion_completa';
     END IF;
 
+    -- El ingreso a espera requiere satisfacer los requisitos del plan
+    -- aplicable en el instante efectivo, incluidas las excepciones autorizadas.
+    IF EXISTS (
+        SELECT 1
+        FROM public.historial_solicitud h
+        WHERE h.tipo_evento = 'transicion'
+          AND h.estado_nuevo = 'en_espera'
+          AND public.uh_requisitos_satisfechos(
+              h.id_solicitud, h.fecha_evento
+          ) IS NOT TRUE
+    ) THEN
+        RAISE EXCEPTION 'Ingreso en espera sin requisito previo o correquisito satisfecho'
+            USING ERRCODE = '23514',
+                  CONSTRAINT = 'uh_espera_requisitos';
+    END IF;
+
     -- La posicion de cola exige un ingreso a espera documentado, y viceversa.
     IF EXISTS (
         SELECT 1 FROM public.solicitud_matricula s
@@ -1562,8 +1667,8 @@ BEGIN
 END;
 $$;
 
--- Los historiales no se reescriben ni eliminan; las evaluaciones de espera se admiten como
--- registros expresos.
+-- Los historiales no se reescriben ni eliminan; las evaluaciones expresas de espera
+-- requieren inelegibilidad comprobada al registrar el evento.
 DO $$
 DECLARE
     v_tabla TEXT;

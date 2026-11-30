@@ -18,7 +18,7 @@
 
 **Las siete relaciones incorporadas son:** `CONTACTO_ESTUDIANTE`, `PERSONA_AUTORIZADORA`, `VENTANA_PERIODO`, `HISTORIAL_OFERTA`, `HISTORIAL_SOLICITUD`, `EXCEPCION_REQUISITO` y `HISTORIAL_CORRECCION_CALIFICACION`. `PARTICIPACION_PLAN`, `REQUISITO_CURSO`, `TRASLADO_PLAN` y `RECONOCIMIENTO_ACADEMICO` **ya existían** en el modelo relacional de partida; se ajustan sus atributos y asociaciones, pero no se presentan como cuatro relaciones nuevas.
 
-El detalle de atributos sustituidos, identidades, restricciones y referencias se conserva en las 26 definiciones siguientes, en el [diccionario](04_Diccionario_Datos.md) y en [Control_de_Cambios.md](../Control_de_Cambios.md). El diseño es lógico: ninguna restricción pendiente de PostgreSQL se declara aquí como ejecutada.
+El detalle de atributos sustituidos, identidades, restricciones y referencias se conserva en las 26 definiciones siguientes, en el [diccionario](04_Diccionario_Datos.md) y en [Control_de_Cambios.md](../Control_de_Cambios.md). Este documento establece el diseño lógico; su correspondencia con la implementación física y las comprobaciones ejecutadas en PostgreSQL se documenta en la [matriz de trazabilidad](06_Matriz_Trazabilidad.md), las [pruebas](../pruebas/Pruebas.md) y los [resultados](../evidencias/Resultados.md).
 
 **Criterio de transformación**
 
@@ -178,7 +178,7 @@ Transformación: Cada evento referencia una solicitud y opcionalmente una person
 
 Origen conceptual: Excepción de requisito.
 
-Transformación: Cada excepción referencia una solicitud, una regla específica mediante la clave alternativa REQUISITO\_CURSO(id\_requisito) y una persona autorizadora. Conserva fecha y motivo. La versión y el curso objetivo de la regla referenciada deben coincidir con el plan evaluado y el curso del grupo de la solicitud; el contexto se obtiene por las relaciones existentes, sin duplicarlo en la excepción.
+Transformación: Cada excepción referencia una solicitud, una regla específica mediante la clave alternativa REQUISITO\_CURSO(id\_requisito) y una persona autorizadora. Conserva fecha y motivo. El curso objetivo de la regla debe coincidir con el curso del grupo solicitado y su versión debe corresponder al plan aplicable a la admisión en la fecha de autorización. La versión originalmente evaluada de la solicitud se conserva aunque posteriormente ocurra un traslado de plan. El contexto se obtiene por las relaciones existentes, sin duplicarlo en la excepción.
 
 **26\.	HISTORIAL\_CORRECCION\_CALIFICACION(id\_correccion PK, id\_solicitud FK NN, calificacion\_anterior ?, calificacion\_nueva ?, resultado\_anterior ?, resultado\_nuevo ?, fecha\_correccion NN, motivo NN, id\_autorizador FK NN)**
 
@@ -266,7 +266,7 @@ HISTORIAL\_SOLICITUD conserva transiciones y evaluaciones de espera de cada soli
 
 **19\.	Concede excepción**
 
-EXCEPCION\_REQUISITO vincula una solicitud con una regla concreta mediante REQUISITO\_CURSO.id\_requisito y con su autorizante. Conserva fecha y motivo, y exige que versión y curso objetivo de la regla coincidan con el plan evaluado y el grupo solicitado, sin repetir esos atributos contextuales.
+EXCEPCION\_REQUISITO vincula una solicitud con una regla concreta mediante REQUISITO\_CURSO.id\_requisito y con su autorizante. Conserva fecha y motivo. El curso objetivo de la regla debe coincidir con el curso del grupo solicitado y su versión con el plan aplicable a la admisión en la fecha de autorización, sin repetir esos atributos contextuales.
 
 **20\.	Documenta corrección**
 
@@ -329,7 +329,7 @@ ESTUDIANTE.numero\_institucional y CURSO.codigo\_institucional conservan los ide
 * HISTORIAL\_OFERTA.id\_grupo → GRUPO.id\_grupo; id\_responsable → PERSONA\_AUTORIZADORA.id\_autorizador.  
 * SOLICITUD\_MATRICULA.id\_admision → ADMISION.id\_admision; id\_grupo → GRUPO.id\_grupo; id\_solicitud\_anterior → SOLICITUD\_MATRICULA.id\_solicitud cuando corresponde; id\_version\_plan\_evaluada → VERSION\_PLAN\_ESTUDIOS.id\_version\_plan. El cambio conserva igual admisión, curso y periodo.  
 * HISTORIAL\_SOLICITUD.id\_solicitud → SOLICITUD\_MATRICULA.id\_solicitud; id\_actor → PERSONA\_AUTORIZADORA.id\_autorizador cuando interviene actor administrativo.  
-* EXCEPCION\_REQUISITO.id\_solicitud → SOLICITUD\_MATRICULA.id\_solicitud; id\_requisito → REQUISITO\_CURSO.id\_requisito; id\_autorizador → PERSONA\_AUTORIZADORA.id\_autorizador. La regla exceptuada corresponde al curso y plan evaluados en la solicitud.  
+* EXCEPCION\_REQUISITO.id\_solicitud → SOLICITUD\_MATRICULA.id\_solicitud; id\_requisito → REQUISITO\_CURSO.id\_requisito; id\_autorizador → PERSONA\_AUTORIZADORA.id\_autorizador. La regla exceptuada corresponde al curso solicitado y al plan aplicable a la admisión en la fecha de autorización.
 * HISTORIAL\_CORRECCION\_CALIFICACION.id\_solicitud → SOLICITUD\_MATRICULA.id\_solicitud; id\_autorizador → PERSONA\_AUTORIZADORA.id\_autorizador.
 
 **Claves candidatas relevantes**

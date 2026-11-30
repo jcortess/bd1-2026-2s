@@ -33,7 +33,7 @@ Las operaciones válidas y las comprobaciones de estado se ejecutan dentro de la
 | --- | --- | --- | --- | --- |
 | E-01 | Cobertura estructural del modelo físico base | Consultar `pg_tables` y contrastar columnas, tipos, nulabilidad e identidad mediante `information_schema` | 16 tablas; 57 columnas exactas; `id_requisito` con identidad `BY DEFAULT`; extensión e índices presentes | Bloque `DO` finalizado; aviso de estructura correcta |
 | E-02 | PK, FK, UNIQUE y acciones referenciales de las 16 relaciones | Comparar composición y destino de las restricciones con `pg_constraint`; examinar acciones de FK | 16 PK, 15 FK, cuatro UNIQUE; acciones `NO ACTION` para actualización y eliminación de padres | Bloque `DO` finalizado; inventario de catálogo conforme |
-| E-03 | Dominios e integridad especializada | Contrastar nombres de `CHECK`; definición y unicidad del índice parcial; método de acceso de la exclusión | 25 CHECK, índice único parcial de contactos principales y exclusión GiST de ventanas | Bloque de catálogo finalizado sin excepción |
+| E-03 | Dominios e integridad especializada | Contrastar nombres de `CHECK`; definición y unicidad del índice parcial; método de acceso de la exclusión | 26 CHECK en el esquema corregido, índice único parcial de contactos principales y exclusión GiST de ventanas | La ejecución original verificó 25 CHECK y finalizó sin excepción; el esquema corregido incorpora adicionalmente `ck_admision_fecha_finita`. |
 | D-01 | Datos curriculares conservados de Lab03 | Consultas de agregación y recuento de `participacion_plan` y `requisito_curso` | 22 créditos obligatorios de la versión 102; tres requisitos para `UH-BDAT1`/102; diez requisitos con identificador alternativo | Bloque de datos finalizado sin excepción |
 | D-02 | Intervalos y contextos de los datos iniciales | Contar ventanas de matrícula, comprobar el solapamiento entre tipos distintos y contrastar las combinaciones de admisión, carrera y sede de la semilla | Dos ventanas de matrícula, solapamiento entre tipos distintos y ninguna admisión sembrada con carrera/sede no habilitada | Bloque de datos finalizado sin excepción. La semilla contiene ventanas consecutivas, pero el bloque solo comprueba su cantidad, no la igualdad entre extremos adyacentes; la compatibilidad carrera/sede se comprueba solo para los datos sembrados |
 | D-03 | Cardinalidad basal de la semilla | Comparar el número de filas de cada una de las 16 relaciones con la distribución esperada | Recuentos exactos de la tabla siguiente; 64 filas en total | Bloque de datos finalizado; consulta independiente posterior confirmó 64 registros |
@@ -708,6 +708,7 @@ foreach ($archivoP01 in $archivosP01) {
 | G03-P01-V | Publicar 7401 con dos docentes y dos bloques. Aumentar su capacidad de 2 a 3 con dos matrículas vigentes. Cerrar y reabrir con responsable, fecha y motivo. Cancelar 7403 preservando la matrícula 74101 y rechazar la nueva solicitud 74104. |
 | G03-P01-I | Rechazar aula traslapada, docente responsable ausente, bloque presencial sin espacio, grupo sin bloques, edición de oferta cancelada y cambio sin motivo. La lectura posterior verifica que las publicaciones fallidas no dejaron grupos, docentes, bloques ni eventos. |
 | G03-P01-L | Publicar un bloque no presencial sin espacio y dos bloques de grupos distintos que comparten aula y tienen franjas contiguas. Rechazar una reducción por debajo de la ocupación y conservar capacidad y matrículas. Si un lote de ventanas se solapa, no registrar ninguna de las ventanas del lote. |
+| G03-P01-R | Reintentar el cierre previamente confirmado de 7401 después de su reapertura. La operación debe devolver 7401 sin cerrar nuevamente el grupo ni generar otro evento. La lectura independiente debe confirmar el estado abierto, capacidad 3, dos matrículas y el historial original. |
 
 ### 13.2. Conflictos concurrentes de aula y cupo
 
@@ -732,17 +733,23 @@ Abra tres conexiones `psql` a la base de prueba. Repita esta secuencia para `aul
 
 ## 14. Pruebas de integración
 
-En una base de pruebas nueva, instale los ocho scripts de `sql/` en orden. Ejecute `pruebas/04_p02_preparacion.sql` y luego `pruebas/13_integracion_p01_p02_p03.sql` con `ON_ERROR_STOP=1`. El guion utiliza datos ficticios, comprueba las restricciones diferidas y termina con `ROLLBACK`.
+En una base de pruebas nueva, instale los ocho scripts de `sql/` en orden. Ejecute `pruebas/04_p02_preparacion.sql` y luego `pruebas/13_integracion_p01_p02_p03.sql` con `ON_ERROR_STOP=1`. El guion comprende doce casos de integración, C-01 a C-11 y D-01, distribuidos en cuatro transacciones independientes. Utiliza datos ficticios, comprueba los resultados y las restricciones diferidas, y finaliza cada transacción con `ROLLBACK`.
 
 | Caso | Comprobación |
 | --- | --- |
 | C-01 | Se registra 71999 antes que 71998 en el mismo instante. La 71998 ocupa la posición 1 y la 71999 pasa a la 2. Un reintento conserva la decisión y la historia de ingreso. |
-| C-02 | Tras ampliar el cupo, la matrícula directa y el cambio preservan la prioridad de la cola. El cambio rechazado conserva la matrícula de origen. |
+| C-02 | Tras ampliar el cupo, las operaciones públicas `uh_resolver_matricula` y `uh_cambiar_grupo` preservan la prioridad de la cola. El cambio rechazado conserva la matrícula de origen. |
 | C-03 | El cambio sin excepción se revierte. El cambio autorizado conserva el vínculo e inserta exactamente una autorización propia. El reintento compatible devuelve la misma solicitud y el incompatible se rechaza. |
 | C-04 | Repetir una promoción sin candidato elegible mantiene una sola evaluación por solicitud e instante. Un instante distinto permite otra evaluación. |
 | C-05 | Con dos candidatos elegibles y dos plazas, repetir la primera promoción devuelve el mismo identificador. Un segundo instante permite adjudicar la otra plaza. En el empate de C-01, 71998 se promueve antes que 71999. |
+| C-06 | Intentar registrar una evaluación de inelegibilidad para una solicitud elegible. Debe rechazarse mediante `uh_evaluacion_espera_elegible`, sin incorporar el evento al historial. |
+| C-07 | Registrar una evaluación legítima del primer candidato inelegible y ejecutar la promoción. Debe promoverse al siguiente elegible, conservar una sola evaluación, devolver la misma adjudicación al reintentar y preservar el historial después de reactivar la admisión. |
+| C-08 | Preparar una cola elegible, ampliar el cupo e intentar adjudicar directamente una nueva matrícula. Debe rechazarse mediante `uh_espera_prioridad`, sin registrar la solicitud ni su evento histórico. |
+| C-09 | Intentar registrar directamente una solicitud en espera sin satisfacer un requisito académico. Debe rechazarse mediante `uh_espera_requisitos`. La misma solicitud con una excepción válida debe ingresar en espera y conservar su autorización. |
+| C-10 | Promover una solicitud y posteriormente intentar una adjudicación con fecha efectiva anterior a la promoción. P02 debe registrar un rechazo por prioridad de espera. Las inserciones y reconsideraciones administrativas directas deben rechazarse mediante `uh_espera_prioridad`, conservando la promoción original. |
+| C-11 | Ejecutar modificaciones de cupo y estado, reenviar operaciones anteriores y comprobar que no se repiten sus efectos. Una modificación nueva con instante distinto debe aceptarse. Se verifican los valores históricos anteriores y nuevos, los responsables, motivos e instantes, así como la ausencia de eventos duplicados. |
 | D-01 | La escritura administrativa auditada no puede reabrir una oferta cancelada ni alterar su capacidad. Se conservan sus matrículas e historial. |
 
 El bloque `$identidad$` de `01_pruebas_base.sql` complementa los 53 casos negativos originales. Intenta nueve duplicados con una PK existente y compara el nombre exacto de cada restricción con el diagnóstico `23505`. Se ejecuta después de los scripts 01 y 02 y antes de instalar las relaciones complementarias.
 
-[Resultados](../evidencias/Resultados.md#14-validación-de-integración)
+[Resultados históricos de integración](../evidencias/Resultados.md#14-validación-de-integración) · [Desempate vigente de la lista de espera](../evidencias/Resultados.md#15-desempate-de-la-lista-de-espera) · [Resultados de las comprobaciones posteriores](../evidencias/Resultados.md)

@@ -257,7 +257,7 @@ BEGIN
         ('participacion_plan', 'ck_participacion_nivel_no_vacio'),
         ('requisito_curso', 'ck_tipo_requisito'),
         ('requisito_curso', 'ck_requisito_no_autorrequisito'),
-        ('admision', 'ck_admision_condicion_no_vacia')
+        ('admision', 'ck_admision_condicion_no_vacia'), ('admision', 'ck_admision_fecha_finita')
     ),
     actual AS (
         SELECT rel.relname::TEXT, con.conname::TEXT
@@ -271,7 +271,7 @@ BEGIN
     SELECT (SELECT COUNT(*) FROM faltantes) + (SELECT COUNT(*) FROM inesperadas)
     INTO v_diferencias;
     IF v_diferencias <> 0 THEN
-        RAISE EXCEPTION 'Catalogo: % diferencias entre las 25 CHECK esperadas y las reales', v_diferencias;
+        RAISE EXCEPTION 'Catalogo: % diferencias entre las 26 CHECK esperadas y las reales', v_diferencias;
     END IF;
 
     -- El indice parcial debe ser UNIQUE, parcial y compuesto por las dos columnas correctas.

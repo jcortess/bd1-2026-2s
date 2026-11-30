@@ -100,11 +100,27 @@ BEGIN
     IF FOUND THEN
         RETURN v_promovida;
     END IF;
+    -- Una evaluacion previa solo representa una decision completa si
+    -- todas las solicitudes en espera en ese instante fueron evaluadas.
     IF EXISTS (
         SELECT 1 FROM public.historial_solicitud h
         JOIN public.solicitud_matricula s ON s.id_solicitud = h.id_solicitud
         WHERE s.id_grupo = p_grupo AND h.fecha_evento = v_instante
           AND h.tipo_evento = 'evaluacion_espera'
+    ) AND NOT EXISTS (
+        SELECT 1
+        FROM public.solicitud_matricula s
+        WHERE s.id_grupo = p_grupo
+          AND public.uh_estado_en_instante(
+              s.id_solicitud, v_instante
+          ) = 'en_espera'
+          AND NOT EXISTS (
+              SELECT 1
+              FROM public.historial_solicitud h
+              WHERE h.id_solicitud = s.id_solicitud
+                AND h.tipo_evento = 'evaluacion_espera'
+                AND h.fecha_evento = v_instante
+          )
     ) THEN
         RETURN NULL;
     END IF;
@@ -140,6 +156,18 @@ BEGIN
 
             PERFORM public.uh_validar_integridad();
             RETURN v_candidato.id_solicitud;
+        END IF;
+
+        -- Conservar una evaluacion previa del mismo candidato e instante
+        -- sin duplicarla al completar el recorrido de la cola.
+        IF EXISTS (
+            SELECT 1
+            FROM public.historial_solicitud h
+            WHERE h.id_solicitud = v_candidato.id_solicitud
+              AND h.tipo_evento = 'evaluacion_espera'
+              AND h.fecha_evento = v_instante
+        ) THEN
+            CONTINUE;
         END IF;
 
         v_motivo := CASE
