@@ -1,0 +1,25 @@
+DO
+BEGIN
+SET
+ fn_publicar_propuesta 
+-----------------------
+                     1
+(1 row)
+
+CALL
+CALL
+ pg_sleep 
+----------
+ 
+(1 row)
+
+DO
+RESET
+SET CONSTRAINTS
+COMMIT
+ orden_id | labor_id |      descripcion      | estado_labor | labor_previa_id | labor_revisada_id | autorizacion_aplicada_id | autorizacion_aplicada | emergencia_justificacion | total_tecnicos | total_minutos | total_pruebas | pruebas_desfavorables | resultado_tecnico 
+----------+----------+-----------------------+--------------+-----------------+-------------------+--------------------------+-----------------------+--------------------------+----------------+---------------+---------------+-----------------------+-------------------
+     9005 |     8301 | Revision de vibracion | En proceso   |                 |                   |                        9 | Aceptada              |                          |              1 |             1 |             0 |                     0 | Sin pruebas
+(1 row)
+
+PREPARACION P02 COMPLETADA

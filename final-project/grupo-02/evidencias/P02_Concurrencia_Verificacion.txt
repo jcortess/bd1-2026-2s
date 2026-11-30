@@ -1,0 +1,23 @@
+ labor_id | estado_labor | total_tecnicos | total_minutos | total_pruebas |   resultado_tecnico    
+----------+--------------+----------------+---------------+---------------+------------------------
+     8301 | Completada   |              1 |             1 |             1 | Pruebas satisfactorias
+(1 row)
+
+ labor_id | estado_anterior | estado_nuevo | personal_id |         fecha_hora         |                motivo                
+----------+-----------------+--------------+-------------+----------------------------+--------------------------------------
+     8301 | Pendiente       | En proceso   |         202 | 2026-11-30 04:31:40.016739 | Inicio de labor autorizada
+     8301 | En proceso      | Completada   |         202 | 2026-11-30 04:32:51.007463 | Finalizacion confirmada por sesion A
+(2 rows)
+
+ prueba_id | labor_id | personal_id |         fecha_hora         |     tipo_prueba     | medicion |             resultado             | satisfactoria 
+-----------+----------+-------------+----------------------------+---------------------+----------+-----------------------------------+---------------
+         4 |     8301 |         202 | 2026-11-30 04:32:51.005638 | Prueba de vibracion |          | No se detecta vibracion adicional | t
+(1 row)
+
+ participacion_id | labor_id | tecnico_id |           inicio           |            fin             | minutos_dedicados |   descripcion_participacion   
+------------------+----------+------------+----------------------------+----------------------------+-------------------+-------------------------------
+                4 |     8301 |        202 | 2026-11-30 04:31:40.016739 | 2026-11-30 04:32:45.016739 |                 1 | Revision tecnica del vehiculo
+(1 row)
+
+psql:<stdin>:139: NOTICE:  G02-P02-C APROBADA: sin estados contradictorios
+DO
