@@ -57,6 +57,7 @@ ARCHIVOS=(
     "sql/02_datos.sql"
     "sql/04_rutinas.sql"
     "sql/10_permisos.sql"
+    "sql/12_ajustes_finales.sql"
 )
 
 # Ejecutar los archivos en una sola transaccion.
