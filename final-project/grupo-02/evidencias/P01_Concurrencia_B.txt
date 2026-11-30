@@ -1,0 +1,32 @@
+Timing is on.
+SET
+Time: 0.491 ms
+BEGIN
+Time: 0.219 ms
+SET
+Time: 0.149 ms
+SET
+Time: 0.296 ms
+       inicio_solicitud        
+-------------------------------
+ 2026-11-30 04:11:41.108902+00
+(1 row)
+
+Time: 0.659 ms
+ version_sesion_b 
+------------------
+                2
+(1 row)
+
+Time: 23308.175 ms (00:23.308)
+RESET
+Time: 0.149 ms
+COMMIT
+Time: 6.296 ms
+        confirmacion_b         
+-------------------------------
+ 2026-11-30 04:12:04.422891+00
+(1 row)
+
+Time: 0.187 ms
+SESION B FINALIZADA
