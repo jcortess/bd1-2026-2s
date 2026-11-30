@@ -164,3 +164,38 @@ Las reglas temporales se verifican en relaciones que representan vigencia, fecha
 - Actualizar la cobertura de esta matriz utilizando los resultados reales.
 
 La existencia de una tabla o restricción no constituye por sí sola evidencia suficiente de aceptación.
+
+## 11. Ampliación de evidencias de integridad
+
+Esta sección actualiza las evidencias disponibles en la matriz inicial.
+
+| Relación | Evidencia adicional | Comportamiento comprobado |
+|---|---|---|
+| cliente | IC-01A, IC-01B | Identidad y unicidad. |
+| contacto_cliente | IC-02A, IC-02B | Dominio y referencia válida. |
+| vehiculo | IC-03A, IC-03B, IC-06B | Identidad, longitud y protección referencial. |
+| personal | IC-04A | Dominio del rol. |
+| orden_trabajo | IC-06B | Conservación de referencia al vehículo. |
+| objeto_dano | IC-05A, IC-05B | Registro válido, referencia y dominio. |
+| hallazgo | IC-06A | Autoría técnica. |
+| especialidad_tecnico | IC-04B, IC-04C, PH-03, PH-04, PH-07 | Rol, período y protección histórica. |
+| repuesto | IC-07C | Protección de referencias. |
+| proveedor_repuesto | IC-07A a IC-07D | Unicidad, precio y referencias. |
+| pieza_retirada | IC-08A, IC-08B | Registro válido, referencia y destino. |
+| entrega | IC-09, IC-09A | Registro válido y unicidad por visita. |
+| garantia | IC-10 | Existencia independiente de un reclamo. |
+| garantia_reclamo | IC-10A, IC-10B | Contexto del vehículo y nueva visita. |
+| facultad_cliente_orden | PH-01, PH-02, PH-05, PH-06 | Protección histórica y cierre de vigencia. |
+
+### Seguridad
+
+IC-11 verifica los permisos directos de escritura evaluados sobre las tablas públicas y la conservación del permiso de ejecución de sp_finalizar_participacion.
+
+### Alcance de la evidencia
+
+Las comprobaciones anteriores amplían la cobertura del modelo completo.
+
+No representan una verificación exhaustiva de todas las combinaciones de restricciones.
+
+Las pruebas formales de P03 y las restantes comprobaciones temporales deberán incorporarse antes de declarar completa la aceptación del proyecto.
+

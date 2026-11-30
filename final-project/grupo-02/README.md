@@ -102,6 +102,7 @@ El instalador requiere una base nueva y no elimina bases existentes.
 11. sql/04_rutinas.sql
 12. sql/10_permisos.sql
 13. sql/12_ajustes_finales.sql
+14. sql/13_proteccion_historica.sql
 
 El orden responde a las dependencias entre los objetos del modelo.
 
@@ -209,3 +210,17 @@ El enlace definitivo de la grabación será incorporado en Defensa.md antes de p
 Se cuenta con la implementación de los tres procesos asignados y pruebas ejecutadas de P01 y P02.
 
 La entrega permanece en revisión hasta completar las pruebas de P03, la cobertura de integridad de todas las relaciones y la integración final del equipo.
+## 13. Validaciones complementarias
+
+Se incorporaron pruebas adicionales de integridad y protección histórica:
+
+- pruebas/08_integridad_complementaria.sql
+- pruebas/09_proteccion_historica.sql
+
+La protección histórica permite finalizar períodos de vigencia sin sobrescribir los datos originales de las facultades y especialidades.
+
+Las evidencias correspondientes se encuentran en:
+
+- evidencias/Pruebas_Integridad_Complementaria.txt
+- evidencias/Pruebas_Proteccion_Historica.txt
+

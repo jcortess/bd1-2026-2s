@@ -1,0 +1,662 @@
+
+======================================
+Ejecutando: sql/05_pruebas.sql
+======================================
+BEGIN
+INSERT 0 1
+INSERT 0 1
+SET CONSTRAINTS
+DO
+psql:<stdin>:61: NOTICE:  P01 APROBADA: cliente con contacto registrado
+CALL
+psql:<stdin>:110: NOTICE:  P02 APROBADA: orden historial y facultad creados
+DO
+INSERT 0 1
+DO
+psql:<stdin>:155: NOTICE:  P03 APROBADA: hallazgo con autor registrado
+psql:<stdin>:202: NOTICE:  P04 APROBADA: identificacion duplicada rechazada
+DO
+psql:<stdin>:249: NOTICE:  P05 APROBADA: referencia invalida rechazada
+DO
+psql:<stdin>:300: NOTICE:  P06 APROBADA: urgencia invalida rechazada
+DO
+psql:<stdin>:369: NOTICE:  P07 APROBADA: kilometraje negativo rechazado
+DO
+psql:<stdin>:406: NOTICE:  Funciones reutilizadas: comprobacion correcta
+DO
+SELECT 6
+ orden_id | placa  |      prioridad       
+----------+--------+----------------------
+     9001 | ABC123 | Atención programada
+     9002 | DEF456 | Revisión prioritaria
+     9003 | ABC123 | Atención inmediata
+     9004 | GHI789 | Baja prioridad
+     9005 | JKL012 | Sin hallazgos
+     9901 | ABC123 | Revisión prioritaria
+(6 rows)
+
+ cliente_id | nombre_razon_social |    valor_contacto    
+------------+---------------------+----------------------
+     999001 | Cliente de prueba   | prueba01@example.com
+(1 row)
+
+ orden_id |  estado  | personal_id 
+----------+----------+-------------
+     9901 | Recibida |         201
+(1 row)
+
+ hallazgo_id | orden_id | urgencia | personal_id 
+-------------+----------+----------+-------------
+        4901 |     9901 | Alta     |         202
+(1 row)
+
+SET CONSTRAINTS
+ROLLBACK
+ clientes_de_prueba 
+--------------------
+                  0
+(1 row)
+
+ ordenes_de_prueba 
+-------------------
+                 0
+(1 row)
+
+ hallazgos_de_prueba 
+---------------------
+                   0
+(1 row)
+
+DO
+psql:<stdin>:504: NOTICE:  ROLLBACK VERIFICADO: no quedaron datos de prueba
+SCRIPT EJECUTADO CORRECTAMENTE: sql/05_pruebas.sql
+
+======================================
+Ejecutando: pruebas/01_integridad_general.sql
+======================================
+BEGIN
+ fn_publicar_propuesta 
+-----------------------
+                     1
+(1 row)
+
+SET CONSTRAINTS
+psql:<stdin>:73: NOTICE:  INT-01 APROBADA: cliente sin contacto rechazado
+DO
+psql:<stdin>:113: NOTICE:  INT-02 APROBADA: precio historico protegido
+DO
+psql:<stdin>:164: NOTICE:  INT-03 APROBADA: dependencia circular rechazada
+DO
+psql:<stdin>:212: NOTICE:  INT-04 APROBADA: consumo sin movimiento rechazado
+DO
+psql:<stdin>:255: NOTICE:  INT-05 APROBADA: reserva excesiva rechazada
+DO
+psql:<stdin>:317: NOTICE:  INT-06 APROBADA: facultad incorrecta rechazada
+DO
+DO
+psql:<stdin>:372: NOTICE:  INT-07 APROBADA: kilometraje invalido rechazado
+psql:<stdin>:473: NOTICE:  INT-08A APROBADA: garantia vigente
+psql:<stdin>:473: NOTICE:  INT-08B APROBADA: antes de ambos limites
+psql:<stdin>:473: NOTICE:  INT-08C APROBADA: vencimiento por tiempo
+DO
+psql:<stdin>:473: NOTICE:  INT-08D APROBADA: vencimiento por kilometraje
+psql:<stdin>:510: NOTICE:  INT-09 APROBADA: historial protegido
+DO
+ repuesto_id |    descripcion     | unidad_manejo | existencia_fisica | cantidad_reservada | cantidad_disponible 
+-------------+--------------------+---------------+-------------------+--------------------+---------------------
+ FR-001      | Pastillas de freno | Juego         |            10.000 |                  0 |              10.000
+(1 row)
+
+ labor_id | precio_estimado 
+----------+-----------------
+     8401 |        20000.00
+(1 row)
+
+ orden_id |  estado  
+----------+----------
+     9001 | Recibida
+(1 row)
+
+SET CONSTRAINTS
+ROLLBACK
+psql:<stdin>:565: NOTICE:  PRUEBAS DE INTEGRIDAD FINALIZADAS CORRECTAMENTE
+DO
+SCRIPT EJECUTADO CORRECTAMENTE: pruebas/01_integridad_general.sql
+
+======================================
+Ejecutando: pruebas/02_proceso_P01.sql
+======================================
+BEGIN
+SET
+ fn_publicar_propuesta 
+-----------------------
+                     1
+(1 row)
+
+CALL
+CALL
+DO
+psql:<stdin>:117: NOTICE:  G02-P01-V APROBADA
+ orden_id | propuesta_id | labor_id |     descripcion      | estado_labor | decision_actual | autorizacion_id | autorizador_cliente_id | persona_que_responde | facultad_id |         fecha_hora         |  medio   
+----------+--------------+----------+----------------------+--------------+-----------------+-----------------+------------------------+----------------------+-------------+----------------------------+----------
+     9001 |         5201 |     6101 | Cambio de pastillas  | Pendiente    | Aceptada        |               1 |                    101 | María Rojas          |           1 | 2026-11-30 21:32:55.415623 | Teléfono
+     9001 |         5201 |     6102 | Cambio de escobillas | Pendiente    | Rechazada       |               2 |                    101 | María Rojas          |           1 | 2026-11-30 21:32:55.425078 | Correo
+     9001 |         5201 |     6103 | Revision preventiva  | Pendiente    | Pendiente       |                 |                        |                      |             |                            | 
+(3 rows)
+
+ fn_publicar_propuesta 
+-----------------------
+                     2
+(1 row)
+
+psql:<stdin>:221: NOTICE:  G02-P01-L APROBADA
+DO
+ orden_id | propuesta_id | version | cantidad_labores | total_labores | total_repuestos | total_propuesta 
+----------+--------------+---------+------------------+---------------+-----------------+-----------------
+     9001 |         5201 |       1 |                3 |      45000.00 |     22000.00000 |     67000.00000
+     9001 |         5202 |       2 |                1 |      30000.00 |     56000.00000 |     86000.00000
+(2 rows)
+
+psql:<stdin>:291: NOTICE:  Rechazo esperado: El cliente 104 no tiene facultad vigente para aprobar esta orden
+DO
+psql:<stdin>:291: NOTICE:  G02-P01-I01 APROBADA
+psql:<stdin>:355: NOTICE:  Rechazo esperado: La labor no pertenece a la propuesta y orden indicadas
+psql:<stdin>:355: NOTICE:  G02-P01-I02 APROBADA
+DO
+psql:<stdin>:409: NOTICE:  Rechazo esperado: La labor no pertenece a la propuesta y orden indicadas
+psql:<stdin>:409: NOTICE:  G02-P01-I03 APROBADA
+DO
+psql:<stdin>:482: NOTICE:  Rechazo esperado: new row for relation "labor" violates check constraint "labor_precio_estimado_check"
+DO
+psql:<stdin>:482: NOTICE:  G02-P01-T APROBADA: sin registros parciales
+CALL
+DO
+psql:<stdin>:517: NOTICE:  AC-G02-P01-04 APROBADO
+ propuesta_id | version | labor_id | precio_labor | precio_repuestos | total_estimado | decision_actual 
+--------------+---------+----------+--------------+------------------+----------------+-----------------
+         5201 |       1 |     6101 |     25000.00 |      22000.00000 |    47000.00000 | Aceptada
+         5201 |       1 |     6102 |      5000.00 |                0 |        5000.00 | Rechazada
+         5201 |       1 |     6103 |     15000.00 |                0 |       15000.00 | Pendiente
+         5202 |       2 |     6104 |     30000.00 |      56000.00000 |    86000.00000 | Pendiente
+(4 rows)
+
+ labor_id | estado_labor | autorizacion_aplicada_id | autorizacion_aplicada 
+----------+--------------+--------------------------+-----------------------
+     6101 | En proceso   |                        1 | Aceptada
+     6102 | Pendiente    |                          | 
+     6103 | Pendiente    |                          | 
+     6104 | Pendiente    |                          | 
+(4 rows)
+
+ propuestas_incompletas 
+------------------------
+                      0
+(1 row)
+
+ labores_parciales 
+-------------------
+                 0
+(1 row)
+
+RESET
+SET CONSTRAINTS
+ROLLBACK
+ propuestas_restantes 
+----------------------
+                    0
+(1 row)
+
+ labores_restantes 
+-------------------
+                 0
+(1 row)
+
+psql:<stdin>:604: NOTICE:  PRUEBAS FUNCIONALES P01 FINALIZADAS CORRECTAMENTE
+DO
+SCRIPT EJECUTADO CORRECTAMENTE: pruebas/02_proceso_P01.sql
+
+======================================
+Ejecutando: pruebas/03_proceso_P02.sql
+======================================
+BEGIN
+SET
+ fn_publicar_propuesta 
+-----------------------
+                     1
+(1 row)
+
+CALL
+CALL
+CALL
+psql:<stdin>:119: NOTICE:  Rechazo esperado: La labor fue rechazada por el cliente
+psql:<stdin>:119: NOTICE:  G02-P02-I01 APROBADA
+DO
+psql:<stdin>:170: NOTICE:  Rechazo esperado: La labor previa 7101 no esta completada
+psql:<stdin>:170: NOTICE:  G02-P02-I02 APROBADA
+psql:<stdin>:241: NOTICE:  Rechazo esperado: El personal 201 no existe o no tiene rol tecnico
+DO
+psql:<stdin>:241: NOTICE:  Rechazo esperado: El personal 999999 no existe o no tiene rol tecnico
+DO
+psql:<stdin>:241: NOTICE:  G02-P02-I03 APROBADA
+CALL
+ pg_sleep 
+----------
+ 
+(1 row)
+
+DO
+CALL
+CALL
+CALL
+psql:<stdin>:398: NOTICE:  G02-P02-V APROBADA
+DO
+ labor_id | tecnico_id |           inicio           |            fin             | minutos_dedicados | segundos_transcurridos 
+----------+------------+----------------------------+----------------------------+-------------------+------------------------
+     7101 |        202 | 2026-11-30 21:32:56.637353 | 2026-11-30 21:34:01.637353 |                 1 |              65.000000
+     7101 |        203 | 2026-11-30 21:32:56.637353 | 2026-11-30 21:34:01.637353 |                 1 |              65.000000
+(2 rows)
+
+CALL
+psql:<stdin>:443: NOTICE:  AC-G02-P02-03 APROBADO
+DO
+ fn_publicar_propuesta 
+-----------------------
+                     2
+(1 row)
+
+CALL
+CALL
+DO
+psql:<stdin>:499: NOTICE:  AC-G02-P02-04: RETRABAJO APROBADO
+CALL
+psql:<stdin>:540: NOTICE:  G02-P02-L01 APROBADA
+DO
+ fn_publicar_propuesta 
+-----------------------
+                     1
+(1 row)
+
+psql:<stdin>:602: NOTICE:  Rechazo esperado: La labor no cuenta con autorizacion
+DO
+CALL
+psql:<stdin>:680: NOTICE:  Rechazo esperado: La emergencia requiere alcance minimo y justificacion
+DO
+psql:<stdin>:680: NOTICE:  G02-P02-L02 APROBADA
+psql:<stdin>:736: NOTICE:  Rechazo esperado: Existencias insuficientes del repuesto FR-001
+psql:<stdin>:736: NOTICE:  G02-P02-T01 APROBADA
+DO
+psql:<stdin>:816: NOTICE:  Rechazo esperado: Existencias insuficientes del repuesto FR-001
+DO
+psql:<stdin>:816: NOTICE:  G02-P02-T02 APROBADA: operacion revertida
+psql:<stdin>:871: NOTICE:  Rechazo esperado: No existe participacion tecnica registrada
+psql:<stdin>:871: NOTICE:  G02-P02-T03 APROBADA
+DO
+ labor_id | estado_labor | autorizacion_aplicada | labor_revisada_id | total_tecnicos | total_minutos | total_pruebas |     resultado_tecnico     
+----------+--------------+-----------------------+-------------------+----------------+---------------+---------------+---------------------------
+     7101 | Completada   | Aceptada              |                   |              2 |             2 |             1 | Con pruebas desfavorables
+     7102 | Pendiente    |                       |                   |              0 |             0 |             0 | Sin pruebas
+     7103 | En proceso   | Aceptada              |                   |              0 |             0 |             0 | Sin pruebas
+     7104 | Pendiente    |                       |                   |              0 |             0 |             0 | Sin pruebas
+     7105 | En proceso   | Aceptada              |              7101 |              0 |             0 |             1 | Pruebas satisfactorias
+     7106 | En proceso   |                       |                   |              0 |             0 |             0 | Sin pruebas
+     7107 | Pendiente    |                       |                   |              0 |             0 |             0 | Sin pruebas
+(7 rows)
+
+ labor_id | repuesto_id | cantidad_estimada | cantidad_utilizada | total_estimado | total_real  
+----------+-------------+-------------------+--------------------+----------------+-------------
+     7101 | FR-001      |             1.000 |              1.000 |    22000.00000 | 22500.00000
+(1 row)
+
+ labor_id |    tipo_prueba    |                 resultado                 | satisfactoria 
+----------+-------------------+-------------------------------------------+---------------
+     7101 | Prueba de frenado | Persiste una vibracion durante el frenado | f
+     7105 | Inspeccion visual | Se identifica el origen de la vibracion   | t
+(2 rows)
+
+ labor_id |             alcance_emergencia             |            emergencia_justificacion            | estado_labor 
+----------+--------------------------------------------+------------------------------------------------+--------------
+     7106 | Solo inmovilizacion y contencion inmediata | Evitar desplazamiento inseguro y contener fuga | En proceso
+     7107 |                                            |                                                | Pendiente
+(2 rows)
+
+ repuesto_id | existencia_fisica | cantidad_disponible 
+-------------+-------------------+---------------------
+ FR-001      |             9.000 |               9.000
+(1 row)
+
+RESET
+SET CONSTRAINTS
+ROLLBACK
+ propuestas_restantes 
+----------------------
+                    0
+(1 row)
+
+ labores_restantes 
+-------------------
+                 0
+(1 row)
+
+ repuesto_id | existencia_fisica | cantidad_disponible 
+-------------+-------------------+---------------------
+ FR-001      |            10.000 |              10.000
+(1 row)
+
+psql:<stdin>:974: NOTICE:  PRUEBAS FUNCIONALES P02 FINALIZADAS CORRECTAMENTE
+DO
+SCRIPT EJECUTADO CORRECTAMENTE: pruebas/03_proceso_P02.sql
+
+======================================
+Ejecutando: pruebas/07_ajustes_finales.sql
+======================================
+BEGIN
+SET
+ fn_publicar_propuesta 
+-----------------------
+                     1
+(1 row)
+
+CALL
+CALL
+psql:<stdin>:79: NOTICE:  AJ-01 APROBADA: fecha futura rechazada
+DO
+CALL
+psql:<stdin>:115: NOTICE:  AJ-02 APROBADA: participacion abierta
+DO
+psql:<stdin>:162: NOTICE:  AJ-03 APROBADA: cierre prematuro rechazado
+DO
+psql:<stdin>:202: NOTICE:  AJ-04 APROBADA: participacion finalizada
+DO
+psql:<stdin>:255: NOTICE:  AJ-05 APROBADA: doble finalizacion rechazada
+DO
+CALL
+psql:<stdin>:286: NOTICE:  CIERRE DE LABOR VERIFICADO
+DO
+ participacion_id | labor_id | tecnico_id |           inicio           |            fin             | minutos_dedicados |   descripcion_participacion   
+------------------+----------+------------+----------------------------+----------------------------+-------------------+-------------------------------
+                4 |     8501 |        202 | 2026-11-30 21:34:01.881371 | 2026-11-30 21:34:01.886047 |                 0 | Participacion tecnica abierta
+(1 row)
+
+ orden_id | labor_id |    descripcion    | estado_labor | labor_previa_id | labor_revisada_id | autorizacion_aplicada_id | autorizacion_aplicada | emergencia_justificacion | total_tecnicos | total_minutos | total_pruebas | pruebas_desfavorables | resultado_tecnico 
+----------+----------+-------------------+--------------+-----------------+-------------------+--------------------------+-----------------------+--------------------------+----------------+---------------+---------------+-----------------------+-------------------
+     9001 |     8501 | Revision mecanica | Completada   |                 |                   |                        7 | Aceptada              |                          |              1 |             0 |             0 |                     0 | Sin pruebas
+(1 row)
+
+RESET
+SET CONSTRAINTS
+ROLLBACK
+psql:<stdin>:329: NOTICE:  PRUEBAS DE AJUSTES FINALIZADAS CORRECTAMENTE
+DO
+SCRIPT EJECUTADO CORRECTAMENTE: pruebas/07_ajustes_finales.sql
+
+======================================
+Ejecutando: pruebas/08_integridad_complementaria.sql
+======================================
+BEGIN
+CREATE FUNCTION
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:65: NOTICE:  IC-01A APROBADA: duplicate key value violates unique constraint "cliente_pkey"
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:80: NOTICE:  IC-01B APROBADA: duplicate key value violates unique constraint "cliente_identificacion_key"
+psql:<stdin>:100: NOTICE:  IC-02A APROBADA: new row for relation "contacto_cliente" violates check constraint "contacto_cliente_check"
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:117: NOTICE:  IC-02B APROBADA: insert or update on table "contacto_cliente" violates foreign key constraint "contacto_cliente_cliente_id_fkey"
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:133: NOTICE:  IC-03A APROBADA: duplicate key value violates unique constraint "vehiculo_pkey"
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:152: NOTICE:  IC-03B APROBADA: new row for relation "vehiculo" violates check constraint "vehiculo_vin_check"
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:170: NOTICE:  IC-04A APROBADA: new row for relation "personal" violates check constraint "personal_rol_check"
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:188: NOTICE:  IC-04B APROBADA: El personal indicado debe tener rol tecnico
+psql:<stdin>:207: NOTICE:  IC-04C APROBADA: new row for relation "especialidad_tecnico" violates check constraint "especialidad_tecnico_check"
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+INSERT 0 1
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:242: NOTICE:  IC-05A APROBADA: insert or update on table "objeto_dano" violates foreign key constraint "objeto_dano_orden_id_fkey"
+psql:<stdin>:259: NOTICE:  IC-05B APROBADA: new row for relation "objeto_dano" violates check constraint "objeto_dano_tipo_detalle_check"
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+ detalle_id | orden_id | tipo_detalle |      descripcion      | confirmado_cliente 
+------------+----------+--------------+-----------------------+--------------------
+          4 |     9001 | Objeto       | Objeto ficticio IC-05 | t
+(1 row)
+
+psql:<stdin>:292: NOTICE:  IC-06A APROBADA: El hallazgo debe ser registrado por un tecnico
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:305: NOTICE:  IC-06B APROBADA: update or delete on table "vehiculo" violates foreign key constraint "orden_trabajo_vin_fkey" on table "orden_trabajo"
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:355: NOTICE:  IC-07A APROBADA: duplicate key value violates unique constraint "proveedor_repuesto_proveedor_nombre_codigo_proveedor_key"
+psql:<stdin>:374: NOTICE:  IC-07B APROBADA: new row for relation "proveedor_repuesto" violates check constraint "proveedor_repuesto_precio_referencia_check"
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:383: NOTICE:  IC-07C APROBADA: update or delete on table "repuesto" violates foreign key constraint "proveedor_repuesto_repuesto_id_fkey" on table "proveedor_repuesto"
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+ proveedor_repuesto_id | repuesto_id |  proveedor_nombre  | codigo_proveedor | precio_referencia 
+-----------------------+-------------+--------------------+------------------+-------------------
+                     7 | TEST-IC-07  | Proveedor ficticio | TEST-001         |           1000.00
+(1 row)
+
+psql:<stdin>:400: NOTICE:  IC-07D APROBADA: insert or update on table "proveedor_repuesto" violates foreign key constraint "proveedor_repuesto_repuesto_id_fkey"
+SET
+ fn_publicar_propuesta 
+-----------------------
+                     1
+(1 row)
+
+CALL
+CALL
+DO
+CALL
+CALL
+RESET
+INSERT 0 1
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:496: NOTICE:  IC-08A APROBADA: insert or update on table "pieza_retirada" violates foreign key constraint "pieza_retirada_labor_id_fkey"
+psql:<stdin>:513: NOTICE:  IC-08B APROBADA: new row for relation "pieza_retirada" violates check constraint "pieza_retirada_destino_check"
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+ pieza_retirada_id | labor_id |       descripcion       |      destino      |         fecha_hora         
+-------------------+----------+-------------------------+-------------------+----------------------------
+                 1 |     8601 | Pieza ficticia retirada | Entregada cliente | 2026-11-30 21:34:02.033684
+(1 row)
+
+INSERT 0 1
+psql:<stdin>:564: NOTICE:  IC-09 APROBADA: entrega valida
+DO
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+ entrega_id | orden_id | retira_cliente_id | facultad_id |         fecha_hora         | kilometraje_salida |     revision_final      | recomendaciones_futuras | conformidad | observaciones 
+------------+----------+-------------------+-------------+----------------------------+--------------------+-------------------------+-------------------------+-------------+---------------
+          3 |     9001 |               101 |           6 | 2026-11-30 21:34:02.067497 |              85000 | Revision final ficticia |                         | Conforme    | 
+(1 row)
+
+psql:<stdin>:590: NOTICE:  IC-09A APROBADA: duplicate key value violates unique constraint "entrega_orden_id_key"
+INSERT 0 1
+DO
+psql:<stdin>:647: NOTICE:  IC-10 APROBADA: garantia sin reclamo
+SET
+DO
+RESET
+INSERT 0 1
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:726: NOTICE:  IC-10A APROBADA: El reclamo corresponde a otro vehiculo
+psql:<stdin>:751: NOTICE:  IC-10B APROBADA: El reclamo requiere una nueva orden
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+ garantia_id | labor_id | fecha_inicio | kilometraje_inicio | periodo_garantia_dias | kilometraje_garantia |         condiciones         
+-------------+----------+--------------+--------------------+-----------------------+----------------------+-----------------------------
+           2 |     8601 | 2026-11-30   |              85000 |                  3650 |                      | Garantia ficticia de prueba
+(1 row)
+
+ reclamo_id | orden_nueva_id | garantia_id | labor_anterior_id |     evaluacion      | decision  |         justificacion         
+------------+----------------+-------------+-------------------+---------------------+-----------+-------------------------------
+          1 |           9903 |           2 |              8601 | Evaluacion ficticia | Pendiente | Pendiente de revision tecnica
+(1 row)
+
+DO
+psql:<stdin>:808: NOTICE:  IC-11 APROBADA: permisos del operador
+SET CONSTRAINTS
+ROLLBACK
+DO
+psql:<stdin>:848: NOTICE:  INTEGRIDAD COMPLEMENTARIA FINALIZADA
+SCRIPT EJECUTADO CORRECTAMENTE: pruebas/08_integridad_complementaria.sql
+
+======================================
+Ejecutando: pruebas/09_proteccion_historica.sql
+======================================
+BEGIN
+CREATE FUNCTION
+ verificar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:57: NOTICE:  PH-01 APROBADA: No se permite eliminar una facultad historica
+psql:<stdin>:70: NOTICE:  PH-02 APROBADA: No se permite sobrescribir una facultad historica
+ verificar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:82: NOTICE:  PH-03 APROBADA: No se permite eliminar una especialidad historica
+ verificar_rechazo 
+-------------------
+ 
+(1 row)
+
+ verificar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:95: NOTICE:  PH-04 APROBADA: No se permite sobrescribir una especialidad historica
+SET
+ fn_publicar_propuesta 
+-----------------------
+                     1
+(1 row)
+
+CALL
+RESET
+ verificar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:137: NOTICE:  PH-05 APROBADA: La fecha final invalida antecedentes de la facultad
+UPDATE 1
+psql:<stdin>:167: NOTICE:  PH-06 APROBADA: cierre valido de facultad
+DO
+UPDATE 1
+psql:<stdin>:195: NOTICE:  PH-07 APROBADA: cierre valido de especialidad
+DO
+ facultad_id | orden_id | cliente_id | tipo_facultad |    fecha_inicio     |         fecha_fin          | registrado_por |                respaldo_autorizacion                
+-------------+----------+------------+---------------+---------------------+----------------------------+----------------+-----------------------------------------------------
+           1 |     9001 |        101 | Aprobar       | 2026-10-05 08:15:00 | 2026-11-30 21:35:02.231307 |            201 | Facultad registrada en recepción para caso ficticio
+(1 row)
+
+ especialidad_id | tecnico_id | especialidad | fecha_inicio | fecha_fin  
+-----------------+------------+--------------+--------------+------------
+               1 |        202 | Frenos       | 2025-01-01   | 2026-11-30
+(1 row)
+
+ orden_id | propuesta_id | labor_id |    descripcion     | estado_labor | decision_actual | autorizacion_id | autorizador_cliente_id | persona_que_responde | facultad_id |         fecha_hora         |   medio    
+----------+--------------+----------+--------------------+--------------+-----------------+-----------------+------------------------+----------------------+-------------+----------------------------+------------
+     9001 |         5951 |     8651 | Revision de frenos | Pendiente    | Aceptada        |               9 |                    101 | María Rojas          |           1 | 2026-11-30 21:34:02.227973 | Presencial
+(1 row)
+
+SET CONSTRAINTS
+ROLLBACK
+DO
+psql:<stdin>:246: NOTICE:  PROTECCION HISTORICA FINALIZADA
+SCRIPT EJECUTADO CORRECTAMENTE: pruebas/09_proteccion_historica.sql
+VALIDACION DEFINITIVA COMPLETADA

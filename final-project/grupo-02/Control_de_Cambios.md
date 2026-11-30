@@ -304,3 +304,51 @@ Los resultados pendientes no se consideran aprobados por el hecho de que exista 
 La segunda entrega amplía el trabajo previo sin eliminar las relaciones originales y permite ejecutar los tres procesos asignados directamente en PostgreSQL.
 
 Los cambios se orientan a conservar información histórica, comprobar las reglas del negocio y facilitar la reproducción de las pruebas.
+
+## 8. Cambios complementarios de cierre
+
+### CC-21. Integridad de relaciones complementarias
+
+- Fuente: F05 y F06.
+- Situación anterior: faltaban comprobaciones específicas de relaciones complementarias.
+- Modificación: incorporación de pruebas de identidad, referencias, dominios, proveedores, piezas retiradas, entregas, garantías y reclamos.
+- Justificación: ampliar la evidencia del modelo físico completo.
+- Impacto: se verifican registros válidos y rechazos esperados.
+- Archivo: pruebas/08_integridad_complementaria.sql.
+- Evidencia: Pruebas_Integridad_Complementaria.txt.
+- Resultado: 25 comprobaciones aprobadas.
+- Commit: fbe2be6.
+
+### CC-22. Reaplicación de permisos
+
+- Fuente: F05 y F06.
+- Situación anterior: el procedimiento de finalización de participaciones podía perder su permiso al reaplicar los permisos generales.
+- Modificación: incorporación de una comprobación y asignación explícita del permiso.
+- Justificación: mantener las rutas autorizadas de escritura.
+- Archivo: sql/10_permisos.sql.
+- Evidencia: IC-11.
+- Commit: fbe2be6.
+
+### CC-23. Coherencia cronológica de datos de prueba
+
+- Fuente: F01 y F06.
+- Situación anterior: la entrega ficticia utilizaba una fecha anterior a la intervención técnica preparada durante la prueba.
+- Modificación: registro de una entrega posterior a la reparación y creación de una visita posterior para el reclamo.
+- Justificación: utilizar escenarios ficticios cronológicamente coherentes.
+- Archivo: pruebas/08_integridad_complementaria.sql.
+- Evidencia: Pruebas_Integridad_Complementaria.txt.
+- Commit: 52178db.
+
+### CC-24. Protección histórica de facultades y especialidades
+
+- Fuente: F01, F02 y F06.
+- Situación anterior: era posible eliminar o sobrescribir datos históricos mediante modificaciones administrativas.
+- Modificación: incorporación de triggers de protección histórica.
+- Justificación: conservar los antecedentes de representación y especialización técnica.
+- Decisión de diseño: permitir finalizar períodos de vigencia siempre que no se invaliden los antecedentes comprobados.
+- Impacto: se protegen las facultades y especialidades existentes.
+- Archivos: sql/13_proteccion_historica.sql y pruebas/09_proteccion_historica.sql.
+- Evidencia: Pruebas_Proteccion_Historica.txt.
+- Resultado: siete comprobaciones aprobadas.
+- Commit: 343ab4b.
+

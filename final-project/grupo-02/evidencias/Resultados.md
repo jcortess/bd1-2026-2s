@@ -151,3 +151,34 @@ Se comprobó que taller_operador no posee los permisos directos de escritura eva
 Los resultados disponibles permiten respaldar el funcionamiento observado de P01 y P02, la instalación reproducible y las comprobaciones de integridad realizadas.
 
 La aceptación completa del proyecto depende de finalizar los escenarios pendientes y verificar la versión integrada.
+
+## 12. Protección histórica
+
+| Prueba | Resultado observado |
+|---|---|
+| PH-01 | Eliminación de facultad histórica rechazada. |
+| PH-02 | Modificación de respaldo histórico rechazada. |
+| PH-03 | Eliminación de especialidad histórica rechazada. |
+| PH-04 | Modificación del inicio de vigencia rechazada. |
+| PH-05 | Cierre que invalida una autorización anterior rechazado. |
+| PH-06 | Cierre válido de facultad permitido. |
+| PH-07 | Cierre válido de especialidad permitido. |
+
+Las siete comprobaciones fueron aprobadas.
+
+El script finalizó con código de salida 0 y ROLLBACK.
+
+Evidencia: Pruebas_Proteccion_Historica.txt.
+
+## 13. Consolidado de comprobaciones complementarias
+
+| Bloque | Comprobaciones aprobadas |
+|---|---:|
+| Integridad general | 12 |
+| Ajustes de participación técnica | 5 |
+| Integridad complementaria | 25 |
+| Protección histórica | 7 |
+| Total | 49 |
+
+El total no incluye las pruebas funcionales de aceptación, reutilización del Lab03, persistencia ni concurrencia.
+
