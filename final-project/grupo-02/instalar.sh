@@ -58,6 +58,7 @@ ARCHIVOS=(
     "sql/04_rutinas.sql"
     "sql/10_permisos.sql"
     "sql/12_ajustes_finales.sql"
+    "sql/13_proteccion_historica.sql"
 )
 
 # Ejecutar los archivos en una sola transaccion.
