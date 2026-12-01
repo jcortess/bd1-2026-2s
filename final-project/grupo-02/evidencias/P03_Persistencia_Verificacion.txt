@@ -1,0 +1,28 @@
+SET
+SET
+DO
+docker : 
+psql:/tmp/11_P03_verificar_persistencia.sql:11: 
+NOTICE:  P03 PERSISTENCIA APROBADA
+En C:\Users\reyra\bd1-rachel-final\final-project\gr
+upo-02\Herramientas_P03.ps1: 40 Carácter: 5
++     docker exec $ContenedorP03 psql -X -U 
+postgres -d $BaseP03 -v ON_ ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (psql: 
+   /tmp/11_P0...TENCIA APROBADA:String) [], Remot  
+  eException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ orden_id |        vin        | placa  |         cliente         |     estado     |    fecha_ultimo_estado     | personal_id | responsable  |    motivo    |   fecha_prometida_actual   
+----------+-------------------+--------+-------------------------+----------------+----------------------------+-------------+--------------+--------------+----------------------------
+     9005 | 2T1BURHE5JC000001 | JKL012 | Mensajer├¡a Central S.A. | En diagn├│stico | 2026-12-01 20:40:34.835813 |         201 | Luc├¡a Vargas | P03-P estado | 2026-12-06 20:40:34.841139
+(1 row)
+
+ cambio_fecha_id | orden_id |  fecha_prometida_anterior  |      fecha_prometida       |  fecha_hora_comunicacion   |    motivo     | personal_id | responsable  
+-----------------+----------+----------------------------+----------------------------+----------------------------+---------------+-------------+--------------
+               7 |     9005 |                            | 2026-12-04 20:40:34.838023 | 2026-12-01 20:40:34.838611 | P03-P primera |         201 | Luc├¡a Vargas
+               8 |     9005 | 2026-12-04 20:40:34.838023 | 2026-12-06 20:40:34.841139 | 2026-12-01 20:40:34.841535 | P03-P segunda |         201 | Luc├¡a Vargas
+(2 rows)
+

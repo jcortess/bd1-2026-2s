@@ -62,10 +62,13 @@ Las restricciones exactas de claves, tipos y nulabilidad se detallan en Dicciona
 | MI-04 | personal | Identidad y roles válidos. | PK, CHECK, NOT NULL. | Lab03 y pruebas P02. | Parcial. |
 | MI-05 | orden_trabajo | Identidad de visita, referencias, kilometraje y recepción. | PK, FK, CHECK, sp_registrar_orden. | Pruebas_Lab03.txt. | Parcial. |
 | MI-06 | objeto_dano | Registro de objeto o daño correspondiente a una orden. | PK, FK, CHECK, NOT NULL. | Instalación y datos iniciales. | Parcial. |
-| MI-07 | historial_orden | Estado, responsable y conservación de antecedentes. | PK, FK, CHECK, TR de protección, OP P03. | Lab03, INT-09. | Parcial; falta P03. |
-| MI-08 | historial_fecha_prometida | Conservación de fecha anterior, nueva, motivo y actor. | PK, FK, CHECK, TR de protección, OP P03. | Instalación actualizada. | Pendiente de P03 formal. |
+| MI-07 | historial_orden | Estado, responsable y conservación de antecedentes. | PK, FK, CHECK, TR de protección, OP P03. | Lab03, INT-09 y 
+[P03_Funcional.txt](../evidencias/P03_Funcional.txt). | P03 verificado para cambios de estado y conservación del historial. |
+| MI-08 | historial_fecha_prometida | Conservación de fecha anterior, nueva, motivo y actor. | PK, FK, CHECK, TR de protección, OP P03. | Instalación actualizada y
+ [Resultados P03](../evidencias/Resultados_P03.md). | P03 verificado para la cadena de promesas, persistencia y concurrencia. |
 | MI-09 | hallazgo | Diagnóstico asociado a orden y técnico. | PK, FK, UNIQUE, CHECK, trg_autor_hallazgo. | Datos iniciales y Lab03. | Parcial. |
-| MI-10 | propuesta | Versión única por orden y conservación de antecedentes. | PK, FK, UNIQUE, CHECK, bloqueo y TR de protección. | P01, persistencia y concurrencia. | Parcial. |
+| MI-10 | propuesta | Versión única por orden y conservación de antecedentes. | PK, FK, UNIQUE, CHECK, bloqueo y TR de protección. | P01, persistencia y
+concurrencia. | Parcial. |
 | MI-11 | labor | Correspondencia de propuesta, hallazgo, dependencia y autorización. | PK, FK compuestas, CHECK, TR y OP. | P01, P02, INT-02 e INT-03. | Parcial. |
 | MI-12 | autorizacion_labor | Decisión individual con facultad válida. | PK, FK compuestas, CHECK, TR y OP. | P01 y persistencia. | Parcial. |
 | MI-13 | participacion_tecnica | Técnico válido, intervalo y tiempo efectivo. | PK, FK, CHECK, TR y OP. | P02, AJ-01 a AJ-05. | Parcial. |
@@ -77,8 +80,10 @@ Las restricciones exactas de claves, tipos y nulabilidad se detallan en Dicciona
 | MI-19 | consumo_repuesto | Cantidad real, precio y movimiento asociado. | PK, FK compuestas, CHECK, TR diferido y OP. | P02, persistencia e INT-04. | Parcial. |
 | MI-20 | movimiento_inventario | Origen válido y existencias no negativas. | PK, FK, UNIQUE, CHECK, TR y bloqueo. | P02, persistencia e INT-05. | Parcial. |
 | MI-21 | pieza_retirada | Pieza asociada a labor y destino documentado. | PK, FK, CHECK, NOT NULL. | Modelo instalado. | Pendiente de prueba específica. |
-| MI-22 | entrega | Facultad de retiro, fecha y kilometraje coherentes. | PK, FK compuesta, UNIQUE, CHECK, trg_validar_entrega. | INT-06 e INT-07. | Parcial; falta alta válida. |
-| MI-23 | garantia_reclamo | Nueva visita del mismo vehículo y garantía relacionada. | PK, FK compuesta, UNIQUE, CHECK y TR. | Modelo instalado. | Pendiente de prueba específica. |
+| MI-22 | entrega | Facultad de retiro, fecha y kilometraje coherentes. | PK, FK compuesta, UNIQUE, CHECK, trg_validar_entrega. | INT-06 e INT-07. | Parcial; falta
+alta válida. |
+| MI-23 | garantia_reclamo | Nueva visita del mismo vehículo y garantía relacionada. | PK, FK compuesta, UNIQUE, CHECK y TR. | Modelo instalado. | Pendiente de prueba
+específica. |
 | MI-24 | facultad_cliente_orden | Facultad individual, contexto, respaldo y vigencia. | PK, FK, UNIQUE, CHECK y OP. | P01 e INT-06. | Parcial. |
 | MI-25 | historial_labor | Antecedentes de inicio y finalización. | PK, FK, CHECK, TR de protección y OP. | P02, persistencia, concurrencia y AJ-03. | Parcial. |
 | MI-26 | garantia | Garantía independiente y límites de vigencia. | PK, FK, CHECK, fn_garantia_vigente. | INT-08A a INT-08D. | Parcial. |
@@ -95,10 +100,15 @@ Las restricciones exactas de claves, tipos y nulabilidad se detallan en Dicciona
 | AC-G02-P02-02 | Autorización aplicada y excepción de emergencia. | 03_proceso_P02.sql. | Verificado. |
 | AC-G02-P02-03 | Dependencias, estados y bloqueos. | P02, INT-03 y concurrencia P02. | Verificado. |
 | AC-G02-P02-04 | labor_revisada_id y conservación de pruebas. | 03_proceso_P02.sql. | Verificado. |
-| AC-G02-P03-01 | Historiales y vistas de consulta. | Prueba formal pendiente. | Pendiente. |
-| AC-G02-P03-02 | Procedimientos de estado y promesa. | Prueba formal pendiente. | Pendiente. |
-| AC-G02-P03-03 | sp_cambiar_estado_orden. | Prueba formal de retroceso pendiente. | Pendiente. |
-| AC-G02-P03-04 | Bloqueo de orden y transacción de promesa. | Atomicidad y concurrencia pendientes. | Pendiente. |
+| AC-G02-P03-01 | Historiales y vistas de consulta. | [P03_Funcional.txt](../evidencias/P03_Funcional.txt) | Aprobado. Se verificaron los historiales de estado y
+promesas y la vista del estado actual. |
+| AC-G02-P03-02 | Procedimientos de estado y promesa. | [P03_Funcional.txt](../evidencias/P03_Funcional.txt) | Aprobado. Se registraron cambios de estado y dos
+reprogramaciones. |
+| AC-G02-P03-03 | sp_cambiar_estado_orden. | [P03_Funcional.txt](../evidencias/P03_Funcional.txt) | Aprobado. Se verificó el retroceso de En reparación a En
+diagnóstico. |
+| AC-G02-P03-04 | Bloqueo de orden y transacción de promesa. | [P03_Funcional.txt](../evidencias/P03_Funcional.txt), [P03_Bloqueo.txt](../evidencias/P03_Bloqueo.txt),
+ [P03_Concurrencia_Verificacion.txt](../evidencias/P03_Concurrencia_Verificacion.txt) | Aprobado. Se comprobó la reversión ante un fallo parcial y se observó que B
+ esperó el bloqueo de A. |
 
 ## 6. Integridad transaccional
 
@@ -110,15 +120,17 @@ Las restricciones exactas de claves, tipos y nulabilidad se detallan en Dicciona
 | Persistencia | COMMIT y consulta desde otra conexión. | Persistencia_Ejecucion.txt y Persistencia_Verificacion.txt. |
 | Concurrencia P01 | Bloqueo previo al cálculo de versión. | P01_Concurrencia_A.txt, B.txt y Verificacion.txt. |
 | Concurrencia P02 | Bloqueo previo a registrar o completar la labor. | P02_Concurrencia_A.txt, B.txt y Verificacion.txt. |
-| Concurrencia P03 | Bloqueo previo al cambio de orden. | Pendiente de ejecución formal. |
+| Concurrencia P03 | Bloqueo previo al cambio de orden. | Bloqueo observado y resultado final verificado. [P03_Bloqueo.txt](../evidencias/P03_Bloqueo.txt) y[P03_Concurrencia_Verificacion.txt](../evidencias/P03_Concurrencia_Verificacion.txt). |
 
 ## 7. Rutas de escritura
 
-El rol taller_operador utiliza las operaciones controladas para publicar propuestas, registrar decisiones, ejecutar reparaciones, registrar órdenes y gestionar estados y promesas.
+El rol taller_operador utiliza las operaciones controladas para publicar propuestas, registrar decisiones, ejecutar reparaciones, registrar órdenes y gestionar estados
+y promesas.
 
 Los registros de procesos no asignados se preparan mediante operaciones administrativas y datos ficticios.
 
-Las restricciones declarativas y los triggers se aplican a las operaciones correspondientes. Las validaciones incorporadas exclusivamente en procedimientos dependen de que se utilicen las rutas de escritura habilitadas.
+Las restricciones declarativas y los triggers se aplican a las operaciones correspondientes. Las validaciones incorporadas exclusivamente en procedimientos dependen de
+que se utilicen las rutas de escritura habilitadas.
 
 El administrador conserva permisos de instalación y preparación de datos. Por tanto, no se considera equivalente al operador del taller.
 
@@ -148,7 +160,8 @@ El administrador conserva permisos de instalación y preparación de datos. Por 
 
 Todas las relaciones requieren verificar su identidad, dominios y nulabilidad.
 
-Las referencias no aplican a relaciones independientes que no contienen claves foráneas, como cliente, vehiculo, personal y repuesto. Sin embargo, sí corresponde comprobar su comportamiento cuando otras relaciones las referencian.
+Las referencias no aplican a relaciones independientes que no contienen claves foráneas, como cliente, vehiculo, personal y repuesto. Sin embargo, sí corresponde
+comprobar su comportamiento cuando otras relaciones las referencian.
 
 La concurrencia funcional se demuestra en los tres procesos asignados. No se exige construir un flujo independiente para cada catálogo o relación complementaria.
 
@@ -160,7 +173,7 @@ Las reglas temporales se verifican en relaciones que representan vigencia, fecha
 - Verificar altas válidas de piezas retiradas, entregas y reclamos.
 - Revisar conservación de facultades y especialidades históricas.
 - Verificar permisos efectivos del operador.
-- Incorporar las pruebas formales del proceso P03.
+- Pruebas formales de P03 ejecutadas y documentadas en [Resultados P03](../evidencias/Resultados_P03.md).
 - Actualizar la cobertura de esta matriz utilizando los resultados reales.
 
 La existencia de una tabla o restricción no constituye por sí sola evidencia suficiente de aceptación.
@@ -197,5 +210,6 @@ Las comprobaciones anteriores amplían la cobertura del modelo completo.
 
 No representan una verificación exhaustiva de todas las combinaciones de restricciones.
 
-Las pruebas formales de P03 y las restantes comprobaciones temporales deberán incorporarse antes de declarar completa la aceptación del proyecto.
+Las pruebas formales de P03 quedaron documentadas en [Resultados P03](../evidencias/Resultados_P03.md). Las comprobaciones temporales restantes deberán incorporarse
+antes de declarar completa la aceptación del proyecto.
 

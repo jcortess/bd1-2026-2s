@@ -166,7 +166,7 @@ No repetir scripts que contienen COMMIT sobre una base donde ya se confirmaron l
 
 ### Proceso P03
 
-Pendiente de incorporar los scripts y las evidencias definitivas correspondientes a las pruebas asignadas a Rachel.
+Se incorporaron los scripts y las evidencias de las pruebas funcionales, de atomicidad, persistencia y concurrencia de P03. Los resultados y sus archivos de evidencia se detallan en [Resultados P03](evidencias/Resultados_P03.md).
 
 ## 8. Seguridad e integridad
 

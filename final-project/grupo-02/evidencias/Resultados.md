@@ -140,7 +140,7 @@ Se comprobó que taller_operador no posee los permisos directos de escritura eva
 
 ## 10. Pendientes
 
-- Incorporar resultados formales de P03.
+- Resultados formales de P03 documentados en [Resultados P03](Resultados_P03.md).
 - Actualizar la cobertura detallada de cada relación.
 - Completar la revisión de reglas históricas y temporales.
 - Repetir las pruebas afectadas por modificaciones posteriores.
@@ -206,5 +206,5 @@ Evidencias:
 
 Commit de la validación: c1cc7c5.
 
-La validación formal de P03 permanece pendiente de integración.
+Las pruebas funcionales, los casos negativos y las pruebas de atomicidad, persistencia y concurrencia de P03 se ejecutaron y quedaron documentados en [Resultados P03](Resultados_P03.md). La integración final de estos resultados queda a cargo del equipo.
 

@@ -51,7 +51,7 @@ No se consideran verificadas las operaciones únicamente porque su código haya 
 
 Jimena Pérez Alfaro utilizó inteligencia artificial como apoyo durante el desarrollo y las pruebas realizadas en su entorno de trabajo.
 
-Rachel Priscilla Ramírez González deberá incorporar su declaración individual de uso de herramientas de inteligencia artificial, según las actividades que efectivamente realice.
+Rachel Priscilla Ramírez González utilizó Codex para organizar los resultados de sus pruebas de P03 y revisar que el informe cubriera lo solicitado para el proyecto. Ejecutó las pruebas en su entorno local y verificó los resultados con los archivos de evidencia generados.
 
 ## 7. Consideración final
 

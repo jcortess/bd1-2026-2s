@@ -1,0 +1,20 @@
+SET
+ pid | application_name | wait_event_type |  wait_event   | bloqueadores 
+-----+------------------+-----------------+---------------+--------------
+ 180 | P03_sesion_A     | Timeout         | PgSleep       | {}
+ 187 | P03_sesion_B     | Lock            | transactionid | {180}
+(2 rows)
+
+DO
+docker : psql:/tmp/P03_observar_bloqueo.sql:7: NOTICE:  BLOQUEO 
+P03 OBSERVADO
+En C:\Users\reyra\bd1-rachel-final\final-project\grupo-02\Herramie
+ntas_P03.ps1: 40 Carácter: 5
++     docker exec $ContenedorP03 psql -X -U postgres -d $BaseP03 
+-v ON_ ...
++     
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (psql:/tmp/P03_o...O  
+   P03 OBSERVADO:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
