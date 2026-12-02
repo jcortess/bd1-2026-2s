@@ -1,0 +1,190 @@
+SET
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+BEGIN
+DELETE 0
+DO
+DO
+DO
+esperar_rechazo
+t
+esperar_rechazo
+t
+DO
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+DO
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+DO
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+DO
+DO
+esperar_rechazo
+t
+esperar_rechazo
+t
+DO
+esperar_rechazo
+t
+DO
+DO
+esperar_rechazo
+t
+DO
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+DO
+esperar_rechazo
+t
+DO
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+DO
+DO
+esperar_rechazo
+t
+esperar_rechazo
+t
+DO
+esperar_rechazo
+t
+esperar_rechazo_dif
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+DO
+esperar_rechazo_dif
+t
+esperar_rechazo_dif
+t
+esperar_rechazo_dif
+t
+DO
+DO
+esperar_rechazo_dif
+t
+esperar_rechazo_dif
+t
+DO
+esperar_rechazo_dif
+t
+esperar_rechazo_dif
+t
+esperar_rechazo_dif
+t
+DO
+DO
+esperar_rechazo
+t
+=== Resultados de integridad de la operativa (Persona B) ===
+id_prueba,regla,tipo,accion,esperado,observado,conclusion
+INT-B-RS01,RN-10 reserva provisional con vencimiento,Positiva,"Solicitud 3: Sala A del espacio 4, montaje 08:00 → desmontaje 01:00, vence en 1 h","Provisional, pendiente de cliente y propietario, bloquea ahora",reserva 1 · Provisional · pendiente Ambos · bloquea t,PASA
+INT-B-RS02,Áreas independientes (AC-G07-P02-02),Positiva,Otra solicitud reserva la Sala B del espacio 4 en el mismo periodo que la Sala A,Aceptada: áreas distintas de un espacio divisible no se excluyen,reserva 1 área 1 | reserva 2 área 2,PASA
+INT-B-RS03,Espacio completo bloquea sus áreas,Negativa,Reservar el espacio 4 completo mientras sus salas A y B están reservadas,Rechazo G7E09,"G7E09 · Conflicto de ocupación: el espacio 4 está comprometido por la reserva 1 (Provisional, área 1, de 2027-01-16 08:00:00 a 2027-01-17 01:00:00).",PASA
+INT-B-RS04,El bloqueo incluye montaje y desmontaje (AC-G07-P02-01),Frontera,Sala A desde las 00:00 del día 17: solo choca con el desmontaje de la reserva 1 (hasta 01:00),Rechazo G7E09,"G7E09 · Conflicto de ocupación: el espacio 4 está comprometido por la reserva 1 (Provisional, área 1, de 2027-01-16 08:00:00 a 2027-01-17 01:00:00).",PASA
+INT-B-RS05,"Reservas contiguas (G07-P02-L, periodo [inicio, fin))",Frontera,"Sala A con montaje justo a la 01:00, cuando termina el desmontaje de la reserva 1",Aceptada: contiguas no se traslapan,reserva 5,PASA
+INT-B-RS06,Área solo si la configuración lo permite (G07-P02-I),Negativa,"Reservar el área 1 del espacio 5 (tiene áreas, no es divisible)",Rechazo G7E03,G7E03 · El espacio 5 no es divisible: no se puede reservar el área 1 por separado.,PASA
+INT-B-RS07,Capacidad frente a asistentes,Negativa,100 asistentes en la Terraza Mirador (80),Rechazo G7E06,G7E06 · La reserva es para 100 asistentes y el espacio admite 80.,PASA
+INT-B-RS08,Espacio de terceros: confirmación externa,Negativa,Confirmar para E1 la Finca El Roble sin confirmación del propietario,Rechazo G7E07,G7E07 · El espacio 2 es de terceros: falta la confirmación de Hacienda El Roble S.A..,PASA
+INT-B-RS09,Reserva confirmada del evento (RN-10),Positiva,E1: Finca El Roble confirmada con la confirmación del propietario y la alternativa elegida,"Confirmada, ligada a solicitud 1, evento 1 y alternativa 1",reserva 9 · Confirmada · sol 1 · ev 1 · alt 1,PASA
+INT-B-RS10,Confirmar exige el evento,Negativa,Confirmar la reserva provisional 1 (solicitud sin evento),Rechazo 23514 por ck_reserva_espacio_confirmada,"23514 · ck_reserva_espacio_confirmada · new row for relation ""reserva_espacio"" violates check constraint ""ck_reserva_espacio_confirmada""",PASA
+INT-B-RS11,Evento de la misma solicitud,Negativa,Reserva de la solicitud 3 con el evento 1 (de la solicitud 1),Rechazo 23503 por fk_reserva_espacio_evento,"23503 · fk_reserva_espacio_evento · insert or update on table ""reserva_espacio"" violates foreign key constraint ""fk_reserva_espacio_evento""",PASA
+INT-B-RS12,Alternativa de la misma solicitud,Negativa,Reserva de la solicitud 3 con la alternativa 1 (de la solicitud 1),Rechazo 23503 por fk_reserva_espacio_alternativa,"23503 · fk_reserva_espacio_alternativa · insert or update on table ""reserva_espacio"" violates foreign key constraint ""fk_reserva_espacio_alternativa""",PASA
+INT-B-RS13,Reserva no se reescribe,Negativa,Cambiar el espacio de la reserva 1 con UPDATE,Rechazo G7E02,"G7E02 · La reserva 1 no se reescribe: para cambiar espacio, área, asistentes u horario cree una reserva nueva que la sustituya.",PASA
+INT-B-RS14,Reserva no se borra,Negativa,DELETE de la reserva 1,Rechazo G7E02,G7E02 · La reserva 1 es historia: no se elimina; se cancela o se sustituye.,PASA
+INT-B-RS15,Cambio de espacio conserva opción y motivo (AC-G07-P02-03),Positiva,Sustituir la Sala B (reserva 2) por el Salón Arenal y volver a ocupar la Sala B con otra solicitud,Reserva 2 Sustituida e intacta; la nueva la referencia con el motivo; la Sala B ya no bloquea,anterior 2 Sustituida área 2 · nueva 12 espacio 1 «El cliente prefiere un salón propio con aire acondicionado» · Sala B retomada por 13,PASA
+INT-B-RS16,El reemplazo exige sustituir la anterior,Negativa,"Nueva reserva que «reemplaza» a la 1, que sigue Provisional",Rechazo G7E02,G7E02 · La reserva anterior 1 debe quedar Sustituida antes de registrar su reemplazo.,PASA
+INT-B-RS17,Transiciones de estado,Negativa,Volver la reserva 2 (Sustituida) a Provisional,Rechazo G7E02,G7E02 · La reserva 2 no puede pasar de Sustituida a Provisional.,PASA
+INT-B-RS18,Provisional nace vigente,Negativa,Provisional cuyo vencimiento ya pasó,Rechazo G7E06,G7E06 · La reserva provisional ya estaría vencida (2026-12-02 20:21:08.216853).,PASA
+INT-B-RS19,Provisional con vencimiento obligatorio,Negativa,Provisional sin fecha de vencimiento,Rechazo 23514 por ck_reserva_espacio_vencimiento,"23514 · ck_reserva_espacio_vencimiento · new row for relation ""reserva_espacio"" violates check constraint ""ck_reserva_espacio_vencimiento""",PASA
+INT-B-RS20,Solo se marca Vencida lo que venció,Negativa,Marcar Vencida la reserva 1 (vence en 1 h),Rechazo G7E02,G7E02 · La reserva 1 todavía no vence (2026-12-02 21:22:08.201979).,PASA
+INT-B-RS21,Política de provisionales: bloquea hasta vencer,Frontera,"Provisional de la Terraza Mirador que vence en 1 s; se espera 1,5 s","Antes: bloquea. Después: no bloquea y figura como provisional vencida, aunque su estado siga Provisional",antes bloquea t · después bloquea f · vencida t · estado Provisional,PASA
+INT-B-RS22,Capacidad liberada al vencer (G07-P02-L),Positiva,Otra solicitud reserva la Terraza en el periodo de la provisional vencida,Aceptada: la vencida ya no compromete el espacio,reserva 18,PASA
+INT-B-RS23,Provisional vencida no se confirma,Negativa,Confirmar la provisional vencida de la Terraza,Rechazo G7E02,G7E02 · La reserva provisional 17 venció el 2026-12-02 20:22:09.217754: no se confirma; registre una nueva.,PASA
+INT-B-RS24,Prolongar una vencida no recupera un espacio ya tomado,Negativa,Extender el vencimiento de la provisional vencida,Rechazo G7E09,"G7E09 · Conflicto de ocupación: el espacio 3 está comprometido por la reserva 18 (Provisional, espacio completo, de 2027-01-20 09:00:00 a 2027-01-20 17:00:00).",PASA
+INT-B-RS25,Registro del vencimiento,Estado,Marcar Vencida la provisional de la Terraza,"Vencida, con su fecha de vencimiento conservada",Vencida · vencía 20:22:09,PASA
+INT-B-RS26,Configuración estable con reservas por área (CC-14),Negativa,El espacio 4 deja de ser divisible con salas reservadas,Rechazo G7E02,G7E02 · El espacio 4 tiene alternativas o reservas por área activas: no puede dejar de ser divisible.,PASA
+INT-B-RS27,Ocupación por espacio y estado (resultado observable P02),Estado,Leer la ocupación del espacio 4 del 16 y 17 de enero de 2027 después de todos los intentos,"Sala A (reservas 1 y contigua), Sala B sustituida y retomada; ningún espacio completo",1:Sala A/Provisional 2:Sala B/Sustituida 5:Sala A/Provisional 13:Sala B/Provisional,PASA
+INT-B-RR01,RN-12 recurso con preparación y traslado,Positiva,"Consola de sonido para E2: preparación 07:00, uso 10:00–17:00, traslado hasta 19:00",Reservada,reserva 2 · Reservada,PASA
+INT-B-RR02,El bloqueo del recurso incluye el traslado (AC-G07-P02-01),Frontera,Volver a reservar la consola desde las 18:00 (aún en traslado),Rechazo 23P01 por ex_reserva_recurso_traslape,"23P01 · ex_reserva_recurso_traslape · conflicting key value violates exclusion constraint ""ex_reserva_recurso_traslape""",PASA
+INT-B-RR03,Reservas de recurso contiguas,Frontera,"Consola desde las 19:00, cuando termina el traslado anterior",Aceptada,reserva 4,PASA
+INT-B-RR04,Solo recursos operativos,Negativa,Reservar el proyector (En mantenimiento),Rechazo G7E02,G7E02 · El recurso 5 está «En mantenimiento»: no se puede reservar.,PASA
+INT-B-RR05,Actividad del mismo evento,Negativa,Reserva de E2 para la actividad «Recepción de invitados» de E1,Rechazo 23503 por fk_reserva_recurso_actividad,"23503 · fk_reserva_recurso_actividad · insert or update on table ""reserva_recurso"" violates foreign key constraint ""fk_reserva_recurso_actividad""",PASA
+INT-B-RR06,Servicio del mismo evento,Negativa,Reserva de E2 para el banquete de E1 (servicio_evento 1),Rechazo 23503 por fk_reserva_recurso_servicio_evento,"23503 · fk_reserva_recurso_servicio_evento · insert or update on table ""reserva_recurso"" violates foreign key constraint ""fk_reserva_recurso_servicio_evento""",PASA
+INT-B-RR07,Reserva de recurso no se reescribe,Negativa,Alargar el uso de la consola con UPDATE,Rechazo G7E02,G7E02 · La reserva de recurso 2 no se reescribe: se cancela y se registra otra.,PASA
+INT-B-RR08,Cancelación con motivo,Negativa,Cancelar la consola sin motivo,Rechazo 23514 por ck_reserva_recurso_cancelacion,"23514 · ck_reserva_recurso_cancelacion · new row for relation ""reserva_recurso"" violates check constraint ""ck_reserva_recurso_cancelacion""",PASA
+INT-B-RR09,Cancelada no bloquea y se conserva,Positiva,Cancelar la consola de E2 con motivo y reservarla para E3 en ese periodo,La cancelada queda con su motivo; la nueva se acepta,Cancelada «El proveedor de sonido trae su propia consola» · nueva 8,PASA
+INT-B-AP01,RN-14 sin asignaciones simultáneas,Negativa,Persona 5 (Coordinación E1 12:00–02:00) también en Logística de 20:00 a 23:00,Rechazo 23P01 por ex_asignacion_personal_traslape,"23P01 · ex_asignacion_personal_traslape · conflicting key value violates exclusion constraint ""ex_asignacion_personal_traslape""",PASA
+INT-B-AP02,Periodos consecutivos (G07-P03-L),Frontera,"Persona 5 en Cierre desde las 02:00, cuando termina su coordinación",Aceptada,asignación 5,PASA
+INT-B-AP03,Periodo de asignación ordenado,Negativa,Asignación que termina antes de empezar,Rechazo 23514 por ck_asignacion_personal_periodo,"23514 · ck_asignacion_personal_periodo · new row for relation ""asignacion_personal"" violates check constraint ""ck_asignacion_personal_periodo""",PASA
+INT-B-AP04,ASIGNACION → PERSONA,Negativa,Persona inexistente 999,Rechazo 23503 por fk_asignacion_personal_persona,"23503 · fk_asignacion_personal_persona · insert or update on table ""asignacion_personal"" violates foreign key constraint ""fk_asignacion_personal_persona""",PASA
+INT-B-AP05,Asignación no se reescribe,Negativa,Mover la asignación de Cierre con UPDATE,Rechazo G7E02,G7E02 · La asignación 5 no se reescribe: se cancela y se registra otra.,PASA
+INT-B-AP06,Cancelada no bloquea y se conserva,Positiva,Cancelar la asignación de Cierre y registrar otra que se traslapa con ella,Ambas existen: la cancelada como historia y la nueva activa,5 Cancelada | 8 Activa,PASA
+INT-B-CR01,"RN-13 cronograma con dependencias, espacio y responsables",Positiva,E1: Montaje 10–13 → Recepción 13–14 → Ceremonia 14–15 → Banquete 15–18 (el banquete depende de dos actividades),Cuatro versiones vigentes válidas; el banquete muestra dos predecesoras,"Montaje 10:00:00–13:00:00 pred[] | Recepción de invitados 13:00:00–14:00:00 pred[2] | Ceremonia 14:00:00–15:00:00 pred[2] | Banquete 15:00:00–18:00:00 pred[1, 3]",PASA
+INT-B-CR02,Dependencias sin ciclos,Negativa,El montaje depende del banquete (banquete → ceremonia → montaje),Rechazo G7E10,G7E10 · La dependencia 4→2 formaría un ciclo en el cronograma.,PASA
+INT-B-CR03,Una actividad no depende de sí misma,Negativa,Montaje → Montaje,Rechazo 23514 por ck_actividad_dependencia_distinta,"23514 · ck_actividad_dependencia_distinta · new row for relation ""actividad_dependencia"" violates check constraint ""ck_actividad_dependencia_distinta""",PASA
+INT-B-CR04,Dependencia dentro del mismo evento,Negativa,La ceremonia de E1 depende del almuerzo de E2,Rechazo 23503 por fk_actividad_dependencia_predecesora,"23503 · fk_actividad_dependencia_predecesora · insert or update on table ""actividad_dependencia"" violates foreign key constraint ""fk_actividad_dependencia_predecesora""",PASA
+INT-B-CR05,Sucesora no empieza antes de terminar la predecesora (G07-P03-I),Negativa,"Adelantar la ceremonia a 12:30 (el montaje termina a las 13:00), con el ajuste 1",Rechazo G7E10 (al validar el cambio completo),G7E10 · La actividad 3 empieza (2026-12-12 12:30:00) antes de que termine su predecesora 2 (2026-12-12 13:00:00).,PASA
+INT-B-CR06,Un cambio nace de un ajuste,Negativa,Versión 2 del banquete sin ajuste de origen,Rechazo 23514 por ck_actividad_version_origen,"23514 · ck_actividad_version_origen · new row for relation ""actividad_version"" violates check constraint ""ck_actividad_version_origen""",PASA
+INT-B-CR07,Una sola versión vigente,Negativa,Publicar la versión 2 del banquete sin reemplazar la 1,Rechazo 23505 por uq_actividad_version_vigente,"23505 · uq_actividad_version_vigente · duplicate key value violates unique constraint ""uq_actividad_version_vigente""",PASA
+INT-B-CR08,Versión publicada no se reescribe,Negativa,Cambiar con UPDATE el inicio del montaje,Rechazo G7E02,G7E02 · La versión 2/1 ya fue publicada: un cambio es una versión nueva.,PASA
+INT-B-CR09,El cambio requiere un ajuste aprobado,Negativa,Mover el banquete con un ajuste todavía Solicitado,Rechazo G7E02 (al validar el cambio completo),"G7E02 · La versión 4/2 nace del ajuste 9, que no está aprobado.",PASA
+INT-B-CR10,La actividad cabe en su reserva de espacio,Negativa,Llevar el banquete hasta las 03:00 (el desmontaje termina a las 02:00),Rechazo G7E10 (al validar el cambio completo),G7E10 · La actividad 4 (2026-12-12 15:00:00 a 2026-12-13 03:00:00) queda fuera de la reserva 9 (2026-12-12 08:00:00 a 2026-12-13 02:00:00).,PASA
+INT-B-CR11,Responsable asignado durante la actividad,Negativa,Hacer a la persona 5 (desde 12:00) responsable del montaje 10:00–13:00,Rechazo G7E10 (al validar el cambio completo),G7E10 · El responsable de la actividad 2 (asignación 1) no está asignado de 2026-12-12 10:00:00 a 2026-12-12 13:00:00.,PASA
+INT-B-CR12,Versión vigente e historial con solicitante (AC-G07-P03-01),Positiva,Retrasar el banquete a 15:30–18:30 con el ajuste 1,v1 Reemplazada 15:00–18:00 sigue legible; v2 Vigente 15:30–18:30 con el solicitante del ajuste,v1 Reemplazada 15:00:00–18:00:00 solicita — | v2 Vigente 15:30:00–18:30:00 solicita Ana Rojas Mora,PASA
+INT-B-CR13,El cambio respeta los recursos reservados (AC-G07-P03-03),Negativa,Mover el banquete a 17:00–20:00: las sillas están reservadas para uso hasta las 19:00,Rechazo G7E10 (al validar el cambio completo),G7E10 · La actividad 4 (2026-12-12 17:00:00 a 2026-12-12 20:00:00) no cabe en la reserva de recurso 9 (uso 2026-12-12 15:00:00 a 2026-12-12 19:00:00).,PASA
+INT-B-CR14,El cambio respeta lo contratado (AC-G07-P03-03),Negativa,Mover el banquete a 16:00–19:00: la fotografía está contratada hasta las 18:30,Rechazo G7E10 (al validar el cambio completo),G7E10 · La actividad 4 (2026-12-12 16:00:00 a 2026-12-12 19:00:00) sale del horario contratado del servicio 2 (2026-12-12 15:00:00 a 2026-12-12 18:30:00).,PASA
+INT-B-CR15,Un evento usa varios espacios (P02),Positiva,E1 reserva además la Terraza Mirador,Dos reservas confirmadas de E1 en espacios distintos,9 espacio 2 | 19 espacio 3,PASA
+INT-B-CR16,Persona no responsable en dos lugares a la vez (G07-P03-I),Negativa,"Brindis en la terraza 14:30–15:30 a cargo de la persona 5, que dirige la ceremonia 14:00–15:00 en la finca",Rechazo G7E09 (al validar el cambio completo),G7E09 · La persona 5 sería responsable de las actividades 6 y 3 a la vez en reservas distintas.,PASA
+INT-B-CR17,Cancelar una reserva con actividades vigentes (AC-G07-P03-04),Negativa,Cancelar la reserva de la finca sin replanificar sus cuatro actividades,Rechazo G7E10 (al validar el cambio completo),"G7E10 · La actividad 2 usa la reserva 9, que está Cancelada o vencida.",PASA
+INT-B-CR18,Cancelar una asignación con actividades a cargo,Negativa,"Cancelar la asignación de la persona 8, responsable del montaje",Rechazo G7E10 (al validar el cambio completo),G7E10 · El responsable de la actividad 2 (asignación 2) no está asignado de 2026-12-12 10:00:00 a 2026-12-12 13:00:00.,PASA
+INT-B-CR19,Un cambio rechazado no altera el cronograma (AC-G07-P03-04),Estado,Leer el cronograma de E1 después de INT-B-CR05 a CR18,"Siguen vigentes Montaje 10–13, Recepción 13–14, Ceremonia 14–15 y Banquete v2 15:30–18:30; finca Confirmada; persona 8 Activa",Montaje v1 10:00:00–13:00:00 | Recepción de invitados v1 13:00:00–14:00:00 | Ceremonia v1 14:00:00–15:00:00 | Banquete v2 15:30:00–18:30:00,PASA
+INT-B-CR20,Efectos del cambio consultables,Estado,Leer qué nació del ajuste 1 (v_ajuste_efectos),Incluye la versión 2 del banquete,ACTIVIDAD_VERSION: actividad 4 v2,PASA
+INT-B-CR21,Actividad no se borra,Negativa,DELETE del montaje,Rechazo G7E02,G7E02 · La actividad 2 no se elimina; se cancela su versión vigente.,PASA
+pruebas,pasan,fallan
+63,63,0
+ROLLBACK

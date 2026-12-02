@@ -1,0 +1,8 @@
+DO
+=== Estado inicial: dos eventos el mismo día, sin reservas ===
+ id_evento |   marca   |    dia     | reservas_espacio | reservas_recurso 
+-----------+-----------+------------+------------------+------------------
+        14 | P02-CONC1 | 2029-01-01 |                0 |                0
+        15 | P02-CONC2 | 2029-01-01 |                0 |                0
+(2 rows)
+

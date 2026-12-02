@@ -1,0 +1,58 @@
+SET
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+SET
+BEGIN
+SELECT 1
+registrar
+
+UPDATE 1
+registrar
+
+psql:A_finanzas_reutilizado.sql:39: NOTICE:  Pago 8 registrado para el evento 3. Saldo restante: 100000.00.
+p_id_pago
+8
+registrar
+
+psql:A_finanzas_reutilizado.sql:49: NOTICE:  Pago 9 registrado para el evento 2. Saldo restante: 305000.00.
+p_id_pago
+9
+registrar
+
+esperar_rechazo
+t
+psql:A_finanzas_reutilizado.sql:64: NOTICE:  Pago 10 registrado para el evento 1. Saldo restante: 0.00.
+p_id_pago
+10
+registrar
+
+esperar_rechazo
+t
+esperar_rechazo
+t
+UPDATE 1
+esperar_rechazo
+t
+esperar_rechazo
+t
+registrar
+
+=== Resultados de finanzas reutilizadas (Persona A) ===
+id_prueba,regla,tipo,accion,esperado,observado,conclusion
+FIN-01a,fn_saldo_evento / fn_estado_pago_evento,Estado,"Consultar E1, E2 y E3 al inicio",E1 385000 Parcial · E2 905000 Parcial · E3 0 Sin cargos aprobados,E1 385000.00 Parcial · E2 905000.00 Parcial · E3 0.00 Sin cargos aprobados,PASA
+FIN-01b,fn_estado_pago_evento rama RN-19,Estado,Aprobar el cargo 7 de E3 (300000) sin adelanto pagado (requerido 200000),E3 saldo 300000 · Adelanto pendiente,E3 saldo 300000.00 · Adelanto pendiente,PASA
+FIN-02,sp_registrar_pago adelanto,Frontera,Adelanto de E3 igual al requerido (200000),Cargo 7 recibe 200000; saldo 100000; Parcial,cargo 7 aplicado 200000.00; saldo 100000.00; Parcial,PASA
+FIN-03,sp_aplicar_pago (cursor),Positiva,Pago de 600000 a E2: cargo 5 tiene 555000 pendiente y cargo 6 350000,"Cargo 5 recibe 555000, cargo 6 recibe 45000; saldo 305000",cargo 5: 555000.00 · cargo 6: 45000.00; saldo 305000.00,PASA
+FIN-04,sp_registrar_pago V3 (RN-19),Frontera,Pagar a E2 305000.01 con saldo 305000,Rechazo P0001,P0001 · Pago rechazado: el monto 305000.01 excede el saldo pendiente 305000.00 del evento 2.,PASA
+FIN-05,sp_registrar_pago con Ajuste negativo (CC-08),Frontera,Pagar a E1 exactamente su saldo 385000 (incluye el Ajuste de -60000),Cargo 2 recibe 370000 y cargo 8 15000; saldo 0; Pagado,cargo 2: 370000.00 · cargo 8: 15000.00; saldo 0.00; Pagado,PASA
+FIN-06,sp_registrar_pago V2,Negativa,"Pagar a E1, que ya tiene saldo 0",Rechazo P0001,P0001 · Pago rechazado: el evento 1 no tiene saldo pendiente.,PASA
+FIN-07,sp_registrar_pago V1,Negativa,Pagar al evento 999,Rechazo P0002,P0002 · Pago rechazado: el evento 999 no existe.,PASA
+FIN-08,sp_registrar_pago V4,Negativa,Adelanto para E3 después de cancelarlo,Rechazo P0001,P0001 · Pago rechazado: no se registran adelantos para un evento cancelado.,PASA
+FIN-09,PAGO referencia obligatoria (esquema),Negativa,"Transferencia sin referencia, por la operación",Rechazo 23514 por ck_pago_referencia,"23514 · ck_pago_referencia · new row for relation ""pago"" violates check constraint ""ck_pago_referencia""",PASA
+FIN-10,Atomicidad de sp_registrar_pago,Atomicidad,Contar pagos tras 3 pagos aceptados y 4 rechazados,pagos_inicio + 3; ninguna aplicación huérfana,"inicio 3, final 6, aplicaciones sin pago 0",PASA
+pruebas,pasan,fallan
+11,11,0
+ROLLBACK

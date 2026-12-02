@@ -1,0 +1,30 @@
+SET
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+SET
+GRANT
+GRANT
+BEGIN
+SET
+DO
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+DO
+RESET
+=== Resultados de permisos (Persona B) ===
+id_prueba,regla,tipo,accion,esperado,observado,conclusion
+PER-B01,Lectura de la ocupación,Positiva,El operador consulta v_ocupacion_espacios,Consulta permitida como nexo_operador,"10 filas, usuario nexo_operador",PASA
+PER-B02,Sin INSERT directo,Negativa,El operador inserta una reserva de espacio sin la operación,Rechazo 42501,42501 · permission denied for table reserva_espacio,PASA
+PER-B03,Sin UPDATE directo,Negativa,El operador confirma una reserva con UPDATE,Rechazo 42501,42501 · permission denied for table reserva_espacio,PASA
+PER-B04,Sin escritura directa en recursos,Negativa,El operador cancela una reserva de recurso con UPDATE,Rechazo 42501,42501 · permission denied for table reserva_recurso,PASA
+PER-B05,Escritura por la operación,Positiva,El operador reserva con sp_reservar_espacio,Reserva creada (con todas las reglas de la operación),reserva 35,PASA
+pruebas,pasan,fallan
+5,5,0
+ROLLBACK

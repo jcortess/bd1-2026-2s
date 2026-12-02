@@ -1,0 +1,49 @@
+=== P03-V · cronograma vigente: periodo, espacio, responsable y predecesoras ===
+ id_actividad |        actividad        | v |   inicio_previsto   |    fin_previsto     | id_espacio | id_reserva |     responsable      |   funcion    | predecesoras 
+--------------+-------------------------+---+---------------------+---------------------+------------+------------+----------------------+--------------+--------------
+           11 | Montaje                 | 2 | 2030-01-07 08:00:00 | 2030-01-07 12:00:00 |          1 |         34 | Jorge Ulate Mora     | Logística    | 
+           12 | Ceremonia               | 2 | 2030-01-07 12:00:00 | 2030-01-07 13:00:00 |          1 |         34 | Sofía Alfaro Quesada | Coordinación | 11
+           13 | Recepción en la terraza | 2 | 2030-01-07 13:00:00 | 2030-01-07 15:00:00 |          3 |         33 | Andrés Vega Rojas    | Protocolo    | 12
+           14 | Banquete                | 3 | 2030-01-07 15:30:00 | 2030-01-07 19:30:00 |          1 |         34 | Sofía Alfaro Quesada | Coordinación | 12, 13
+           15 | Desmontaje              | 3 | 2030-01-07 19:30:00 | 2030-01-08 02:00:00 |          1 |         34 | Jorge Ulate Mora     | Logística    | 14
+(5 rows)
+
+=== P03-V3 · historial completo: cada versión con su ajuste y su solicitante ===
+ id_actividad | v | estado_version |   inicio_previsto   |    fin_previsto     | id_reserva | ajuste |    solicitante    |                             motivo_cambio                              
+--------------+---+----------------+---------------------+---------------------+------------+--------+-------------------+------------------------------------------------------------------------
+           11 | 1 | Reemplazada    | 2030-01-07 08:00:00 | 2030-01-07 12:00:00 |         32 |        |                   | 
+           11 | 2 | Vigente        | 2030-01-07 08:00:00 | 2030-01-07 12:00:00 |         34 |     12 | Luis Vargas Solís | El cliente pide desmontar hasta las 02:00 (reubicada en la reserva 34)
+           12 | 1 | Reemplazada    | 2030-01-07 12:00:00 | 2030-01-07 13:00:00 |         32 |        |                   | 
+           12 | 2 | Vigente        | 2030-01-07 12:00:00 | 2030-01-07 13:00:00 |         34 |     12 | Luis Vargas Solís | El cliente pide desmontar hasta las 02:00 (reubicada en la reserva 34)
+           13 | 1 | Reemplazada    | 2030-01-07 13:00:00 | 2030-01-07 15:00:00 |         33 |        |                   | 
+           13 | 2 | Vigente        | 2030-01-07 13:00:00 | 2030-01-07 15:00:00 |         33 |     11 | Luis Vargas Solís | La persona 9 pasa a otro evento
+           14 | 1 | Reemplazada    | 2030-01-07 15:00:00 | 2030-01-07 19:00:00 |         32 |        |                   | 
+           14 | 2 | Reemplazada    | 2030-01-07 15:30:00 | 2030-01-07 19:30:00 |         32 |     11 | Luis Vargas Solís | El cliente retrasa el banquete media hora
+           14 | 3 | Vigente        | 2030-01-07 15:30:00 | 2030-01-07 19:30:00 |         34 |     12 | Luis Vargas Solís | El cliente pide desmontar hasta las 02:00 (reubicada en la reserva 34)
+           15 | 1 | Reemplazada    | 2030-01-07 19:00:00 | 2030-01-08 00:30:00 |         32 |        |                   | 
+           15 | 2 | Reemplazada    | 2030-01-07 19:30:00 | 2030-01-08 01:00:00 |         32 |     11 | Luis Vargas Solís | El cliente retrasa el banquete media hora
+           15 | 3 | Vigente        | 2030-01-07 19:30:00 | 2030-01-08 02:00:00 |         34 |     12 | Luis Vargas Solís | El cliente pide desmontar hasta las 02:00
+(12 rows)
+
+=== P03-V4 · efectos de cada ajuste sobre actividades y reservas ===
+ id_ajuste |           descripcion           |     relacion      |          registro           
+-----------+---------------------------------+-------------------+-----------------------------
+        11 | P03: retrasar el banquete       | ACTIVIDAD_VERSION | actividad 13 v2
+        11 | P03: retrasar el banquete       | ACTIVIDAD_VERSION | actividad 14 v2
+        11 | P03: retrasar el banquete       | ACTIVIDAD_VERSION | actividad 15 v2
+        12 | P03: desmontaje hasta las 02:00 | ACTIVIDAD_VERSION | actividad 11 v2
+        12 | P03: desmontaje hasta las 02:00 | ACTIVIDAD_VERSION | actividad 12 v2
+        12 | P03: desmontaje hasta las 02:00 | ACTIVIDAD_VERSION | actividad 14 v3
+        12 | P03: desmontaje hasta las 02:00 | ACTIVIDAD_VERSION | actividad 15 v3
+        12 | P03: desmontaje hasta las 02:00 | RESERVA_ESPACIO   | reserva 34 (sustituye a 32)
+(8 rows)
+
+=== P03-V5 · funciones y responsables ===
+       persona        |   funcion    |  inicio_asignacion  |   fin_asignacion    | estado_asignacion |                       responsable_de                        
+----------------------+--------------+---------------------+---------------------+-------------------+-------------------------------------------------------------
+ Jorge Ulate Mora     | Logística    | 2030-01-07 07:00:00 | 2030-01-08 02:00:00 | Activa            | Montaje (08:00:00–12:00:00), Desmontaje (19:30:00–02:00:00)
+ Sofía Alfaro Quesada | Coordinación | 2030-01-07 09:00:00 | 2030-01-08 01:00:00 | Activa            | Ceremonia (12:00:00–13:00:00), Banquete (15:30:00–19:30:00)
+ Daniela Brenes Soto  | Protocolo    | 2030-01-07 12:00:00 | 2030-01-07 20:00:00 | Cancelada         | 
+ Andrés Vega Rojas    | Protocolo    | 2030-01-07 12:00:00 | 2030-01-07 16:00:00 | Activa            | Recepción en la terraza (13:00:00–15:00:00)
+(4 rows)
+

@@ -1,0 +1,98 @@
+SET
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DELETE 0
+INSERT 0 1
+DO
+DO
+DO
+DO
+DO
+esperar_rechazo
+t
+DO
+DO
+esperar_rechazo
+t
+DO
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+DO
+DO
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+DO
+DO
+esperar_rechazo
+t
+pg_sleep
+
+DO
+esperar_rechazo
+t
+DO
+DO
+=== Contexto de esta corrida (identificadores creados) ===
+clave,valor
+AJ,10
+BASE,0
+EA,10
+EB,11
+RR_CONSOLA,11
+R_ALA_SUR,23
+R_SALA_A,21
+R_SC,27
+R_TERRAZA,22
+R_VENCE,29
+SA,17
+SA_ALT,23
+SB,18
+SB_ALT,24
+SC,19
+SC_ALT,25
+=== Resultados G07-P02 ===
+id_prueba,regla,tipo,accion,esperado,observado,conclusion
+P02-V1,AC-G07-P02-01 reserva con montaje y desmontaje,Positiva,"Evento de SA: Sala A del Centro Llanuras (terceros), montaje 08:00, evento 14:00–22:00, desmontaje hasta 23:30, vence en 3 días","Provisional ligada al evento, pendiente de cliente y propietario, bloquea 08:00–23:30",reserva 21 · Provisional · evento 10 · pendiente Ambos · bloquea 08:00:00–23:30:00,PASA
+P02-V2,Un evento usa varios espacios,Positiva,Evento de SA: además la Terraza Mirador (propia) de 13:00 a 19:00,"Segunda reserva del mismo evento, pendiente del cliente",Centro de Convenciones Llanuras Provisional | Terraza Mirador Provisional,PASA
+P02-V3,AC-G07-P02-01 recurso con preparación y traslado,Positiva,"Consola de sonido para el evento de SA: preparación desde 08:00, uso 14:00–22:00, traslado hasta 00:30",Reservada; bloquea de 08:00 a 00:30 del día siguiente,reserva 11 · Consola de sonido 1 · Reservada · 08:00:00 → 2027-07-06 00:30:00,PASA
+P02-V4a,AC-G07-P02-03 condición de confirmación,Negativa,Confirmar la Sala A sin la confirmación del propietario,Rechazo G7E07,G7E07 · El espacio 4 es de terceros: falta la confirmación del propietario.,PASA
+P02-V4,AC-G07-P02-03 confirmar provisional tras cumplir su condición,Positiva,Confirmar la Sala A con la confirmación del propietario (el cliente ya aceptó: el evento existe),"Confirmada, sin pendiente, con fecha y referencia de confirmación",Confirmada · pendiente — · externa «Correo de Inversiones Llanuras Ltda. (P02)»,PASA
+P02-V5,AC-G07-P02-03 cambio de espacio conserva opción y motivo,Positiva,Cambiar la Terraza por el Ala sur del Salón Arenal (mismo horario) y confirmar la nueva,"Terraza Sustituida e intacta; Ala sur Confirmada, referencia la Terraza y guarda el motivo",anterior 22 Sustituida Terraza Mirador · nueva 23 Salón Arenal área 2 Confirmada «Pronóstico de lluvia: se pasa a un salón techado»,PASA
+P02-I1,AC-G07-P02-01 choque solo durante el desmontaje,Negativa,Evento de SB: espacio 4 completo con montaje desde las 23:00 (la Sala A se desmonta hasta las 23:30),Rechazo G7E09,"G7E09 · Conflicto de ocupación: el espacio 4 está comprometido por la reserva 21 (Confirmada, área 1, de 2027-07-05 08:00:00 a 2027-07-05 23:30:00).",PASA
+P02-I1b,Conflicto explicable,Estado,Consultar fn_p02_conflictos_espacio para el intento de P02-I1,"Una reserva: la Sala A, «un área reservada bloquea el espacio completo (solo durante montaje o desmontaje)»",reserva 21 área 1: un área reservada bloquea el espacio completo (solo durante montaje o desmontaje),PASA
+P02-I2,AC-G07-P02-01 choque solo durante el traslado,Negativa,Evento de SB: la consola con preparación desde las 00:00 (vuelve del evento de SA a las 00:30),Rechazo G7E09,"G7E09 · Conflicto de ocupación: el recurso 1 está reservado para el evento 10 (reserva 11, de 2027-07-05 08:00:00 a 2027-07-06 00:30:00, choca con la preparación o el traslado).",PASA
+P02-I3,AC-G07-P02-02 área sin configuración habilitada,Negativa,"SC: reservar el área 1 del Rancho Los Guayabos (tiene áreas, no es divisible)",Rechazo G7E03,G7E03 · El espacio 5 no es divisible: no se puede reservar el área 1 por separado.,PASA
+P02-I4,RN-09 cambio después de confirmar,Negativa,Cambiar la Sala A (confirmada) sin ajuste del evento,Rechazo G7E07,G7E07 · La reserva 21 ya está confirmada: el cambio requiere un ajuste aprobado del evento.,PASA
+P02-I5,Transacción: cambio inválido (AC-G07-P02-04),Atomicidad,"Con el ajuste aprobado, cambiar la Sala A al Salón Arenal completo: choca con el Ala sur del mismo evento",Rechazo G7E09,"G7E09 · Conflicto de ocupación: el espacio 1 está comprometido por la reserva 23 (Confirmada, área 2, de 2027-07-05 13:00:00 a 2027-07-05 19:00:00).",PASA
+P02-I5b,Sin pérdida del antecedente (AC-G07-P02-04),Estado,Leer la Sala A y buscar una reserva que la sustituya después de P02-I5,La Sala A sigue Confirmada y no existe ninguna reserva nueva que la referencie,Sala A Confirmada · sustitutas 0,PASA
+P02-I6,AC-G07-P02-03 confirmar exige la aceptación del cliente,Negativa,"Confirmar la reserva de SC, que todavía no tiene evento",Rechazo G7E07,G7E07 · La solicitud 19 no tiene un evento confirmado: falta la aceptación del cliente.,PASA
+P02-I7,Referencia desconocida,Negativa,Reservar el espacio 99,Rechazo G7E01,G7E01 · El espacio 99 no existe.,PASA
+P02-I8,Alternativa de la misma solicitud,Negativa,SC reserva respaldada por la alternativa de SA,Rechazo G7E03,G7E03 · La alternativa 23 no es de la solicitud 19.,PASA
+P02-I9,Solo recursos operativos,Negativa,Reservar el toldo (Dañado) para el evento de SB,Rechazo G7E02,G7E02 · El recurso 6 («Toldo 10 x 20 m») está Dañado: no se puede reservar.,PASA
+P02-L1,"Reservas contiguas: periodos [inicio, fin)",Frontera,"Evento de SB: Sala A con montaje a las 23:30 y consola desde las 00:30, justo cuando terminan las del evento de SA",Ambas aceptadas: terminar y empezar en el mismo instante no es traslape,sala 28 · consola 12,PASA
+P02-L2,Capacidad ANTES del vencimiento: la provisional bloquea,Frontera,SC pide la Terraza en el mismo periodo (vence en 3 s),Rechazo G7E09,"G7E09 · Conflicto de ocupación: el espacio 3 está comprometido por la reserva 29 (Provisional, espacio completo, de 2027-07-06 10:00:00 a 2027-07-06 16:00:00).",PASA
+P02-L3,Capacidad DESPUÉS del vencimiento: se libera sola,Frontera,"SC vuelve a pedir la Terraza 3,5 s después: la provisional de SB ya venció aunque nadie cambió su estado","Aceptada; la de SB figura Provisional, vencida y sin bloquear",nueva 31 · anterior 29 Provisional bloquea f,PASA
+P02-L4,Una provisional vencida no se confirma,Negativa,Confirmar la Terraza de SB después de vencer,Rechazo G7E02,G7E02 · La reserva 29 venció el 2026-12-02 20:22:12.892694: ya no compromete el espacio y no se confirma.,PASA
+P02-L5,Registro del vencimiento (sp_vencer_reservas),Estado,Ejecutar el registro opcional de vencimientos,La Terraza de SB pasa a Vencida y conserva su fecha de vencimiento,marcadas 1 · Vencida vencía 20:22:13,PASA
+P02-V6,Ocupación y compromisos por periodo y estado,Estado,Leer las reservas de los eventos de SA y SB de esta corrida,"SA: Sala A Confirmada, Terraza Sustituida, Ala sur Confirmada · SB: Sala A Provisional, Terraza Vencida",SA Centro de Convenciones Llanuras/Sala A Confirmada | SA Terraza Mirador Sustituida | SA Salón Arenal/Ala sur Confirmada | SB Centro de Convenciones Llanuras/Sala A Provisional | SB Terraza Mirador Vencida,PASA
+pruebas,pasan,fallan
+23,23,0

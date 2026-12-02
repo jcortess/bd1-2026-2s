@@ -1,0 +1,20 @@
+=== Asignaciones de la persona 9 ese día ===
+ id_asignacion | id_evento | funcion |  inicio_asignacion  |   fin_asignacion    | estado_asignacion 
+---------------+-----------+---------+---------------------+---------------------+-------------------
+            15 |        16 | Apoyo   | 2031-01-06 10:00:00 | 2031-01-06 18:00:00 | Activa
+(1 row)
+
+=== Versiones de la Ceremonia ===
+ v | estado_version |   inicio_previsto   |    fin_previsto     | ajuste |          motivo_cambio          
+---+----------------+---------------------+---------------------+--------+---------------------------------
+ 1 | Reemplazada    | 2031-01-06 12:00:00 | 2031-01-06 13:00:00 |        | 
+ 2 | Vigente        | 2031-01-06 13:00:00 | 2031-01-06 14:00:00 |     16 | Sesión 1: ceremonia a las 13:00
+(2 rows)
+
+=== Efectos de los dos ajustes ===
+ id_ajuste |             descripcion              | efectos 
+-----------+--------------------------------------+---------
+        16 | CONC ajuste A: ceremonia a las 13:00 |       1
+        17 | CONC ajuste B: ceremonia a las 15:00 |       0
+(2 rows)
+

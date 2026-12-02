@@ -1,0 +1,14 @@
+[S2] intenta asignar a la persona 9 al otro evento (12:00 → 20:00)
+ s2_inicio 
+-----------
+ 20:22:20
+(1 row)
+
+psql:/home/claude/entrega2/int/grupo-07/pruebas/concurrencia/P03_sesion_2.sql:15: ERROR:  G7E09: Conflicto de ocupación: la persona 9 ya está asignada como Apoyo al evento 16 de 2031-01-06 10:00:00 a 2031-01-06 18:00:00 (asignación 15).
+CONTEXT:  PL/pgSQL function sp_asignar_personal(integer,integer,character varying,timestamp without time zone,timestamp without time zone,integer) line 30 at RAISE
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+  s2_fin  
+----------
+ 20:22:24
+(1 row)
+
