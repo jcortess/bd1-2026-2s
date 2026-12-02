@@ -34,7 +34,7 @@ El grupo **sí usó** IA para desarrollar, revisar y probar SQL y documentación
 | Los `.sql` cargaban mal en Windows (acentos) | Error al ejecutar en Windows | Todos empiezan con `\encoding UTF8` |
 
 **Sugerencias de la IA que acepté, y por qué:**
-- Garantizar «un evento por solicitud» en el propio esquema , no solo dentro del procedimiento. Así la regla se cumple aunque alguien haga un INSERT directo.
+- Garantizar «un evento por solicitud» en el propio esquema, no solo dentro del procedimiento. Así la regla se cumple aunque alguien haga un INSERT directo.
 - Revisar el supuesto A-06 del Proyecto 1 y permitir confirmar un evento con componentes pendientes, comprometiendo solo los aceptados. El anexo dice que la aceptación parcial no obliga a contratar todo lo ofrecido.
 - Reemplazar el estado «Modificado» por versiones nuevas que no se pueden editar. Así no se pierde lo que se ofreció antes, que era justo el problema del caso.
 - Proteger los pagos con dos defensas: un trigger que impide aplicar más de lo que vale un cargo, y un rol que solo escribe mediante las operaciones. En el Lab03 un INSERT directo se saltaba esa regla.
