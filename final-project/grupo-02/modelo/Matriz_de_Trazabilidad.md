@@ -56,37 +56,35 @@ Las restricciones exactas de claves, tipos y nulabilidad se detallan en Dicciona
 
 | ID | Relación | Regla o necesidad | Mecanismo | Evidencia disponible | Cobertura |
 |---|---|---|---|---|---|
-| MI-01 | cliente | Identidad y contacto habilitado. | PK, UNIQUE, CHECK, NOT NULL, trg_cliente_contacto. | Datos iniciales, Lab03, INT-01. | Parcial. |
-| MI-02 | contacto_cliente | Contacto válido asociado a un cliente. | PK, FK, UNIQUE, CHECK, trg_contacto_obligatorio. | Datos iniciales, INT-01. | Parcial. |
-| MI-03 | vehiculo | Identidad estable mediante VIN de 17 caracteres. | PK, CHECK, NOT NULL. | Datos iniciales y Lab03. | Parcial. |
-| MI-04 | personal | Identidad y roles válidos. | PK, CHECK, NOT NULL. | Lab03 y pruebas P02. | Parcial. |
+| MI-01 | cliente | Identidad y contacto habilitado. | PK, UNIQUE, CHECK, NOT NULL, trg_cliente_contacto. | Lab03, INT-01, IC-01A/B. | Parcial: escenarios indicados aprobados. |
+| MI-02 | contacto_cliente | Contacto válido asociado a un cliente. | PK, FK, UNIQUE, CHECK, trg_contacto_obligatorio. | INT-01, IC-02A/B. | Parcial: escenarios indicados aprobados. |
+| MI-03 | vehiculo | Identidad estable mediante VIN de 17 caracteres. | PK, CHECK, NOT NULL. | Lab03, IC-03A/B, IC-06B. | Parcial: escenarios indicados aprobados. |
+| MI-04 | personal | Identidad y roles válidos. | PK, CHECK, NOT NULL. | P02, IC-04A/B. | Parcial: escenarios indicados aprobados. |
 | MI-05 | orden_trabajo | Identidad de visita, referencias, kilometraje y recepción. | PK, FK, CHECK, sp_registrar_orden. | Pruebas_Lab03.txt. | Parcial. |
-| MI-06 | objeto_dano | Registro de objeto o daño correspondiente a una orden. | PK, FK, CHECK, NOT NULL. | Instalación y datos iniciales. | Parcial. |
+| MI-06 | objeto_dano | Registro de objeto o daño correspondiente a una orden. | PK, FK, CHECK, NOT NULL. | IC-05A/B y registro válido. | Parcial: escenarios indicados aprobados. |
 | MI-07 | historial_orden | Estado, responsable y conservación de antecedentes. | PK, FK, CHECK, TR de protección, OP P03. | Lab03, INT-09 y 
 [P03_Funcional.txt](../evidencias/P03_Funcional.txt). | P03 verificado para cambios de estado y conservación del historial. |
 | MI-08 | historial_fecha_prometida | Conservación de fecha anterior, nueva, motivo y actor. | PK, FK, CHECK, TR de protección, OP P03. | Instalación actualizada y
  [Resultados P03](../evidencias/Resultados_P03.md). | P03 verificado para la cadena de promesas, persistencia y concurrencia. |
-| MI-09 | hallazgo | Diagnóstico asociado a orden y técnico. | PK, FK, UNIQUE, CHECK, trg_autor_hallazgo. | Datos iniciales y Lab03. | Parcial. |
+| MI-09 | hallazgo | Diagnóstico asociado a orden y técnico. | PK, FK, UNIQUE, CHECK, trg_autor_hallazgo. | Lab03, IC-06A. | Parcial: escenarios indicados aprobados. |
 | MI-10 | propuesta | Versión única por orden y conservación de antecedentes. | PK, FK, UNIQUE, CHECK, bloqueo y TR de protección. | P01, persistencia y
 concurrencia. | Parcial. |
 | MI-11 | labor | Correspondencia de propuesta, hallazgo, dependencia y autorización. | PK, FK compuestas, CHECK, TR y OP. | P01, P02, INT-02 e INT-03. | Parcial. |
 | MI-12 | autorizacion_labor | Decisión individual con facultad válida. | PK, FK compuestas, CHECK, TR y OP. | P01 y persistencia. | Parcial. |
 | MI-13 | participacion_tecnica | Técnico válido, intervalo y tiempo efectivo. | PK, FK, CHECK, TR y OP. | P02, AJ-01 a AJ-05. | Parcial. |
-| MI-14 | especialidad_tecnico | Especialidad con rol y vigencia. | PK, FK, UNIQUE, CHECK, trg_especialidad_tecnico. | Datos iniciales y P02. | Parcial. |
+| MI-14 | especialidad_tecnico | Especialidad con rol y vigencia. | PK, FK, UNIQUE, CHECK, trg_especialidad_tecnico. | P02, IC-04B/C, PH-03/04/07. | Parcial: escenarios indicados aprobados. |
 | MI-15 | prueba | Autor, momento y resultado técnico. | PK, FK, CHECK, NOT NULL, OP y TR de protección. | P02 y concurrencia P02. | Parcial. |
-| MI-16 | repuesto | Identidad, descripción y unidad de manejo. | PK, CHECK, NOT NULL. | Datos iniciales y P02. | Parcial. |
-| MI-17 | proveedor_repuesto | Código de proveedor y precio de referencia. | PK, FK, UNIQUE, CHECK. | Instalación y datos iniciales. | Parcial. |
+| MI-16 | repuesto | Identidad, descripción y unidad de manejo. | PK, CHECK, NOT NULL. | P02, IC-07C. | Parcial: escenarios indicados aprobados. |
+| MI-17 | proveedor_repuesto | Código de proveedor y precio de referencia. | PK, FK, UNIQUE, CHECK. | IC-07A/B/C/D y registro válido. | Parcial: escenarios indicados aprobados. |
 | MI-18 | repuesto_propuesto | Cantidad y precio estimados. | PK, FK, CHECK, TR de protección. | P01 y P02. | Parcial. |
 | MI-19 | consumo_repuesto | Cantidad real, precio y movimiento asociado. | PK, FK compuestas, CHECK, TR diferido y OP. | P02, persistencia e INT-04. | Parcial. |
 | MI-20 | movimiento_inventario | Origen válido y existencias no negativas. | PK, FK, UNIQUE, CHECK, TR y bloqueo. | P02, persistencia e INT-05. | Parcial. |
-| MI-21 | pieza_retirada | Pieza asociada a labor y destino documentado. | PK, FK, CHECK, NOT NULL. | Modelo instalado. | Pendiente de prueba específica. |
-| MI-22 | entrega | Facultad de retiro, fecha y kilometraje coherentes. | PK, FK compuesta, UNIQUE, CHECK, trg_validar_entrega. | INT-06 e INT-07. | Parcial; falta
-alta válida. |
-| MI-23 | garantia_reclamo | Nueva visita del mismo vehículo y garantía relacionada. | PK, FK compuesta, UNIQUE, CHECK y TR. | Modelo instalado. | Pendiente de prueba
-específica. |
-| MI-24 | facultad_cliente_orden | Facultad individual, contexto, respaldo y vigencia. | PK, FK, UNIQUE, CHECK y OP. | P01 e INT-06. | Parcial. |
+| MI-21 | pieza_retirada | Pieza asociada a labor y destino documentado. | PK, FK, CHECK, NOT NULL. | IC-08A/B y registro válido. | Parcial: escenarios indicados aprobados. |
+| MI-22 | entrega | Facultad de retiro, fecha y kilometraje coherentes. | PK, FK compuesta, UNIQUE, CHECK, trg_validar_entrega. | INT-06/07, IC-09/09A. | Parcial: escenarios indicados aprobados. |
+| MI-23 | garantia_reclamo | Nueva visita del mismo vehículo y garantía relacionada. | PK, FK compuesta, UNIQUE, CHECK y TR. | IC-10A/B y registro de reclamo. | Parcial: escenarios indicados aprobados. |
+| MI-24 | facultad_cliente_orden | Facultad individual, contexto, respaldo y vigencia. | PK, FK, UNIQUE, CHECK y OP. | P01, INT-06, PH-01/02/05/06. | Parcial: escenarios indicados aprobados. |
 | MI-25 | historial_labor | Antecedentes de inicio y finalización. | PK, FK, CHECK, TR de protección y OP. | P02, persistencia, concurrencia y AJ-03. | Parcial. |
-| MI-26 | garantia | Garantía independiente y límites de vigencia. | PK, FK, CHECK, fn_garantia_vigente. | INT-08A a INT-08D. | Parcial. |
+| MI-26 | garantia | Garantía independiente y límites de vigencia. | PK, FK, CHECK, fn_garantia_vigente. | INT-08A/B/C/D, IC-10. | Parcial: escenarios indicados aprobados. |
 
 ## 5. Trazabilidad de procesos
 
@@ -213,3 +211,19 @@ No representan una verificación exhaustiva de todas las combinaciones de restri
 Las pruebas formales de P03 quedaron documentadas en [Resultados P03](../evidencias/Resultados_P03.md). Las comprobaciones temporales restantes deberán incorporarse
 antes de declarar completa la aceptación del proyecto.
 
+
+
+## Actualización posterior a la integración grupal
+
+Los procesos G02-P01, G02-P02 y G02-P03 aprobaron
+sus pruebas funcionales en la instalación integrada.
+
+Las evidencias individuales respaldan la atomicidad,
+persistencia y concurrencia de los procesos asignados.
+
+La instalación grupal y los ocho scripts aprobados
+se documentan en evidencias/Validacion_Grupal.txt.
+
+Los estados parciales de integridad indican que existen
+escenarios comprobados, pero no una cobertura exhaustiva
+de todas las restricciones y combinaciones posibles.

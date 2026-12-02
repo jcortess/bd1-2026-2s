@@ -150,7 +150,7 @@ Se comprobó que taller_operador no posee los permisos directos de escritura eva
 
 Los resultados disponibles permiten respaldar el funcionamiento observado de P01 y P02, la instalación reproducible y las comprobaciones de integridad realizadas.
 
-La aceptación completa del proyecto depende de finalizar los escenarios pendientes y verificar la versión integrada.
+La versión integrada fue instalada y validada correctamente mediante ocho scripts aprobados. La cobertura exhaustiva de todos los escenarios posibles y la aceptación académica corresponden a la revisión final.
 
 ## 12. Protección histórica
 

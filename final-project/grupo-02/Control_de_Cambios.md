@@ -122,7 +122,7 @@ Los cambios buscan completar el modelo físico, incorporar los procesos asignado
 - Impacto: se distingue el otorgamiento de la garantía de su eventual utilización.
 - Archivos: sql/01c_modelo_complementario.sql, sql/08_validaciones_integridad.sql y sql/09_validaciones_complementarias.sql.
 - Evidencia: INT-08A a INT-08D en Pruebas_Integridad.txt.
-- Cobertura pendiente: reclamos válidos, contexto incorrecto y referencias completas.
+- Cobertura actualizada: IC-10, IC-10A e IC-10B verifican el registro de garantías, reclamos y rechazos por contexto incorrecto. La cobertura exhaustiva de referencias permanece limitada.
 - Commits: b5f14a7, 8d3adc6 y 19d9c80.
 
 ### CC-09. Estados y fechas prometidas
@@ -134,7 +134,7 @@ Los cambios buscan completar el modelo físico, incorporar los procesos asignado
 - Regla relacionada: AC-G02-P03-01 a AC-G02-P03-04.
 - Impacto: conserva fecha anterior, nueva fecha, comunicación, responsable y motivo.
 - Archivo: sql/07_estados_promesas.sql.
-- Evidencia: implementación instalada; pruebas formales P03 pendientes de integración.
+- Evidencia: pruebas funcionales, atomicidad, persistencia y concurrencia P03 aprobadas e integradas mediante el commit 7779bad.
 - Commit: c4e0988.
 
 ### CC-10. Conservación de antecedentes
@@ -160,7 +160,7 @@ Los cambios buscan completar el modelo físico, incorporar los procesos asignado
 - Archivo: sql/10_permisos.sql.
 - Evidencia: pruebas realizadas mediante SET ROLE taller_operador.
 - Commit: 26181e4.
-- Pendiente: verificar exhaustivamente los permisos efectivos y su reaplicación.
+- Verificación realizada: IC-11 comprueba restricciones de permisos del operador. No se afirma cobertura exhaustiva de todos los privilegios.
 
 ### CC-12. Integridad complementaria
 
@@ -352,3 +352,14 @@ Los cambios se orientan a conservar información histórica, comprobar las regla
 - Resultado: siete comprobaciones aprobadas.
 - Commit: 343ab4b.
 
+
+
+## Cierre de integración grupal
+
+- Commit de Rachel: 7779bad.
+- Commit de validación grupal: f5662fa.
+- Commit de documentación de resultados: 155d44a.
+- Instalación independiente completada correctamente.
+- Ocho scripts funcionales y de integridad aprobados.
+- Evidencias individuales de persistencia y concurrencia conservadas.
+- La cobertura declarada se limita a los escenarios comprobados.
