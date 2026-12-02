@@ -40,7 +40,7 @@ El grupo **sí usó** IA para desarrollar, revisar y probar SQL y documentación
 - Proteger los pagos con dos defensas: un trigger que impide aplicar más de lo que vale un cargo, y un rol que solo escribe mediante las operaciones. En el Lab03 un INSERT directo se saltaba esa regla.
 - Reutilizar las rutinas de pagos del Lab03 sin cambiarlas y volver a probarlas con los datos actuales, en vez de reescribirlas.
 - Bloquear la fila de la solicitud al confirmar, para que dos sesiones simultáneas no creen dos eventos. La segunda espera y recibe un rechazo claro.
-- Avanzar mi parte con tablas provisionales de la parte de Jostin y un contrato de claves, para no depender de que él terminara primero.
+- Avanzar mi parte con tablas provisionales de la parte de Jostin y acordar con él las claves compartidas (hoy en modelo/Decisiones.md), para no depender de que él terminara primero.
 
 **Sugerencias que corregí o rechacé:**
 - La primera matriz de trazabilidad que generó la IA no justificaba los casos «no aplica», que el enunciado exige. Al compararla con el enunciado pedí completarla: se agregaron la cobertura por relación y categoría y 19 pruebas de integridad nuevas para las categorías vacías.
