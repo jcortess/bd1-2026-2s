@@ -235,7 +235,7 @@ CREATE TABLE reserva_recurso (
         REFERENCES servicio_evento (id_servicio_evento, id_evento),
     CONSTRAINT fk_reserva_recurso_ajuste FOREIGN KEY (id_ajuste_origen, id_evento)
         REFERENCES ajuste_evento (id_ajuste, id_evento),
-    -- Contrato con A: destino de fk_incidencia_reserva_recurso
+    -- Acuerdo con A: destino de fk_incidencia_reserva_recurso
     CONSTRAINT uq_reserva_recurso_id_evento UNIQUE (id_reserva_recurso, id_evento),
     CONSTRAINT ck_reserva_recurso_tiempos CHECK (
         inicio_preparacion <= inicio_uso AND inicio_uso < fin_uso AND fin_uso <= fin_traslado),

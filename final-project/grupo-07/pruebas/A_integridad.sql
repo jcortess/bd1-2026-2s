@@ -3,7 +3,7 @@
 -- A_integridad.sql · Persona A · integridad de las 17 relaciones de A
 -- Categorías del enunciado §4: Identidad (ID), Referencias (RF), Dominios y
 -- obligatoriedad (DO), Contexto (CX) y Reglas entre filas (RE).
--- La matriz modelo/Matriz_integridad_A.md enlaza cada relación y regla con
+-- La matriz modelo/Matriz_trazabilidad.md enlaza cada relación y regla con
 -- estos identificadores.
 --
 -- Todo corre dentro de UNA transacción que termina en ROLLBACK: la base no
@@ -188,7 +188,7 @@ SELECT pg_temp.esperar_rechazo('INT-CX17', 'EVENTO_AUTORIZADO: persona facultada
     $$INSERT INTO evento_autorizado (id_evento, id_persona, alcance, fecha_desde) VALUES (1, 7, 'Ambos', '2026-11-01')$$, 'G7E04');
 
 -- FK hacia tablas operativas de B (40_integracion_A.sql). Toman la actividad y
--- la reserva de recurso del evento 1 que crean los datos de B (contrato §4).
+-- la reserva de recurso del evento 1 que crean los datos de B (modelo/Decisiones.md §3).
 SELECT pg_temp.esperar_rechazo('INT-CX20', 'SERVICIO_EVENTO: actividad del mismo evento (CC-02)', 'Servicio del evento 2 ligado a una actividad del evento 1',
     $$INSERT INTO servicio_evento (id_evento, id_servicio, id_actividad, alcance, cantidad, inicio_servicio, fin_servicio, precio_acordado, situacion_contratacion)
       SELECT 2, 1, MIN(id_actividad), 'x', 1, '2026-12-05 10:00', '2026-12-05 11:00', 0, 'Propio' FROM actividad WHERE id_evento = 1$$,

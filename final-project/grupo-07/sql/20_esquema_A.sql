@@ -257,7 +257,7 @@ CREATE TABLE ajuste_evento (
     CONSTRAINT fk_ajuste_evento_evento FOREIGN KEY (id_evento) REFERENCES evento (id_evento),
     CONSTRAINT fk_ajuste_evento_solicita FOREIGN KEY (id_persona_solicita) REFERENCES persona (id_persona),
     CONSTRAINT fk_ajuste_evento_aprueba FOREIGN KEY (id_persona_aprueba) REFERENCES persona (id_persona),
-    -- Contrato con B: destino de FK compuestas (mismo evento)
+    -- Acuerdo con B: destino de FK compuestas (mismo evento)
     CONSTRAINT uq_ajuste_evento_id_evento UNIQUE (id_ajuste, id_evento),
     CONSTRAINT ck_ajuste_evento_estado CHECK (estado_ajuste IN ('Solicitado', 'Aprobado', 'Rechazado')),
     CONSTRAINT ck_ajuste_evento_decision CHECK (

@@ -5,7 +5,7 @@
 -- PROVEEDOR_SERVICIO y RECURSO.
 -- Categorías: Identidad (ID), Referencias (RF), Dominios y obligatoriedad
 -- (DO), Contexto (CX) y Reglas entre filas e historial (RE). Prefijo INT-B
--- (contrato de claves, D-4).
+-- (modelo/Decisiones.md, D-4).
 --
 -- Una sola transacción que termina en ROLLBACK: la base no cambia y el
 -- guion se repite igual. Los resultados se muestran antes del ROLLBACK.

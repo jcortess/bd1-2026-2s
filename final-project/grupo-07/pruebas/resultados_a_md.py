@@ -39,9 +39,6 @@ w('Generado por `pruebas/ejecutar_pruebas_A.sh` a partir de lo **observado** en 
   'Salidas completas en `evidencias/A/` y `evidencias/concurrencia/`.\n')
 version = (OUT / 'version.txt').read_text().strip() if (OUT / 'version.txt').exists() else 'no registrada'
 w(f'Motor: `{version}`\n')
-if list((OUT.parent.parent / 'integracion').glob('*_STUB.sql')):
-    w('> **Corrida con los stubs de la Persona B** (`integracion/*_STUB.sql`). '
-      'Se regenera con `ejecutar_pruebas_A.sh` después de integrar los archivos reales de B.\n')
 w('| Guion | Pruebas | Pasan | Fallan |')
 w('|---|---|---|---|')
 todo = []

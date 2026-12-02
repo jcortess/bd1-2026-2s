@@ -3,7 +3,7 @@
 -- B_integridad_operativa.sql · Persona B · integridad de la operativa
 -- RESERVA_ESPACIO (RS), RESERVA_RECURSO (RR), ASIGNACION_PERSONAL (AP) y
 -- ACTIVIDAD / ACTIVIDAD_DEPENDENCIA / ACTIVIDAD_VERSION (CR).
--- Prefijo INT-B (contrato de claves, D-4).
+-- Prefijo INT-B (modelo/Decisiones.md, D-4).
 --
 -- Una sola transacción que termina en ROLLBACK. Las reglas de coherencia
 -- del cronograma son restricciones DIFERIDAS (se verifican al COMMIT);

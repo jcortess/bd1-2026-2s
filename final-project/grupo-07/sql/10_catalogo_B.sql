@@ -107,7 +107,7 @@ CREATE TABLE proveedor_servicio (
         REFERENCES servicio (id_servicio),
     -- Clave candidata del P1
     CONSTRAINT uq_proveedor_servicio_desde UNIQUE (id_proveedor, id_servicio, fecha_vigencia_desde),
-    -- Contrato con A: destino de fk_contratacion_oferta (mismo servicio)
+    -- Acuerdo con A: destino de fk_contratacion_oferta (mismo servicio)
     CONSTRAINT uq_proveedor_servicio_oferta_servicio UNIQUE (id_oferta, id_servicio),
     CONSTRAINT ck_proveedor_servicio_precio CHECK (precio_referencia >= 0),
     CONSTRAINT ck_proveedor_servicio_vigencia CHECK (

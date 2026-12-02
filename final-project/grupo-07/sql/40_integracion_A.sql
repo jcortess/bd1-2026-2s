@@ -4,7 +4,7 @@
 -- 40_integracion_A.sql · Persona A
 -- FK y reglas de tablas de A que apuntan a tablas operativas de B.
 -- Requiere: 30_operativa_B.sql (ACTIVIDAD, RESERVA_RECURSO,
--- ASIGNACION_PERSONAL) con los UNIQUE del contrato de claves.
+-- ASIGNACION_PERSONAL) con los UNIQUE acordados (modelo/Decisiones.md).
 -- =====================================================================
 
 -- La actividad que requiere el servicio es del mismo evento (CC-02)

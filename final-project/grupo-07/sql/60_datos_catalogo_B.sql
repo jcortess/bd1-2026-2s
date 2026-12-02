@@ -55,7 +55,7 @@ INSERT INTO proveedor (id_proveedor, nombre_razon_social, contacto, condiciones_
     (4, 'Transportes Llanura',    '2479-1100 · reservas@llanura.test', 'Pago contra servicio'),
     (5, 'Vigilancia Segura Ltda.', '2460-9090',                       'Mínimo 4 horas por guarda');
 
--- Ofertas 1-3: las del contrato. El resto es historial de B:
+-- Ofertas 1-3: las de modelo/Decisiones.md §3. El resto es historial de B:
 --   proveedor 2 / sonido: versión 2025 (precio y condiciones anteriores)
 --   cerrada antes de la oferta 2 vigente desde 2026-01-01;
 --   proveedor 1 / fotografía: versión 2025 que usaba condiciones generales.

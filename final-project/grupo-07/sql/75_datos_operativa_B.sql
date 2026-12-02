@@ -5,7 +5,7 @@
 --
 -- Datos de fondo de la operativa que necesitan los procesos NO asignados
 -- de A (incidencias y cargo de 80_datos_A_dependientes.sql) y las pruebas
--- INT-CX20 / INT-CX21 de A (contrato de claves §4). Se crean EJECUTANDO
+-- INT-CX20 / INT-CX21 de A (modelo/Decisiones.md §3). Se crean EJECUTANDO
 -- las operaciones de P02 y P03, no con INSERT directos:
 --   [OP-P03] personal asignado: personas 5 y 8 al evento 1, 10 al evento 2;
 --   [OP-P03] la actividad «Recepción de invitados» del evento 1, registrada
