@@ -2,8 +2,6 @@
 
 El grupo **sí usó** IA para desarrollar, revisar y probar SQL y documentación, como permite el enunciado. Cada integrante responde por lo que incorporó y lo puede explicar.
 
-> Antes del PR: completar las partes marcadas «Por completar». Solo quien hizo el trabajo puede escribirlas.
-
 ## Persona A · Maikel Aguilera
 
 **Herramienta:** Claude (Anthropic), trabajando sobre una base PostgreSQL 16 de pruebas.
