@@ -1,7 +1,7 @@
 # Modelo relacional consolidado — Grupo 08: Envíos Conecta
 
-**Fuente:** `Modelo_relacional_EnviosConecta.drawio` (Proyecto 1), con los cambios registrados en `Control_de_Cambios.md` (CAM-001 a CAM-009).
-**Estado:** versión mínima. El diccionario completo por atributo se completa junto con `sql/01_esquema.sql`.
+**Fuente:** `Modelo_relacional_EnviosConecta.drawio` (Proyecto 1), con los cambios registrados en `Control_de_Cambios.md` (CAM-001 a CAM-028).
+**Estado:** versión final de la segunda entrega. Contiene las 32 relaciones, los dominios cerrados, el diagrama, el diccionario de datos por atributo, la matriz de integridad con sus pruebas y la justificación de la excepción de RECOLECCION frente a BCNF. Corresponde a `sql/01_esquema.sql`.
 
 ## 1. Convenciones
 
@@ -10,7 +10,7 @@
 - `→ TABLA`: clave foránea.
 - **UK:** clave alternativa (valor único).
 - `[CAM-NNN]`: elemento agregado o modificado en esta entrega.
-- `(PEN-NN)`: regla pendiente de decisión; se mantiene como en el Proyecto 1.
+- `(PEN-NN)`: hallazgo de la sección 4.3 de `Control_de_Cambios.md`, resuelto como supuesto documentado.
 
 **Unidades [CAM-009]:** peso en kilogramos (kg), dimensiones en centímetros (cm) y volumen en metros cúbicos (m³). El volumen de un paquete no se almacena: se deriva como largo × ancho × alto / 1 000 000, usando la medición aplicada o, si no la hay, los valores declarados.
 
@@ -517,7 +517,7 @@ Columnas: **Tipo** es el tipo físico en PostgreSQL; **Nulo** indica si admite n
 |---|---|---|---|---|---|
 | id_salida | Salida | INTEGER | No | PK, FK → SALIDA_RUTA | Se elimina con la salida (CASCADE) |
 | numero_guia, num_paquete | Paquete del manifiesto | VARCHAR(20), SMALLINT | No | PK, FK → PAQUETE | RESTRICT |
-| momento_registro | Momento en que se incluyó en el manifiesto | TIMESTAMPTZ | No | — | Por defecto, el momento de inserción. Antes de la partida (S-12, PEN-12) |
+| momento_registro | Momento en que se incluyó en el manifiesto | TIMESTAMPTZ | No | — | Por defecto, el momento de inserción. Antes de la partida (S-12, CAM-026) |
 
 **ASIGNACION**
 
@@ -623,69 +623,73 @@ Los eventos no se modifican ni se eliminan (RN-25): un error se corrige con un n
 
 ## 6. Matriz de integridad: relación o regla → mecanismo → prueba
 
-La columna **Prueba** se completa en el paso 4 con los identificadores de `pruebas/Pruebas.md`.
+La columna **Prueba** cita los identificadores de `pruebas/05_pruebas.sql` (prefijos P01, P02, P03 y D) y de las pruebas de concurrencia (C1 a C7), descritos en `pruebas/Pruebas.md`. Una «ruta controlada» es una regla que garantiza la rutina indicada y no la estructura: un `INSERT` directo por otra vía no la valida, y se documenta como ruta no admitida.
 
 | Relación o regla | Representación física | Mecanismo | Prueba |
 |---|---|---|---|
-| CLIENTE: identidad compuesta (S-01) | `cliente (tipo_id, numero_id)` | `pk_cliente` | _Pendiente_ |
-| CLIENTE: dominios | tipo_id, tipo_cliente, condicion_contractual | `ck_cliente_tipo_id`, `ck_cliente_tipo_cliente`, `ck_cliente_condicion` | _Pendiente_ |
-| CLIENTE: no se elimina si tiene solicitudes, contactos o participante vinculado | FK desde solicitud, contacto y participante | `ON DELETE RESTRICT` | _Pendiente_ |
-| MEDIO_CONTACTO_* (RN-01): medio pertenece a su dueño; categoría OTRO (CAM-010) | Tres tablas con PK compuesta | PK, FK con `ON DELETE CASCADE`, `ck_*_tipo`, `ck_*_descripcion` | _Pendiente_ |
-| DIRECCION_HABITUAL (RN-03) | `direccion_habitual` | `pk_direccion_habitual`, `fk_direccion_habitual_cliente` (CASCADE), `ck_direccion_habitual_*` | _Pendiente_ |
-| RN-02 / S-02: solo organizaciones con contactos (CAM-011) | `contacto`, `cliente.tipo_cliente` | `trg_contacto_solo_organizacion` y `trg_cliente_tipo_con_contactos` | _Pendiente_ |
-| RN-02 / S-02: al menos una facultad por contacto | `facultad_contacto` | Ruta controlada: `sp_registrar_contacto` (contacto y facultad en una transacción) | _Pendiente_ |
-| FACULTAD_CONTACTO: dominio | `facultad` | `ck_facultad_contacto_facultad` | _Pendiente_ |
-| PARTICIPANTE: identidad propia con tipo y número (CAM-001) | `participante (tipo_identificacion, identificacion)` | `uq_participante_identificacion`, `ck_participante_tipo_identificacion` | _Pendiente_ |
-| PARTICIPANTE: opcionalmente cliente, sin datos contradictorios (RN-04, CAM-001) | `participante (tipo_id, numero_id)` | `fk_participante_cliente`, `uq_participante_cliente`, `ck_participante_cliente_completo`, `ck_participante_coincide_cliente` | _Pendiente_ |
-| SEDE, PERSONAL: identidad y dominios | `sede`, `personal` | `pk_sede`, `ck_sede_*`, `pk_personal`, `uq_personal_identificacion`, `ck_personal_textos_no_vacios` | _Pendiente_ |
-| SOLICITUD: un contratante (RN-05) | `solicitud (tipo_id, numero_id)` | `fk_solicitud_cliente` (RESTRICT), `ck_solicitud_*` | _Pendiente_ |
-| S-06: al menos un envío por solicitud | `envio.id_solicitud` | Ruta controlada: rutina de creación de P01 (CAM-012) | _Pendiente_ |
-| TARIFA: general o de contrato, rangos y vigencia (RN-08) | `tarifa` | `ck_tarifa_cliente_completo`, `ck_tarifa_rango_*`, `ck_tarifa_vigencia`, `ck_tarifa_precio` | _Pendiente_ |
-| RN-08: tarifa aplicable al pagador y vigente (CAM-013) | `envio.id_tarifa` | Ruta controlada: rutina de creación de P01 | _Pendiente_ |
-| RN-06: guía única y un pagador | `envio (numero_guia)`, `envio (tipo_id_pagador, numero_id_pagador)` | `pk_envio`, `fk_envio_pagador` | _Pendiente_ |
-| RN-04, S-03: direcciones usadas conservadas | `envio.origen_*`, `envio.destino_*` | Copia en el envío (sin FK a la dirección habitual), `ck_envio_provincias`, `ck_envio_direcciones_no_vacias` | _Pendiente_ |
-| RN-08: cotización conservada | `envio.precio_cotizado`, `envio.cotiz_*` | Copia en el envío, `ck_envio_cotizacion` | _Pendiente_ |
-| CAM-005: recolección opcional | `envio.id_recoleccion` | Columna nula con FK a `recoleccion` | _Pendiente_ |
-| RN-07: paquete identificado dentro de su envío | `paquete (numero_guia, num_paquete)` | `pk_paquete`, `fk_paquete_envio` | _Pendiente_ |
-| S-06, RN-07: al menos un paquete por envío (CAM-012) | `envio`, `paquete` | `trg_envio_con_paquetes`, `trg_paquete_envio_no_vacio` (diferidos) | _Pendiente_ |
-| RN-11: revisión completa con razón | `paquete.revision_*` | `ck_paquete_revision_completa`, `ck_paquete_revision_razon` | _Pendiente_ |
-| RN-11: prohibido se rechaza; respaldo exigido (CAM-006) | `paquete.politica_contenido`, `paquete.documento_respaldo` | `ck_paquete_politica`, `ck_paquete_prohibido_rechazado`, `ck_paquete_respaldo_exigido` | _Pendiente_ |
-| RN-07: condiciones de manejo | `condicion_manejo_paquete` | `pk_condicion_manejo_paquete`, `ck_condicion_manejo_paquete_condicion` | _Pendiente_ |
-| RN-10: declarado y medido por separado | `paquete.*_declarado`, `medicion` | Tablas separadas; `pk_medicion`, `ck_medicion_valores` | _Pendiente_ |
-| RN-10: mediciones solo se agregan (CAM-014) | `medicion` | `trg_medicion_solo_agregar` | _Pendiente_ |
-| S-07: medición aplicada del mismo paquete | `paquete.num_medicion_aplicada` | `fk_paquete_medicion_aplicada` (FK compuesta) | _Pendiente_ |
-| RECOLECCION: franja, dirección completa o ausente, estados (RN-09, S-08) | `recoleccion` | `ck_recoleccion_franja`, `ck_recoleccion_direccion_completa`, `ck_recoleccion_direccion_valores`, `ck_recoleccion_estado` | _Pendiente_ |
-| CAM-002: reprogramación crea una nueva recolección enlazada | `recoleccion.id_recoleccion_anterior` | `fk_recoleccion_anterior`, `uq_recoleccion_anterior`, `ck_recoleccion_no_autorreferencia`; mover los envíos: ruta controlada | _Pendiente_ |
-| RN-09: intentos de recolección | `intento_recoleccion` | `pk_intento_recoleccion`, `fk_intento_recoleccion_recoleccion` (CASCADE), `ck_intento_recoleccion_*` | _Pendiente_ |
-| VEHICULO: identidad, capacidades y condición (RN-20) | `vehiculo` | `pk_vehiculo`, `uq_vehiculo_placa`, `ck_vehiculo_*` | _Pendiente_ |
-| RN-20: vehículo operativo y compatible con la carga | `vehiculo`, `periodo_fuera_servicio`, `salida_paquete` | Ruta controlada: rutina de P02 (PEN-10) | _Pendiente_ |
-| PERIODO_FUERA_SERVICIO: sin superposición (CAM-015) | `periodo_fuera_servicio` | `ex_periodo_fuera_servicio_traslape`, `ck_periodo_fuera_servicio_intervalo` | _Pendiente_ |
-| RN-22, S-14: funciones del personal | `funcion_personal` | `pk_funcion_personal`, `ck_funcion_personal_funcion` | _Pendiente_ |
-| RN-13: ruta de catálogo con al menos un destino (CAM-017) | `ruta` | `fk_ruta_sede_origen`, `fk_ruta_sede_destino`, `ck_ruta_destino` | _Pendiente_ |
-| RN-13: salida fechada distinta de la ruta | `salida_ruta` | `fk_salida_ruta_ruta`, `ck_salida_ruta_estado` | _Pendiente_ |
-| RN-13: manifiesto de paquetes por salida | `salida_paquete` | `pk_salida_paquete`, `fk_salida_paquete_salida`, `fk_salida_paquete_paquete` | _Pendiente_ |
-| S-12: no agregar paquetes después de la partida | `salida_paquete.momento_registro`, `salida_ruta.estado` | Ruta controlada: rutina de P02 (PEN-12) | _Pendiente_ |
-| CAM-008: asignación atiende una sola operación | `asignacion.id_recoleccion`, `asignacion.id_salida` | `ck_asignacion_una_operacion` | _Pendiente_ |
-| RN-21, S-13: sin traslapes de persona ni vehículo (CAM-015) | `asignacion (inicio, fin, vigente)` | `ex_asignacion_personal_traslape`, `ex_asignacion_vehiculo_traslape`, `ck_asignacion_intervalo` | _Pendiente_ |
-| RN-22: función ejercida es de la persona (CAM-016) | `asignacion (id_personal, funcion_ejercida)` | `fk_asignacion_funcion_personal` | _Pendiente_ |
-| RN-23: sustitución conserva original, momento y motivo | `asignacion.id_asignacion_sustituida`, `vigente`, `motivo_cambio`, `momento_registro` | `fk_asignacion_sustituida`, `uq_asignacion_sustituida`, `ck_asignacion_motivo_sustitucion`; marcar la original como no vigente: rutina de P02 | _Pendiente_ |
-| RN-14: entrega con mensajero, dirección, fecha y resultado | `entrega`, `entrega_paquete` | `fk_entrega_personal`, `ck_entrega_direccion`, `ck_entrega_paquete_resultado` | _Pendiente_ |
-| RN-14: la persona de la entrega es mensajera (CAM-022) | `entrega (id_personal, funcion_mensajero)` | `fk_entrega_mensajero`, `ck_entrega_funcion_mensajero` | _Pendiente_ |
-| RN-15: datos de la entrega según el resultado de sus paquetes (CAM-023) | `entrega`, `entrega_paquete`, `condicion_manejo_paquete` | `trg_entrega_paquete_datos_resultado`, `trg_entrega_datos_resultado` (diferidos) | _Pendiente_ |
-| RN-15: próxima acción de una entrega no completada | `entrega.proxima_accion` | `ck_entrega_proxima_accion` | _Pendiente_ |
-| RN-16: una sola entrega final por paquete (CAM-019) | `entrega_paquete.es_final` | `uq_entrega_paquete_final` (índice único parcial) | _Pendiente_ |
-| RN-17: incidencia con tipo, estado y resolución | `incidencia` | `ck_incidencia_tipo`, `ck_incidencia_estado`, `ck_incidencia_resolucion` | _Pendiente_ |
-| RN-18: resultado explícito por paquete afectado (CAM-021) | `incidencia_paquete.resultado` | `pk_incidencia_paquete`, `ck_incidencia_paquete_resultado`, valor por defecto PENDIENTE | _Pendiente_ |
-| RN-18: incidencia no resuelta con paquetes pendientes | `incidencia.estado`, `incidencia_paquete.resultado` | Ruta controlada: rutina de P03 | _Pendiente_ |
-| RN-19: devolución por paquete, ligada a su envío (CAM-004) | `devolucion`, `devolucion_paquete` | `uq_devolucion_envio`, `fk_devolucion_paquete_devolucion`, `uq_devolucion_paquete_devolucion`, `pk_devolucion_paquete` | _Pendiente_ |
-| RN-19: la causa es una entrega donde el paquete fue rechazado (CAM-020) | `devolucion_paquete (id_entrega, resultado_entrega)` | `fk_devolucion_paquete_entrega_rechazada`, `ck_devolucion_paquete_rechazado` | _Pendiente_ |
-| CAM-012: devolución registrada con su paquete | `devolucion`, `devolucion_paquete` | Ruta controlada: ambos en la misma transacción | _Pendiente_ |
-| RN-24: evento con momento, ubicación, responsable y situación | `evento_seguimiento` | NOT NULL, `ck_evento_seguimiento_ubicacion`, `ck_evento_seguimiento_tipo`, `ck_evento_seguimiento_situacion`, `ck_evento_seguimiento_condicion` | _Pendiente_ |
-| RN-24, S-11: eventos simultáneos y evento actual derivado (CAM-003) | `evento_seguimiento (momento, momento_registro, id_evento)` | Sin UK de paquete y momento; `idx_evento_seguimiento_orden`; consulta de evento actual | _Pendiente_ |
-| CAM-007: ubicación fuera de sede | `evento_seguimiento.descripcion_ubicacion` | `ck_evento_seguimiento_ubicacion` | _Pendiente_ |
-| CAM-018: contexto del evento del mismo paquete | `evento_seguimiento (id_salida, id_devolucion, id_evento_corregido)` | `fk_evento_seguimiento_salida_paquete`, `fk_evento_seguimiento_devolucion_paquete`, `fk_evento_seguimiento_corregido` | _Pendiente_ |
-| RN-25: corrección con antecedente, autor y motivo | `evento_seguimiento.id_evento_corregido`, `id_personal`, `motivo_correccion` | `uq_evento_seguimiento_corregido`, `ck_evento_seguimiento_correccion` | _Pendiente_ |
-| RN-25: los eventos no se modifican ni se eliminan | `evento_seguimiento` | `trg_evento_seguimiento_inmutable` | _Pendiente_ |
+| CLIENTE: identidad compuesta (S-01) | `cliente (tipo_id, numero_id)` | `pk_cliente` | D-V01, D-I01 |
+| CLIENTE: dominios | tipo_id, tipo_cliente, condicion_contractual | `ck_cliente_tipo_id`, `ck_cliente_tipo_cliente`, `ck_cliente_condicion` | D-I02, D-V10 |
+| CLIENTE: no se elimina si tiene solicitudes, contactos o participante vinculado | FK desde solicitud, contacto y participante | `ON DELETE RESTRICT` | D-I12 |
+| MEDIO_CONTACTO_* (RN-01): medio pertenece a su dueño; categoría OTRO (CAM-010) | Tres tablas con PK compuesta | PK, FK con `ON DELETE CASCADE`, `ck_*_tipo`, `ck_*_descripcion` | D-V01, D-V17, D-I03, D-I04, D-I46, D-I47 |
+| DIRECCION_HABITUAL (RN-03) | `direccion_habitual` | `pk_direccion_habitual`, `fk_direccion_habitual_cliente` (CASCADE), `ck_direccion_habitual_*` | D-V01, D-V17, D-I05 |
+| RN-02 / S-02: solo organizaciones con contactos (CAM-011) | `contacto`, `cliente.tipo_cliente` | `trg_contacto_solo_organizacion` y `trg_cliente_tipo_con_contactos` | D-I06, D-I07, D-V10 |
+| RN-02 / S-02: al menos una facultad por contacto | `facultad_contacto` | Ruta controlada: `sp_registrar_contacto` (contacto y facultad en una transacción) | D-R05, D-R07 |
+| FACULTAD_CONTACTO: dominio | `facultad` | `ck_facultad_contacto_facultad` | D-I08, D-R07 |
+| PARTICIPANTE: identidad propia con tipo y número (CAM-001) | `participante (tipo_identificacion, identificacion)` | `uq_participante_identificacion`, `ck_participante_tipo_identificacion` | D-V06, D-I11, D-I44 |
+| PARTICIPANTE: opcionalmente cliente, sin datos contradictorios (RN-04, CAM-001) | `participante (tipo_id, numero_id)` | `fk_participante_cliente`, `uq_participante_cliente`, `ck_participante_cliente_completo`, `ck_participante_coincide_cliente` | D-V01, D-V06, D-I09, D-I10, P01-V01c |
+| SEDE, PERSONAL: identidad y dominios | `sede`, `personal` | `pk_sede`, `ck_sede_*`, `pk_personal`, `uq_personal_identificacion`, `ck_personal_textos_no_vacios` | D-I13, D-I14 |
+| SOLICITUD: un contratante (RN-05) | `solicitud (tipo_id, numero_id)` | `fk_solicitud_cliente` (RESTRICT), `ck_solicitud_*` | D-I12, D-I21, D-R01 a D-R03 |
+| S-06: al menos un envío por solicitud | `envio.id_solicitud` | Sin mecanismo en la base: la solicitud se registra antes y G08-P01 crea después sus envíos con `sp_crear_envio`; una solicitud sin envíos está pendiente de atender (supuesto PEN-25, CAM-012) | P01-V01a |
+| TARIFA: general o de contrato, rangos y vigencia (RN-08) | `tarifa` | `ck_tarifa_cliente_completo`, `ck_tarifa_rango_*`, `ck_tarifa_vigencia`, `ck_tarifa_precio` | D-V11, D-V15, D-I22, D-I23 |
+| RN-08: tarifa aplicable al pagador y vigente (CAM-013) | `envio.id_tarifa` | Ruta controlada: `sp_crear_envio` (`ck_envio_tarifa_pagador`, `ck_envio_tarifa_vigente`, `ck_envio_tarifa_servicio`, `ck_envio_tarifa_rango`) | D-V15, P01-I08, D-I49, D-I50, D-I51 |
+| RN-06: guía única y un pagador | `envio (numero_guia)`, `envio (tipo_id_pagador, numero_id_pagador)` | `pk_envio`, `fk_envio_pagador` | P01-I01, D-I65, C1 |
+| RN-04, S-03: direcciones usadas conservadas | `envio.origen_*`, `envio.destino_*` | Copia en el envío (sin FK a la dirección habitual), `ck_envio_provincias`, `ck_envio_direcciones_no_vacias` | P01-V01d, P01-V03 |
+| RN-08: cotización conservada | `envio.precio_cotizado`, `envio.cotiz_*` | Copia en el envío, `ck_envio_cotizacion` | P01-V01d, P01-V03, D-V09 |
+| CAM-005: recolección opcional | `envio.id_recoleccion` | Columna nula con FK a `recoleccion` | P01-V01a, D-V02, D-I42 |
+| RN-07: paquete identificado dentro de su envío | `paquete (numero_guia, num_paquete)` | `pk_paquete`, `fk_paquete_envio` | P01-V01b, P01-I03 |
+| S-06, RN-07: al menos un paquete por envío (CAM-012) | `envio`, `paquete` | `trg_envio_con_paquetes`, `trg_paquete_envio_no_vacio` (diferidos) | P01-I02, P01-A01, D-I24, D-I48 |
+| RN-11: revisión completa con razón | `paquete.revision_*` | `ck_paquete_revision_completa`, `ck_paquete_revision_razon` | P01-V02b, P01-I06, P01-I07 |
+| RN-11: prohibido se rechaza; respaldo exigido (CAM-006) | `paquete.politica_contenido`, `paquete.documento_respaldo` | `ck_paquete_politica`, `ck_paquete_prohibido_rechazado`, `ck_paquete_respaldo_exigido` | P01-V02a, P01-I04, P01-I05 |
+| RN-07: condiciones de manejo | `condicion_manejo_paquete` | `pk_condicion_manejo_paquete`, `ck_condicion_manejo_paquete_condicion` | P01-V01a, P02-I15, D-I60 |
+| RN-10: declarado y medido por separado | `paquete.*_declarado`, `medicion` | Tablas separadas; `pk_medicion`, `ck_medicion_valores` | P01-L01a, P01-L01b, D-I25, D-I43 |
+| RN-10: mediciones solo se agregan (CAM-014) | `medicion` | `trg_medicion_solo_agregar` | P01-I09, D-I52, D-V12, C2 |
+| S-07: medición aplicada del mismo paquete | `paquete.num_medicion_aplicada` | `fk_paquete_medicion_aplicada` (FK compuesta) | P01-L01b, P02-L03 |
+| RECOLECCION: franja, dirección completa o ausente, estados (RN-09, S-08) | `recoleccion` | `ck_recoleccion_franja`, `ck_recoleccion_direccion_completa`, `ck_recoleccion_direccion_valores`, `ck_recoleccion_estado` | D-V03, D-I29 |
+| CAM-002: reprogramación crea una nueva recolección enlazada | `recoleccion.id_recoleccion_anterior` | `fk_recoleccion_anterior`, `uq_recoleccion_anterior`, `ck_recoleccion_no_autorreferencia`; mover los envíos: ruta controlada | D-V03, D-I26, D-I27 |
+| RN-09: intentos de recolección | `intento_recoleccion` | `pk_intento_recoleccion`, `fk_intento_recoleccion_recoleccion` (CASCADE), `ck_intento_recoleccion_*` | D-V03, D-I28 |
+| VEHICULO: identidad, capacidades y condición (RN-20) | `vehiculo` | `pk_vehiculo`, `uq_vehiculo_placa`, `ck_vehiculo_*` | D-I16, D-I17, P02-I03 |
+| RN-20: vehículo operativo y compatible con la carga | `vehiculo`, `periodo_fuera_servicio`, `salida_paquete` | Ruta controlada: `fn_asignar_salida` y `sp_confirmar_salida` (CAM-025) | P02-V01b, P02-L01 a P02-L03, P02-I01 a P02-I04, P02-I15, C4 |
+| PERIODO_FUERA_SERVICIO: sin superposición (CAM-015) | `periodo_fuera_servicio` | `ex_periodo_fuera_servicio_traslape`, `ck_periodo_fuera_servicio_intervalo` | D-I18, D-I19, P02-I04 |
+| RN-22, S-14: funciones del personal | `funcion_personal` | `pk_funcion_personal`, `ck_funcion_personal_funcion` | D-I15 |
+| RN-13: ruta de catálogo con al menos un destino (CAM-017) | `ruta` | `fk_ruta_sede_origen`, `fk_ruta_sede_destino`, `ck_ruta_destino` | D-V14, D-I20 |
+| RN-13: salida fechada distinta de la ruta | `salida_ruta` | `fk_salida_ruta_ruta`, `ck_salida_ruta_estado` | P02-V01c |
+| RN-13: manifiesto de paquetes por salida | `salida_paquete` | `pk_salida_paquete`, `fk_salida_paquete_salida`, `fk_salida_paquete_paquete` | P02-V01a, P02-I10 |
+| S-12: no agregar paquetes después de la partida | `salida_paquete.momento_registro`, `salida_ruta.estado` | Ruta controlada: `sp_agregar_paquete_salida` solo agrega a salidas PLANIFICADAS; la confirmación cierra el manifiesto y la partida es el paso a EN_RUTA (CAM-026) | P02-I14, C4 |
+| CAM-008: asignación atiende una sola operación | `asignacion.id_recoleccion`, `asignacion.id_salida` | `ck_asignacion_una_operacion` | D-V08, D-I30, D-I31 |
+| RN-21, S-13: sin traslapes de persona ni vehículo (CAM-015) | `asignacion (inicio, fin, vigente)` | `ex_asignacion_personal_traslape`, `ex_asignacion_vehiculo_traslape`, `ck_asignacion_intervalo` | D-V13, P02-I05, P02-I06, C3 |
+| RN-22: función ejercida es de la persona (CAM-016) | `asignacion (id_personal, funcion_ejercida)` | `fk_asignacion_funcion_personal` | P02-V01a, D-I32, D-I53 |
+| RN-23: sustitución conserva original, momento y motivo | `asignacion.id_asignacion_sustituida`, `vigente`, `motivo_cambio`, `momento_registro` | `fk_asignacion_sustituida`, `uq_asignacion_sustituida`, `ck_asignacion_motivo_sustitucion`; marcar la original como no vigente: rutina de P02 | P02-V02a, P02-V02b, P02-I13, D-I33, D-I63 |
+| RN-14: entrega con mensajero, dirección, fecha y resultado | `entrega`, `entrega_paquete` | `fk_entrega_personal`, `ck_entrega_direccion`, `ck_entrega_paquete_resultado` | D-V04, D-I37 |
+| RN-14: la persona de la entrega es mensajera (CAM-022) | `entrega (id_personal, funcion_mensajero)` | `fk_entrega_mensajero`, `ck_entrega_funcion_mensajero` | D-I37, D-I59 |
+| RN-15: datos de la entrega según el resultado de sus paquetes (CAM-023) | `entrega`, `entrega_paquete`, `condicion_manejo_paquete` | `trg_entrega_paquete_datos_resultado`, `trg_entrega_datos_resultado` (diferidos) | D-V04, D-I35, D-I36, D-I60, D-I61 |
+| RN-15: próxima acción de una entrega no completada | `entrega.proxima_accion` | `ck_entrega_proxima_accion` | D-V04, D-I66 |
+| RN-16: una sola entrega final por paquete (CAM-019) | `entrega_paquete.es_final` | `uq_entrega_paquete_final` (índice único parcial) | D-V04, D-V16, D-I34 |
+| RN-17: incidencia con tipo, estado y resolución | `incidencia` | `ck_incidencia_tipo`, `ck_incidencia_estado`, `ck_incidencia_resolucion` | P03-V04, D-I67 |
+| RN-18: resultado explícito por paquete afectado (CAM-021) | `incidencia_paquete.resultado` | `pk_incidencia_paquete`, `ck_incidencia_paquete_resultado`, valor por defecto PENDIENTE | P03-V03a, P03-V03b, P03-I13, D-I64 |
+| RN-18: incidencia no resuelta con paquetes pendientes | `incidencia.estado`, `incidencia_paquete.resultado` | Ruta controlada: `sp_cerrar_incidencia` (`ck_incidencia_sin_pendientes`) | P03-V03b, P03-I11 |
+| RN-19: devolución por paquete, ligada a su envío (CAM-004) | `devolucion`, `devolucion_paquete` | `uq_devolucion_envio`, `fk_devolucion_paquete_devolucion`, `uq_devolucion_paquete_devolucion`, `pk_devolucion_paquete` | D-V07, D-I39, D-I40, D-I45 |
+| RN-19: la causa es una entrega donde el paquete fue rechazado (CAM-020) | `devolucion_paquete (id_entrega, resultado_entrega)` | `fk_devolucion_paquete_entrega_rechazada`, `ck_devolucion_paquete_rechazado` | D-V05, D-I38, D-I41, D-I56, D-I57, D-I58 |
+| CAM-012: devolución registrada con su paquete | `devolucion`, `devolucion_paquete` | Ruta controlada: ambos en la misma transacción | D-V05, D-V07 |
+| RN-24: evento con momento, ubicación, responsable y situación | `evento_seguimiento` | NOT NULL, `ck_evento_seguimiento_ubicacion`, `ck_evento_seguimiento_tipo`, `ck_evento_seguimiento_situacion`, `ck_evento_seguimiento_condicion` | P03-V01a, P03-I01, P03-I06 |
+| RN-24, S-11: eventos simultáneos y evento actual derivado (CAM-003) | `evento_seguimiento (momento, momento_registro, id_evento)` | Sin UK de paquete y momento; `idx_evento_seguimiento_orden`; consulta de evento actual | P03-V01b, P03-L01, P03-L02, P03-L04, C5 |
+| CAM-007: ubicación fuera de sede | `evento_seguimiento.descripcion_ubicacion` | `ck_evento_seguimiento_ubicacion` | P03-V01a, P03-V05, P03-L03, P03-I06 |
+| CAM-018: contexto del evento del mismo paquete | `evento_seguimiento (id_salida, id_devolucion, id_evento_corregido)` | `fk_evento_seguimiento_salida_paquete`, `fk_evento_seguimiento_devolucion_paquete`, `fk_evento_seguimiento_corregido` | P03-V01a, P03-I02, D-I54, D-I55 |
+| RN-25: corrección con antecedente, autor y motivo | `evento_seguimiento.id_evento_corregido`, `id_personal`, `motivo_correccion` | `uq_evento_seguimiento_corregido`, `ck_evento_seguimiento_correccion` | P03-V02a, P03-I03, P03-I04, P03-I05, C6 |
+| RN-25: los eventos no se modifican ni se eliminan | `evento_seguimiento` | `trg_evento_seguimiento_inmutable` | P03-I08 |
+| CAM-024: un evento no tiene momento futuro | `evento_seguimiento.momento` | Ruta controlada: `fn_registrar_evento` y `fn_corregir_evento` (`ck_evento_seguimiento_momento`) | P03-V01a, P03-L02, P03-I07 |
+| CAM-027: confirmar exige paquetes, conductor y un solo vehículo | `salida_ruta.estado`, `asignacion` | Ruta controlada: `sp_confirmar_salida` (`ck_salida_con_paquetes`, `ck_salida_con_conductor`, `ck_salida_un_vehiculo`) | P02-V01b, P02-I11, P02-I12, D-I62 |
+| CAM-028: un resultado de incidencia ya determinado no se sobrescribe | `incidencia_paquete.resultado` | Ruta controlada: `sp_resolver_paquete_incidencia` (`ck_incidencia_paquete_ya_resuelto`), con la lectura después del bloqueo de la incidencia | P03-I14, C7 |
+| Cobertura del modelo completo | Las 32 relaciones | Esquema y datos de `sql/01_esquema.sql` y `sql/02_datos.sql` | D-C01 |
 
 ## 7. Normalización y excepción de RECOLECCION
 

@@ -2,7 +2,7 @@
 
 Este documento permite reconstruir **Proyecto 1 → Lab03 → segunda entrega**, tanto para los cambios como para los componentes reutilizados.
 
-> **Estado del documento (25/11/2026):** registra las decisiones tomadas hasta ahora. Los cambios todavía no están implementados ni probados; por eso los campos «Archivos modificados» y «Evidencia de validación» indican lo previsto y quedan pendientes hasta ejecutar la versión actual. Los hallazgos que el grupo aún no ha decidido están en la sección 4.3, no en el registro de cambios.
+> **Estado del documento (02/12/2026):** los cambios CAM-001 a CAM-028 están implementados en `sql/`. En cada cambio, el campo «Evidencia de validación» indica las pruebas que lo demuestran; sus identificadores corresponden a `pruebas/05_pruebas.sql` y a `pruebas/concurrencia_a.sql` y `pruebas/concurrencia_b.sql`, descritos en `pruebas/Pruebas.md`. Los resultados observados de cada integrante están en `evidencias/`, en archivos cuyo nombre lleva la versión de PostgreSQL con que se ejecutaron (`<versión>` es 18 o 19), con su índice y el registro de ejecuciones en `evidencias/evidencias.md`. Los hallazgos de la sección 4.3 quedaron resueltos como cambio, como supuesto documentado o descartados con su razón.
 
 ---
 
@@ -13,13 +13,17 @@ Este documento permite reconstruir **Proyecto 1 → Lab03 → segunda entrega**,
 **Integrantes:**
 - Gherlan Steve Cerdas Rodríguez.
 - Eddy Guiltres Rivas.
-- Cristhian Josué Salas Meza.
 
 **Caso:** Empresa de envíos «Envíos Conecta».
 
 **Versión de la segunda entrega:** Segunda entrega, versión única presentada para evaluación (Pull Request a `main`).
 
-**Motor utilizado:** PostgreSQL 19.0 (servidor: `PostgreSQL 19.0 on x86_64-windows, compiled by msvc-19.44.35230, 64-bit`; cliente: `psql (PostgreSQL) 19.0`), en Windows.
+**Motor utilizado:** PostgreSQL en Windows, en dos versiones, porque cada integrante ejecuta la entrega en su propia instalación:
+
+- Eddy Guiltres Rivas: PostgreSQL 19.0 (servidor: `PostgreSQL 19.0 on x86_64-windows, compiled by msvc-19.44.35230, 64-bit`; cliente: `psql (PostgreSQL) 19.0`).
+- Gherlan Steve Cerdas Rodríguez: PostgreSQL 18.x (servidor: `<salida de SELECT version();>`; cliente: `<salida de psql --version>`).
+
+Los scripts no usan funciones exclusivas de una de las dos versiones. Cada integrante ejecutó la carga y las pruebas completas en su versión; los registros están en `evidencias/` con el número de versión en el nombre.
 
 ### 1.1 Archivos de referencia
 
@@ -56,15 +60,15 @@ Estas 23 relaciones existen en el modelo del Proyecto 1; solo quedaron fuera del
 
 | Hallazgo | Artefactos | Consolidación elegida |
 |---|---|---|
-| El comentario de la sección 4 de `02_datos.sql` dice «Cliente 4: uno \| Cliente 1: uno» contactos, pero los datos cargan dos contactos para el cliente 3, dos para el cliente 4 y ninguno para el cliente 1 (persona física, que no puede tener contactos según S-02) | `02_datos.sql` (comentario frente a datos) | Valen los datos, que cumplen S-02. El comentario es solo documentación y debe corregirse |
+| El comentario de la sección 4 de `02_datos.sql` dice «Cliente 4: uno \| Cliente 1: uno» contactos, pero los datos cargan dos contactos para el cliente 3, dos para el cliente 4 y ninguno para el cliente 1 (persona física, que no puede tener contactos según S-02) | `02_datos.sql` (comentario frente a datos) | Valen los datos, que cumplen S-02. El comentario se corrigió en `sql/02_datos.sql` de esta entrega |
 | Cuatro supuestos del Proyecto 1 contradicen el anexo del Grupo 08 o dejan sin representar una situación asignada: S-01, S-09, S-11 y S-16 (con S-19) | `.docx` del Proyecto 1 frente al anexo de la segunda entrega | Se corrigen en los cambios CAM-001 a CAM-004 |
 
 **Comparación del modelo y el diccionario con Lab03:**
 
 - El diccionario de datos del Proyecto 1 solo documenta la relación PAQUETE, que no se implementó en Lab03. Las otras 31 relaciones no tienen diccionario en el Proyecto 1.
 - Las 9 relaciones de Lab03 se compararon con `Modelo_relacional_EnviosConecta.drawio`: coinciden en atributos, claves primarias, claves foráneas, claves alternativas y nulabilidad. No se identificaron contradicciones.
-- Los dominios cerrados que aplica Lab03 (tipos de identificación, tipo de cliente, condición contractual, provincias, tipos de medio de contacto, facultades y niveles de servicio) no tienen fuente en el diccionario del Proyecto 1: fueron definidos en Lab03. Se registran como decisiones de Lab03 y se documentarán en el diccionario de esta entrega.
-- En esta entrega se elabora el diccionario actualizado de las 32 relaciones (`modelo/`), como exige el enunciado general.
+- Los dominios cerrados que aplica Lab03 (tipos de identificación, tipo de cliente, condición contractual, provincias, tipos de medio de contacto, facultades y niveles de servicio) no tienen fuente en el diccionario del Proyecto 1: fueron definidos en Lab03. Se registran como decisiones de Lab03 y se documentan en `modelo/Modelo_Relacional.md`, sección 3.
+- En esta entrega se elaboró el diccionario actualizado de las 32 relaciones (`modelo/Modelo_Relacional.md`, sección 5), como exige el enunciado general.
 
 ---
 
@@ -84,8 +88,8 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Justificación | Aplica a los participantes el mismo criterio que S-01 ya usaba para los clientes (un número sin tipo puede coincidir entre documentos distintos) y elimina la posibilidad de datos contradictorios que señala el anexo. No introduce una política nueva: extiende la regla existente. |
 | Reglas relacionadas | S-01 (modificado), RN-01, RN-04, S-04, S-05. |
 | Impacto en modelo y operaciones | PARTICIPANTE deja de ser reutilizable sin cambios. `02_datos.sql` debe agregar el tipo de identificación a los 4 participantes (los dos vinculados toman el tipo de su cliente; para los dos no clientes hay que asignar un tipo). La prueba P03 de `05_pruebas.sql` debe incluir el nuevo atributo. MEDIO_CONTACTO_PARTICIPANTE no cambia. `uq_participante_cliente` queda implicada por la nueva clave alternativa más el CHECK, pero se conserva. Como consecuencia del nuevo CHECK, cambiar la identificación de un cliente vinculado a un participante es rechazado: la cascada de la FK actualiza `tipo_id` y `numero_id`, pero no `tipo_identificacion` ni `identificacion`. |
-| Archivos modificados | _Previsto:_ `sql/01_esquema.sql` (tabla `participante`), `sql/02_datos.sql` (inserción de participantes), pruebas de integridad de `participante`. |
-| Evidencia de validación | _Pendiente._ Debe mostrar: alta válida de participante no cliente; rechazo de tipo fuera del dominio; rechazo de tipo + número duplicado; rechazo de participante vinculado cuya identificación no coincide con la del cliente; y lectura posterior de los datos. |
+| Archivos modificados | `sql/01_esquema.sql` (tabla `participante`: `tipo_identificacion`, `uq_participante_identificacion`, `ck_participante_tipo_identificacion`, `ck_participante_coincide_cliente`); `sql/02_datos.sql` (participantes con tipo de identificación); `pruebas/05_pruebas.sql`. |
+| Evidencia de validación | **D-V06:** alta de un participante no cliente (DIMEX) con su medio de contacto y lectura posterior. **D-V01:** participante vinculado a un cliente con la misma identificación. **D-I44:** rechazo de un tipo fuera del dominio (`ck_participante_tipo_identificacion`). **D-I11:** rechazo de tipo y número repetidos (`uq_participante_identificacion`). **D-I09:** rechazo de un participante vinculado cuya identificación no coincide con la del cliente (`ck_participante_coincide_cliente`). Resultados observados: `evidencias/pruebas_<versión>.log`. |
 
 ### CAM-002 — La reprogramación de una recolección crea una nueva recolección
 
@@ -99,8 +103,8 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Justificación | Conserva la planificación original sin sobrescribirla, en línea con el enunciado general (no eliminar historia). Cumple RN-09, porque los envíos no se crean de nuevo. Los cambios de vehículo o responsable quedan como asignaciones propias de la nueva recolección. |
 | Reglas relacionadas | S-09 (modificado), RN-09, RN-23, S-08. |
 | Impacto en modelo y operaciones | ASIGNACION: las asignaciones de la recolección original se conservan y la nueva tiene las suyas. INTENTO_RECOLECCION no cambia. ENVIO: la referencia apunta a la recolección vigente, por lo que la recolección anterior de un envío se obtiene recorriendo la cadena. La obligatoriedad de `ENVIO.id_recoleccion` se resolvió en CAM-005. Depende de una decisión aún abierta: la lista de estados de RECOLECCION (PEN-16). **Supuesto asociado (PEN-22, confirmado):** al reprogramar, todos los envíos pendientes de la recolección original pasan a la nueva; lo realiza la ruta de reprogramación en una sola transacción. |
-| Archivos modificados | _Previsto:_ `sql/01_esquema.sql` (tabla `recoleccion`), datos de prueba de recolecciones, pruebas de integridad de `recoleccion`. |
-| Evidencia de validación | _Pendiente._ Debe mostrar: recolección con intento fallido y su reemplazo enlazado; rechazo de un segundo reemplazo directo de la misma recolección; rechazo de autorreferencia; y que la fecha y franja originales siguen consultables. |
+| Archivos modificados | `sql/01_esquema.sql` (tabla `recoleccion`: `id_recoleccion_anterior`, `uq_recoleccion_anterior`, `ck_recoleccion_no_autorreferencia`); `sql/02_datos.sql` (recolección 1 fallida con su intento, reemplazada por la recolección 2); `pruebas/05_pruebas.sql`. |
+| Evidencia de validación | **D-V03:** la recolección 2 reemplaza a la 1, que conserva su estado, su fecha, su franja y su intento fallido. **D-I26:** rechazo de un segundo reemplazo directo de la misma recolección (`uq_recoleccion_anterior`). **D-I27:** rechazo de una recolección que se reemplaza a sí misma (`ck_recoleccion_no_autorreferencia`). Resultados observados: `evidencias/pruebas_<versión>.log`. |
 
 ### CAM-003 — Varios eventos de seguimiento en el mismo instante
 
@@ -114,8 +118,8 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Justificación | Permite registrar hechos simultáneos sin perder ninguno, que es lo que pide el anexo. Los dos desempates nunca dejan el actual indefinido, porque `id_evento` es único. `momento_registro` permite además distinguir un hecho registrado después de ocurrir. |
 | Reglas relacionadas | S-11 (modificado), RN-24, RN-25, S-10. |
 | Impacto en modelo y operaciones | La ubicación y el responsable actuales siguen siendo datos derivados (no se almacenan). La consulta del evento actual debe excluir los eventos corregidos. En concurrencia (G08-P03), dos sesiones pueden registrar eventos del mismo paquete en el mismo momento y ambos se conservan. **Nota:** la UK2 aparecía cortada en la exportación PDF; S-11 confirma que su contenido era `(numero_guia, num_paquete, momento)`. |
-| Archivos modificados | _Previsto:_ `sql/01_esquema.sql` (tabla `evento_seguimiento`), consulta o vista del estado actual del paquete, pruebas de G08-P03. |
-| Evidencia de validación | _Pendiente._ Debe mostrar (G08-P03-L): dos eventos del mismo paquete con igual momento aceptados; un hecho registrado después de ocurrir; consulta del evento actual con el desempate aplicado; y un evento corregido que deja de ser el actual sin borrarse. |
+| Archivos modificados | `sql/01_esquema.sql` (tabla `evento_seguimiento`: `momento_registro` e índice `idx_evento_seguimiento_orden`); `sql/04_consultas.sql` (C1, estado actual de cada paquete); `pruebas/05_pruebas.sql`; `pruebas/concurrencia_a.sql` y `pruebas/concurrencia_b.sql`. |
+| Evidencia de validación | **P03-L01:** dos eventos del mismo paquete con igual momento se aceptan y el actual es el registrado después. **P03-L02:** un hecho registrado después de ocurrir no desplaza al evento actual. **P03-L04:** el evento actual se corrige; la corrección pasa a ser el actual y el original se conserva. **P03-V01b:** ubicación y responsable actuales derivados de la cronología. **C5-B y C5-F:** dos sesiones registran eventos del mismo paquete al mismo instante; se conservan ambos y el actual se determina con la misma regla. Resultados observados: `evidencias/pruebas_<versión>.log` y `evidencias/concurrencia_b_<versión>.log`. |
 
 ### CAM-004 — Una devolución por cada paquete
 
@@ -129,8 +133,8 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Justificación | Resuelve la restricción que el anexo pide revisar y mantiene la regla de RN-19: la devolución sigue registrándose como resolución del envío (conserva `numero_guia`) y vinculada con su causa. La granularidad por paquete es coherente con RN-18, donde el resultado también se determina por paquete. **Alternativa considerada:** fusionar DEVOLUCION_PAQUETE dentro de DEVOLUCION, ya que la relación pasa a ser 1:1. Se descartó para conservar la correspondencia con las 32 relaciones del Proyecto 1. |
 | Reglas relacionadas | S-16 (modificado), S-19, RN-19, RN-18, RN-15. |
 | Impacto en modelo y operaciones | Una entrega o incidencia puede originar varias devoluciones, de uno o varios envíos. Que cada devolución tenga efectivamente su fila en DEVOLUCION_PAQUETE no se garantiza con FK: requiere un mecanismo adicional (PEN-07). La referencia de EVENTO_SEGUIMIENTO a la devolución queda pendiente de decisión (PEN-06). El flujo completo de devolución no es un proceso asignado; se prepara con datos y se verifica con pruebas de integridad. La referencia a la causa se modificó después en CAM-020. |
-| Archivos modificados | _Previsto:_ `sql/01_esquema.sql` (tablas `devolucion` y `devolucion_paquete`), datos de prueba, pruebas de integridad. |
-| Evidencia de validación | _Pendiente._ Debe mostrar: una entrega que origina devoluciones de paquetes de dos envíos distintos; rechazo de un paquete de otro envío en una devolución (cruce de contexto); rechazo de un segundo paquete en la misma devolución; rechazo de un paquete devuelto dos veces; y lectura posterior. |
+| Archivos modificados | `sql/01_esquema.sql` (tablas `devolucion` y `devolucion_paquete`: `pk_devolucion_paquete`, `uq_devolucion_paquete_devolucion`, `fk_devolucion_paquete_devolucion`); `sql/02_datos.sql` (devolución 1); `pruebas/05_pruebas.sql`. |
+| Evidencia de validación | **D-V07:** una entrega rechaza paquetes de dos envíos y origina una devolución por paquete, cada una de su propio envío; lectura posterior. **D-V05:** la devolución de partida se vincula a su envío, su paquete y su entrega rechazada. **D-I39:** rechazo de un paquete de otro envío en una devolución (`fk_devolucion_paquete_devolucion`). **D-I40:** rechazo de un segundo paquete en la misma devolución (`uq_devolucion_paquete_devolucion`). **D-I45:** rechazo de un paquete devuelto dos veces (`pk_devolucion_paquete`). Resultados observados: `evidencias/pruebas_<versión>.log`. |
 
 ### CAM-005 — La recolección deja de ser obligatoria para el envío
 
@@ -144,8 +148,8 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Justificación | RN-09 describe la recolección como algo que se planifica y puede abarcar varios envíos, pero ninguna regla exige que todo envío tenga una. Permite, por ejemplo, que el cliente entregue el paquete directamente en una sede. |
 | Reglas relacionadas | RN-09, S-08. |
 | Impacto en modelo y operaciones | Un envío se crea sin recolección y puede asignársele una después. Las consultas que unan ENVIO con RECOLECCION deben usar LEFT JOIN. Se relaciona con CAM-002: al reprogramar, solo se mueven los envíos que tienen recolección. |
-| Archivos modificados | _Previsto:_ `sql/01_esquema.sql` (tabla `envio`). |
-| Evidencia de validación | _Pendiente._ Debe mostrar: creación de un envío sin recolección; creación de un envío con recolección válida; rechazo de una recolección inexistente; y lectura posterior. |
+| Archivos modificados | `sql/01_esquema.sql` (tabla `envio`: `id_recoleccion` opcional y `fk_envio_recoleccion`); `sql/03_rutinas.sql` (`sp_crear_envio` crea el envío sin recolección); `pruebas/05_pruebas.sql`. |
+| Evidencia de validación | **P01-V01a:** envíos creados sin recolección. **D-V02:** el envío EC-2026-000102 tiene la recolección 2 y existen envíos sin recolección. **D-I42:** rechazo de una recolección inexistente (`fk_envio_recoleccion`); el envío conserva su valor anterior. Resultados observados: `evidencias/pruebas_<versión>.log`. |
 
 ### CAM-006 — Política de contenido del paquete
 
@@ -159,8 +163,8 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Justificación | Hace comprobable RN-11 sin inventar una lista legal: la política es una clasificación explícita del caso, no una enumeración de sustancias. La regla de respaldo, que el Proyecto 1 declaraba no representable, pasa a garantizarse con un CHECK. **Alternativa considerada:** un catálogo de categorías de contenido con su política. Se descartó para no agregar una relación nueva; a cambio, la política se registra en cada paquete y no en un catálogo de la empresa. |
 | Reglas relacionadas | RN-11, RN-07. |
 | Impacto en modelo y operaciones | El proceso G08-P01 debe recibir la política al registrar el paquete. La revisión inicial queda restringida por la política. Los datos de prueba incluyen paquetes de las tres políticas. |
-| Archivos modificados | _Previsto:_ `sql/01_esquema.sql` (tabla `paquete`). |
-| Evidencia de validación | _Pendiente._ Debe mostrar: paquete permitido aceptado; paquete prohibido rechazado; rechazo de un paquete prohibido marcado como aceptado; rechazo de un paquete que exige respaldo aceptado sin documento; aceptación del mismo paquete con documento; y lectura posterior. |
+| Archivos modificados | `sql/01_esquema.sql` (tabla `paquete`: `politica_contenido`, `ck_paquete_politica`, `ck_paquete_prohibido_rechazado`, `ck_paquete_respaldo_exigido`, `ck_paquete_revision_razon`); `sql/03_rutinas.sql` (`sp_registrar_revision`); `pruebas/05_pruebas.sql`. |
+| Evidencia de validación | **P01-V02a y P01-V02b:** paquete permitido aceptado; paquete que exige respaldo aceptado con su documento; paquete prohibido rechazado con razón; lectura posterior de resultado, razón, revisor y documento. **P01-I04:** rechazo de un paquete prohibido marcado como aceptado (`ck_paquete_prohibido_rechazado`). **P01-I05:** rechazo de un paquete que exige respaldo aceptado sin documento (`ck_paquete_respaldo_exigido`). Resultados observados: `evidencias/pruebas_<versión>.log`. |
 
 ### CAM-007 — Ubicación de eventos fuera de una sede
 
@@ -174,8 +178,8 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Justificación | Representa el hecho real sin inventar sedes ficticias. Cuando el hecho ocurre en una sede, se registra la sede y la descripción puede complementarla; cuando ocurre fuera, basta la descripción. Mantiene RN-24, porque todo evento queda ubicado. |
 | Reglas relacionadas | RN-24, RN-12, S-10. |
 | Impacto en modelo y operaciones | La consulta de ubicación actual muestra la sede, la descripción o ambas. El proceso G08-P03 recibe la descripción como dato opcional. |
-| Archivos modificados | _Previsto:_ `sql/01_esquema.sql` (tabla `evento_seguimiento`). |
-| Evidencia de validación | _Pendiente._ Debe mostrar: evento en sede sin descripción; evento fuera de sede solo con descripción; evento con ambas; rechazo de un evento sin sede ni descripción; y consulta de ubicación actual de un paquete cuyo último evento ocurrió fuera de sede. |
+| Archivos modificados | `sql/01_esquema.sql` (tabla `evento_seguimiento`: `descripcion_ubicacion` y `ck_evento_seguimiento_ubicacion`); `pruebas/05_pruebas.sql`. |
+| Evidencia de validación | **P03-V01a:** evento en sede sin descripción (recepción en la sede 1) y evento fuera de sede solo con descripción (Ruta 27, km 12). **P03-V05:** evento con sede y descripción a la vez. **P03-I06:** rechazo de un evento sin sede ni descripción (`ck_evento_seguimiento_ubicacion`), sin cambiar la ubicación actual. **P03-L03:** ubicación actual de un paquete cuyo último evento ocurrió fuera de sede, sin sede ficticia. Resultados observados: `evidencias/pruebas_<versión>.log`. |
 
 ### CAM-008 — Cada asignación atiende exactamente una operación
 
@@ -188,9 +192,9 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Modificación realizada | Se conservan ambas columnas como opcionales y se agrega un CHECK: exactamente una de las dos tiene valor (`(id_recoleccion IS NULL) <> (id_salida IS NULL)`). |
 | Justificación | Toda asignación queda ligada a una única operación, como exige el anexo, sin crear tablas nuevas ni perder las FK. **Alternativa considerada:** separar en dos tablas de asignación. Se descartó porque duplicaría columnas y obligaría a revisar dos tablas para detectar traslapes (RN-21). |
 | Reglas relacionadas | RN-09, RN-13, RN-21, RN-23. |
-| Impacto en modelo y operaciones | El proceso G08-P02 crea asignaciones solo con `id_salida`. Las asignaciones de recolecciones se preparan como datos. Queda por verificar, al diseñar la sustitución (RN-23), que una asignación sustituta atienda la misma operación que la original; no se garantiza con este CHECK. |
-| Archivos modificados | _Previsto:_ `sql/01_esquema.sql` (tabla `asignacion`). |
-| Evidencia de validación | _Pendiente._ Debe mostrar: asignación válida a una salida; asignación válida a una recolección;
+| Impacto en modelo y operaciones | El proceso G08-P02 crea asignaciones solo con `id_salida`. Las asignaciones de recolecciones se preparan como datos. La sustitución (RN-23) la hace `fn_sustituir_asignacion`, que copia a la nueva asignación la misma operación y el mismo intervalo de la original; el CHECK no lo garantiza por sí solo, pero la ruta de escritura sí, y D-V08 lo comprueba en los datos. |
+| Archivos modificados | `sql/01_esquema.sql` (tabla `asignacion`: `ck_asignacion_una_operacion`); `sql/02_datos.sql` (dos asignaciones de recolección y una de salida); `sql/03_rutinas.sql` (`fn_asignar_salida`, `fn_sustituir_asignacion`); `pruebas/05_pruebas.sql`. |
+| Evidencia de validación | **P02-V01a y P02-V01b:** asignación válida a una salida. **D-V08:** las dos asignaciones de recolección de partida atienden una sola operación, y toda asignación sustituta atiende la misma operación que su original. **D-I30:** rechazo de una asignación a una salida y a una recolección a la vez (`ck_asignacion_una_operacion`). **D-I31:** rechazo de una asignación sin operación (`ck_asignacion_una_operacion`). Resultados observados: `evidencias/pruebas_<versión>.log`. |
 
 ### CAM-009 — Unidades de peso, dimensiones y volumen
 
@@ -204,8 +208,8 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Justificación | Conserva las unidades que ya definió el Proyecto 1 y agrega la de volumen con la unidad habitual para la capacidad de un vehículo. Derivar el volumen evita guardarlo duplicado e inconsistente con las dimensiones. |
 | Reglas relacionadas | RN-07, RN-08, RN-10, RN-20, S-07. |
 | Impacto en modelo y operaciones | La validación de carga de G08-P02 compara la suma de pesos (kg) con `capacidad_peso` y la suma de volúmenes derivados (m³) con `capacidad_volumen`. La cotización de G08-P01 guarda `cotiz_peso` en kg y `cotiz_volumen` en m³. Los datos de prueba deben respetar estas unidades. |
-| Archivos modificados | _Previsto:_ `sql/01_esquema.sql` (tablas `paquete`, `medicion`, `vehiculo`, `tarifa`, `envio`); diccionario en `modelo/`. |
-| Evidencia de validación | _Pendiente._ Debe mostrar: rechazo de peso, dimensión o capacidad iguales a 0 o negativos; cálculo del volumen de un paquete conocido (por ejemplo, 30 × 20 × 10 cm = 0,006 m³); y carga exacta en una dimensión sin exceder la otra (G08-P02-L). |
+| Archivos modificados | `sql/01_esquema.sql` (tablas `paquete`, `medicion`, `vehiculo`, `tarifa` y `envio`: unidades en comentarios y CHECK de valores positivos); `sql/03_rutinas.sql` (volumen = largo × ancho × alto / 1 000 000 en `sp_crear_envio` y `sp_confirmar_salida`); `modelo/Modelo_Relacional.md` (unidades del diccionario); `pruebas/05_pruebas.sql`. |
+| Evidencia de validación | **P01-A01:** rechazo de un peso declarado igual a 0 (`ck_paquete_declarado`). **D-I43:** rechazo de una medición con una dimensión negativa (`ck_medicion_valores`). **D-I17:** rechazo de una capacidad de vehículo igual a 0 (`ck_vehiculo_capacidades`). **D-V09:** un paquete de 30 × 20 × 10 cm se cotiza con 0,006 m³. **P02-L01 y P02-L02:** carga exacta en peso y en volumen aceptada; peso exacto con volumen excedido rechazado. Resultados observados: `evidencias/pruebas_<versión>.log`. |
 
 ### CAM-010 — Categoría «Otro» en los medios de contacto
 
@@ -218,9 +222,9 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Modificación realizada | En las tres tablas: el dominio de `tipo_medio` pasa a TELEFONO, CORREO, WHATSAPP y **OTRO**; se agrega `descripcion_medio` (texto, NULL); se agrega un CHECK: `descripcion_medio` es obligatoria cuando `tipo_medio = 'OTRO'` y nula en los demás casos. La clave primaria no cambia. |
 | Justificación | Representa cualquier medio sin inventar una lista cerrada y sin confundirlo con WHATSAPP, que se conserva como categoría propia. Exigir la descripción evita un valor sin significado. Prohibirla en los demás tipos evita información redundante. |
 | Reglas relacionadas | RN-01, RN-02, RN-04. |
-| Impacto en modelo y operaciones | Los datos de Lab03 no cambian, porque no usan OTRO. `sp_registrar_contacto` no recibe descripción, así que no puede registrar un primer medio de tipo OTRO (el CHECK lo rechazaría); funciona igual para los demás tipos. Se decide al revisar la rutina si se amplía. |
-| Archivos modificados | _Previsto:_ `sql/01_esquema.sql` (tablas `medio_contacto_cliente`, `medio_contacto_contacto`, `medio_contacto_participante`). |
-| Evidencia de validación | _Pendiente._ Debe mostrar: medio OTRO con descripción aceptado; rechazo de OTRO sin descripción; rechazo de TELEFONO con descripción; rechazo de un tipo fuera del dominio; y lectura posterior. |
+| Impacto en modelo y operaciones | Los datos de Lab03 no cambian, porque no usan OTRO. `sp_registrar_contacto` se conserva sin cambios: no recibe descripción, así que el primer medio de un contacto no puede ser de tipo OTRO; un medio OTRO se agrega después con un `INSERT` en `medio_contacto_contacto` que incluye la descripción. La limitación queda anotada en la cabecera de la rutina y en la sección 3.1. |
+| Archivos modificados | `sql/01_esquema.sql` (tablas `medio_contacto_cliente`, `medio_contacto_contacto` y `medio_contacto_participante`: dominio con OTRO, columna `descripcion_medio` y CHECK `ck_*_descripcion`); `pruebas/05_pruebas.sql`. |
+| Evidencia de validación | **D-V01:** medio OTRO con descripción aceptado y lectura posterior. **D-I03:** rechazo de OTRO sin descripción (`ck_medio_contacto_cliente_descripcion`). **D-I46:** rechazo de TELEFONO con descripción (misma restricción). **D-I47:** rechazo de un tipo fuera del dominio (`ck_medio_contacto_cliente_tipo`). Las pruebas usan `medio_contacto_cliente`; las otras dos tablas tienen las mismas restricciones con su propio nombre. Resultados observados: `evidencias/pruebas_<versión>.log`. |
 
 ### CAM-011 — Solo las organizaciones registran contactos, por cualquier ruta
 
@@ -234,8 +238,8 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Justificación | La regla queda garantizada por la base en todas las rutas de escritura (procedimiento, `INSERT` o `UPDATE` directos y cambios en el cliente), y no solo por el procedimiento. **Alternativa considerada:** repetir `tipo_cliente` en CONTACTO con una FK compuesta. Se descartó por decisión del grupo. |
 | Reglas relacionadas | RN-02, S-02. |
 | Impacto en modelo y operaciones | La regla «al menos una facultad por contacto» sigue dependiendo de `sp_registrar_contacto`, que inserta el contacto y su primera facultad en la misma transacción. Un `INSERT` directo en CONTACTO sin facultad sigue siendo posible: se documenta como ruta no admitida para el registro de contactos. Los datos de Lab03 cumplen la regla. |
-| Archivos modificados | _Previsto:_ `sql/01_esquema.sql` (funciones y triggers sobre `contacto` y `cliente`). |
-| Evidencia de validación | _Pendiente._ Debe mostrar: contacto de una organización aceptado; rechazo de un `INSERT` directo de contacto para un cliente PERSONA_FISICA; rechazo de cambiar a PERSONA_FISICA un cliente con contactos; cambio aceptado para un cliente sin contactos; y lectura posterior. |
+| Archivos modificados | `sql/01_esquema.sql` (funciones y triggers `fn_contacto_solo_organizacion` / `trg_contacto_solo_organizacion` sobre `contacto`, y `fn_cliente_tipo_con_contactos` / `trg_cliente_tipo_con_contactos` sobre `cliente`); `pruebas/05_pruebas.sql`. |
+| Evidencia de validación | **D-R05:** contacto de una organización aceptado, con su facultad y su medio. **D-I06:** rechazo de un `INSERT` directo de contacto para un cliente PERSONA_FISICA (`ck_contacto_cliente_organizacion`). **D-I07:** rechazo de cambiar a PERSONA_FISICA un cliente con contactos (`ck_cliente_organizacion_con_contactos`). **D-V10:** cambio a PERSONA_FISICA aceptado para un cliente sin contactos, con lectura posterior. **D-R06:** `sp_registrar_contacto` conserva su validación propia y rechaza a una persona física. Resultados observados: `evidencias/pruebas_<versión>.log`. |
 
 ### CAM-012 — Mínimos de envíos, paquetes y devoluciones
 
@@ -245,12 +249,12 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Fuente u origen | **Requisito:** S-06 y RN-07 (al menos un envío por solicitud y un paquete por envío); anexo G08-P01-I y sección «Transacción» de P01 (no crear cabecera incompleta como éxito); CAM-004 (un paquete por devolución). **Decisión propia** del grupo: solución mixta. |
 | Elemento afectado | Relaciones ENVIO y PAQUETE (triggers diferidos); SOLICITUD y DEVOLUCION (ruta de escritura documentada). |
 | Situación anterior | **P1:** S-06 fija la participación mínima en 1, pero el propio supuesto aclara que el orden de registro no se considera en el diseño lógico; ninguna FK puede exigir filas dependientes. **Lab03:** solo se implementó SOLICITUD, sin envíos. **Observado:** sin un mecanismo adicional, podría confirmarse una solicitud sin envíos, un envío sin paquetes o una devolución sin paquete. |
-| Modificación realizada | **Envío → paquete (garantizado por cualquier ruta):** triggers de restricción diferidos (`DEFERRABLE INITIALLY DEFERRED`) que, al confirmar la transacción, rechazan un envío sin paquetes; se disparan al insertar un envío y al eliminar o mover un paquete a otro envío. **Solicitud → envío y devolución → paquete (ruta controlada):** las rutinas de P01 crean la solicitud con sus envíos en una sola transacción, y los datos de devolución se cargan con su paquete en la misma transacción. Se documentan como las rutas de escritura admitidas. |
+| Modificación realizada | **Envío → paquete (garantizado por cualquier ruta):** triggers de restricción diferidos (`DEFERRABLE INITIALLY DEFERRED`) que, al confirmar la transacción, rechazan un envío sin paquetes; se disparan al insertar un envío y al eliminar o mover un paquete a otro envío. **Devolución → paquete (ruta controlada):** una devolución y su paquete se registran en la misma transacción, como en los datos de partida y en las pruebas. **Solicitud → envío:** no se implementa un mecanismo; `sp_crear_envio` asocia cada envío a una solicitud existente y ninguna rutina de esta entrega crea solicitudes. |
 | Justificación | El mínimo envío → paquete es parte del proceso evaluado (G08-P01) y se garantiza por la base, aunque se escriba directo en las tablas. Los otros dos mínimos no forman parte de un proceso con riesgo de quedar a medias en esta entrega, y garantizarlos con triggers agregaría complejidad sin beneficio para los procesos asignados. **Alternativas consideradas:** solo ruta controlada para todo (no protege el proceso P01 de escrituras directas) y triggers diferidos para todo (más código y más difícil de mantener). |
 | Reglas relacionadas | S-06, RN-05, RN-07, RN-19; CAM-004. |
-| Impacto en modelo y operaciones | Un envío y sus paquetes deben insertarse en la misma transacción; si se insertan con autocommit separados, el envío se rechaza. Los datos de prueba deben respetarlo. Borrar el último paquete de un envío se rechaza al confirmar, salvo que se borre también el envío. Un `INSERT` directo de solicitud sin envíos o de devolución sin paquete sigue siendo posible: se documenta como ruta no admitida. |
-| Archivos modificados | _Previsto:_ `sql/01_esquema.sql` (triggers sobre `envio` y `paquete`); `sql/03_rutinas.sql` (rutinas de P01); `sql/02_datos.sql`. |
-| Evidencia de validación | _Pendiente._ Debe mostrar: envío con paquetes confirmado; rechazo al confirmar un envío sin paquetes (sin dejar cabecera); rechazo al borrar el último paquete de un envío; y que el rechazo revierte toda la transacción. |
+| Impacto en modelo y operaciones | Un envío y sus paquetes deben insertarse en la misma transacción; si se insertan con autocommit separados, el envío se rechaza. Borrar el último paquete de un envío se rechaza al confirmar, salvo que se borre también el envío. Un `INSERT` directo de devolución sin paquete sigue siendo posible: se documenta como ruta no admitida. Una solicitud puede existir sin envíos mientras no se atiende (supuesto PEN-25): los datos de partida conservan del Lab03 las solicitudes 3, 5 y 7 en ese estado. |
+| Archivos modificados | `sql/01_esquema.sql` (función `fn_envio_con_paquetes` y triggers `trg_envio_con_paquetes` y `trg_paquete_envio_no_vacio`); `sql/03_rutinas.sql` (`sp_crear_envio`); `sql/02_datos.sql` (envíos con sus paquetes y devolución con su paquete, cada uno en una transacción); `pruebas/05_pruebas.sql`. |
+| Evidencia de validación | **P01-V01a:** la solicitud 7, sin envíos en los datos de partida, origina dos envíos al ejecutar P01. **P01-V01b:** cada envío queda confirmado con sus paquetes. **P01-I02:** la rutina rechaza un envío sin paquetes sin dejar cabecera. **D-I48:** un envío insertado directamente, sin paquetes, se rechaza al confirmar (`ck_envio_con_paquetes`) y no queda la cabecera. **D-I24:** borrar todos los paquetes de un envío se rechaza al confirmar y los dos paquetes siguen guardados. **P01-A01:** el fallo del segundo paquete revierte toda la transacción. Resultados observados: `evidencias/pruebas_<versión>.log`. |
 
 ### CAM-013 — Tarifa aplicable al pagador y vigente
 
@@ -264,8 +268,8 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Justificación | Cumple RN-08 en el proceso evaluado. La cotización queda congelada en el propio envío (`precio_cotizado` y `cotiz_*`), así que la validación importa en el momento de crear el envío y no después. **Alternativa considerada:** un trigger en ENVIO. Se descartó por decisión del grupo. |
 | Reglas relacionadas | RN-08, S-05, RN-06. |
 | Impacto en modelo y operaciones | La validación depende de la ruta controlada de P01: un `INSERT` directo en ENVIO podría usar una tarifa no aplicable. Se documenta como ruta no admitida para crear envíos. |
-| Archivos modificados | _Previsto:_ `sql/01_esquema.sql` (tabla `tarifa`); `sql/03_rutinas.sql` (rutina de creación de envíos). |
-| Evidencia de validación | _Pendiente._ Debe mostrar: envío con tarifa general aceptado; envío con tarifa de contrato del propio pagador aceptado; rechazo con tarifa de contrato de otro cliente; rechazo con tarifa fuera de vigencia; rechazo de una tarifa con solo una de las dos columnas del cliente. |
+| Archivos modificados | `sql/01_esquema.sql` (tabla `tarifa`: `ck_tarifa_cliente_completo`); `sql/03_rutinas.sql` (`sp_crear_envio`: `ck_envio_tarifa_pagador`, `ck_envio_tarifa_vigente`, además de `ck_envio_tarifa_servicio` y `ck_envio_tarifa_rango`); `pruebas/05_pruebas.sql`. |
+| Evidencia de validación | **D-V11:** envío con tarifa general aceptado. **D-V15:** envío con la tarifa de contrato de su propio pagador aceptado, con la cotización copiada. **P01-I08:** rechazo con tarifa de contrato de otro cliente (`ck_envio_tarifa_pagador`). **D-I49:** rechazo con tarifa fuera de vigencia (`ck_envio_tarifa_vigente`). **D-I23:** rechazo de una tarifa con solo una de las dos columnas del cliente (`ck_tarifa_cliente_completo`). Además, **D-I50** y **D-I51** rechazan un servicio distinto al de la tarifa y un peso fuera de su rango. Resultados observados: `evidencias/pruebas_<versión>.log`. |
 
 ### CAM-014 — Las mediciones solo se agregan
 
@@ -279,8 +283,8 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Justificación | Garantiza RN-10 por cualquier ruta de escritura y cubre la concurrencia del anexo: dos sesiones que registran mediciones del mismo paquete solo pueden agregar filas nuevas (y la clave primaria impide que ambas usen el mismo número). |
 | Reglas relacionadas | RN-10, S-07. |
 | Impacto en modelo y operaciones | Para corregir una medición errónea se registra una nueva y se cambia la medición aplicada del paquete (`num_medicion_aplicada`). Los datos de prueba no pueden corregirse con `UPDATE`; hay que recargar la base. |
-| Archivos modificados | _Previsto:_ `sql/01_esquema.sql` (función y trigger sobre `medicion`). |
-| Evidencia de validación | _Pendiente._ Debe mostrar: nueva medición agregada conservando las anteriores; rechazo de `UPDATE` sobre una medición; rechazo de `DELETE` de una medición; eliminación permitida al borrar el paquete completo. |
+| Archivos modificados | `sql/01_esquema.sql` (función `fn_medicion_solo_agregar` y trigger `trg_medicion_solo_agregar`); `sql/03_rutinas.sql` (`sp_registrar_medicion`); `pruebas/05_pruebas.sql`; `pruebas/concurrencia_a.sql` y `pruebas/concurrencia_b.sql`. |
+| Evidencia de validación | **P01-L01a y P01-L01b:** una nueva medición se agrega, conserva la anterior y lo declarado, y pasa a ser la aplicada. **P01-I09:** rechazo de `UPDATE` sobre una medición (`ck_medicion_solo_agregar`). **D-I52:** rechazo de `DELETE` de una medición (misma restricción). **D-V12:** borrar un envío elimina en cascada su paquete y sus mediciones. **C2-B y C2-F:** dos sesiones miden el mismo paquete y se conservan las dos mediciones. Resultados observados: `evidencias/pruebas_<versión>.log` y `evidencias/concurrencia_b_<versión>.log`. |
 
 ### CAM-015 — Sin traslapes de asignaciones ni de periodos fuera de servicio
 
@@ -294,8 +298,8 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Justificación | La regla que el Proyecto 1 declaraba no representable queda garantizada por la base, por cualquier ruta y también en concurrencia: si dos sesiones intentan asignar el mismo recurso en el mismo horario, una espera y luego es rechazada. El intervalo `[inicio, fin)` permite que una asignación empiece justo cuando termina otra, como dice S-13. La columna `vigente` conserva la asignación original (RN-23) sin que bloquee el recurso. **Alternativas consideradas:** triggers o validación en la rutina (no protegen la concurrencia sin bloqueos explícitos); acortar la asignación original (alteraría la historia). |
 | Reglas relacionadas | RN-21, RN-23, S-13, RN-20. |
 | Impacto en modelo y operaciones | La sustitución (G08-P02) se hace en una transacción: marcar la original como no vigente e insertar la nueva con `id_asignacion_sustituida`. Que una asignación no vigente esté efectivamente sustituida lo garantiza la rutina de sustitución. Que el vehículo no esté fuera de servicio durante una asignación (RN-20) se valida en la rutina de P02 (PEN-10). |
-| Archivos modificados | _Previsto:_ `sql/01_esquema.sql` (extensión, tablas `asignacion` y `periodo_fuera_servicio`). |
-| Evidencia de validación | _Pendiente._ Debe mostrar: dos asignaciones consecutivas del mismo vehículo aceptadas (una termina cuando empieza la otra); rechazo de asignaciones superpuestas de la misma persona y del mismo vehículo; sustitución aceptada conservando la original como no vigente; rechazo de periodos fuera de servicio superpuestos; y la demostración concurrente de P02. |
+| Archivos modificados | `sql/01_esquema.sql` (extensión `btree_gist`; tabla `asignacion`: `vigente`, `ck_asignacion_intervalo`, `ex_asignacion_personal_traslape`, `ex_asignacion_vehiculo_traslape`; tabla `periodo_fuera_servicio`: `ex_periodo_fuera_servicio_traslape`, `ck_periodo_fuera_servicio_intervalo`); `sql/03_rutinas.sql` (`fn_sustituir_asignacion`); `pruebas/05_pruebas.sql`; `pruebas/concurrencia_a.sql` y `pruebas/concurrencia_b.sql`. |
+| Evidencia de validación | **D-V13:** dos asignaciones consecutivas del mismo vehículo y la misma persona aceptadas (08:00–12:00 y 12:00–16:00). **P02-I05 y P02-I06:** rechazo de asignaciones superpuestas de la misma persona y del mismo vehículo. **P02-V02a:** sustitución aceptada; la original se conserva como no vigente. **D-I18:** rechazo de periodos fuera de servicio superpuestos. **D-I19:** rechazo de un periodo que termina antes de empezar. **C3-B1, C3-B2 y C3-F:** demostración concurrente de P02. Resultados observados: `evidencias/pruebas_<versión>.log` y `evidencias/concurrencia_b_<versión>.log`. |
 
 ### CAM-016 — La función ejercida debe ser una función de la persona
 
@@ -309,8 +313,8 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Justificación | La clave primaria de FUNCION_PERSONAL ya representa «esta persona desempeña esta función», así que la regla se garantiza de forma declarativa en ambas direcciones: no se asigna una función ajena y no se elimina una función que está en uso. También funciona en concurrencia sin bloqueos explícitos. **Alternativa considerada:** un trigger, que requeriría código en ASIGNACION y en FUNCION_PERSONAL para lograr lo mismo. |
 | Reglas relacionadas | RN-22, S-14. |
 | Impacto en modelo y operaciones | La FK simple de ASIGNACION a PERSONAL se conserva. Las asignaciones históricas impiden quitarle a una persona una función que ejerció. Los datos de prueba deben registrar las funciones antes que las asignaciones. |
-| Archivos modificados | _Previsto:_ `sql/01_esquema.sql` (tabla `asignacion`). |
-| Evidencia de validación | _Pendiente._ Debe mostrar: asignación con una función de la persona aceptada; rechazo de una asignación con una función que la persona no tiene; rechazo de eliminar una función que está en uso en una asignación. |
+| Archivos modificados | `sql/01_esquema.sql` (tabla `asignacion`: `fk_asignacion_funcion_personal`); `pruebas/05_pruebas.sql`. |
+| Evidencia de validación | **P02-V01a y P02-V01b:** asignación aceptada con una función que la persona tiene (CONDUCTOR). **D-I32:** rechazo de una asignación con una función que la persona no tiene (`fk_asignacion_funcion_personal`). **D-I53:** rechazo de eliminar una función que está en uso en una asignación (misma restricción). Resultados observados: `evidencias/pruebas_<versión>.log`. |
 
 ### CAM-017 — Toda ruta tiene al menos un destino
 
@@ -324,8 +328,8 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Justificación | Cumple RN-13 sin restringir de más: una ruta puede ir a una sede, a una zona o a una sede indicando también su zona. |
 | Reglas relacionadas | RN-13. |
 | Impacto en modelo y operaciones | Ninguno sobre las salidas de ruta. Los datos de prueba deben incluir al menos una ruta hacia una sede y una hacia una zona. |
-| Archivos modificados | _Previsto:_ `sql/01_esquema.sql` (tabla `ruta`). |
-| Evidencia de validación | _Pendiente._ Debe mostrar: ruta hacia una sede aceptada; ruta hacia una zona aceptada; ruta con ambas aceptada; rechazo de una ruta sin destino. |
+| Archivos modificados | `sql/01_esquema.sql` (tabla `ruta`: `ck_ruta_destino`); `sql/02_datos.sql` (rutas hacia sede, hacia zona y hacia ambas); `pruebas/05_pruebas.sql`. |
+| Evidencia de validación | **D-V14:** la ruta 1 tiene sede y zona de destino, la ruta 2 solo sede y la ruta 3 solo zona. **D-I20:** rechazo de una ruta sin destino (`ck_ruta_destino`). Resultados observados: `evidencias/pruebas_<versión>.log`. |
 
 ### CAM-018 — El contexto de un evento corresponde a su paquete
 
@@ -339,8 +343,8 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Justificación | Hace que la base rechace el cruce de identidad que pide demostrar el anexo, sin código adicional y por cualquier ruta. No afecta la normalización: no agrega datos (las columnas del paquete ya existen en el evento) y las nuevas claves alternativas son superclaves de claves existentes, así que no crean dependencias funcionales nuevas. **Alternativa considerada:** un trigger, que requeriría más código y cubrir también los cambios en el manifiesto. |
 | Reglas relacionadas | RN-13, RN-19, RN-24, RN-25. |
 | Impacto en modelo y operaciones | Un evento con salida solo se registra si el paquete ya está en el manifiesto de esa salida. Un paquete con eventos en una salida no puede quitarse de su manifiesto (RESTRICT). Los datos de prueba deben crear el manifiesto antes que los eventos de salida. |
-| Archivos modificados | _Previsto:_ `sql/01_esquema.sql` (tablas `evento_seguimiento` y `devolucion_paquete`). |
-| Evidencia de validación | _Pendiente._ Debe mostrar (G08-P03-I): evento con salida válida aceptado; rechazo de un evento que apunta a una salida donde el paquete no viaja; rechazo de una corrección que apunta a un evento de otro paquete; rechazo de un evento con la devolución de otro paquete; y que la ubicación actual del paquete no cambia tras los rechazos. |
+| Archivos modificados | `sql/01_esquema.sql` (tabla `evento_seguimiento`: `fk_evento_seguimiento_salida_paquete`, `fk_evento_seguimiento_devolucion_paquete`, `fk_evento_seguimiento_corregido` y la clave alternativa `uq_evento_seguimiento_paquete`; tabla `devolucion_paquete`: `uq_devolucion_paquete_contexto`); `pruebas/05_pruebas.sql`. |
+| Evidencia de validación | **P03-V01a:** evento con una salida válida aceptado (salida de sede con la salida de P02-V01a). **P03-I02:** rechazo de un evento que apunta a una salida donde el paquete no viaja (`fk_evento_seguimiento_salida_paquete`); la ubicación actual del paquete no cambia. **D-I54:** rechazo de una corrección que apunta a un evento de otro paquete (`fk_evento_seguimiento_corregido`). **D-I55:** rechazo de un evento con la devolución de otro paquete (`fk_evento_seguimiento_devolucion_paquete`). En los tres rechazos no queda ningún evento nuevo. Resultados observados: `evidencias/pruebas_<versión>.log`. |
 
 ### CAM-019 — Una sola entrega final válida por paquete
 
@@ -354,8 +358,8 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Justificación | La regla que el Proyecto 1 declaraba no representable queda garantizada por la base, por cualquier ruta y también en concurrencia (dos entregas finales simultáneas del mismo paquete: una se rechaza). **Alternativas consideradas:** un trigger (más código y bloqueos explícitos) o una rutina (la entrega no es un proceso asignado, así que no habría ruta controlada que la valide). |
 | Reglas relacionadas | RN-14, RN-15, RN-16. |
 | Impacto en modelo y operaciones | Los datos de prueba pueden incluir varios intentos no finales por paquete y, como máximo, una entrega final. |
-| Archivos modificados | _Previsto:_ `sql/01_esquema.sql` (índice sobre `entrega_paquete`). |
-| Evidencia de validación | _Pendiente._ Debe mostrar: varios intentos no finales del mismo paquete aceptados; una entrega final aceptada; rechazo de una segunda entrega final del mismo paquete; y una entrega final de otro paquete aceptada. |
+| Archivos modificados | `sql/01_esquema.sql` (índice único parcial `uq_entrega_paquete_final` sobre `entrega_paquete`); `pruebas/05_pruebas.sql`. |
+| Evidencia de validación | **D-V04:** tres intentos del mismo paquete, dos no finales y uno final ENTREGADO, aceptados y leídos. **D-I34:** rechazo de una segunda entrega final del mismo paquete (`uq_entrega_paquete_final`). **D-V16:** otro paquete (EC-2026-000090/1) tiene su propia entrega final, independiente de la anterior. Resultados observados: `evidencias/pruebas_<versión>.log`. |
 
 ### CAM-020 — La devolución nace de una entrega rechazada del mismo paquete
 
@@ -369,8 +373,8 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Justificación | Toda devolución queda vinculada con su causa (RN-19): el intento de entrega en el que ese mismo paquete fue rechazado. La base lo garantiza sin código y también impide cambiar después el resultado de esa entrega. La referencia a INCIDENCIA se elimina porque no tiene sustento en las reglas; la relación INCIDENCIA se conserva completa. Interpretación de RN-15: «devolución al remitente» es una próxima acción que se anota en una entrega no completada; la devolución se registra cuando un intento de entrega del paquete termina rechazado. **Alternativas consideradas:** permitir también entregas no completadas como causa (requería tres triggers sobre ENTREGA, ENTREGA_PAQUETE y DEVOLUCION_PAQUETE); verificar el rechazo con un trigger. No se normaliza peor: `resultado_entrega` es una constante que solo sirve de destino de la FK. |
 | Reglas relacionadas | RN-15, RN-16, RN-17, RN-19, S-16 (modificado en CAM-004). |
 | Impacto en modelo y operaciones | Modifica la estructura definida en CAM-004 (se conservan la devolución por paquete, la UK de `id_devolucion` y la FK `(id_devolucion, numero_guia)`). Una entrega puede originar devoluciones de varios paquetes y envíos. Una entrega cuyo paquete ya fue devuelto no puede cambiar el resultado de ese paquete. Resuelve PEN-17: la causa es obligatoria. |
-| Archivos modificados | _Previsto:_ `sql/01_esquema.sql` (tablas `devolucion`, `devolucion_paquete`, `entrega_paquete`); `modelo/Modelo_Relacional.md`. |
-| Evidencia de validación | _Pendiente._ Debe mostrar: devolución de un paquete rechazado en una entrega aceptada; rechazo de una devolución que apunta a una entrega donde el paquete no estaba; rechazo de una devolución sobre una entrega exitosa; rechazo de cambiar el resultado de una entrega ya devuelta; y lectura posterior. |
+| Archivos modificados | `sql/01_esquema.sql` (tablas `devolucion`, `devolucion_paquete` con `id_entrega`, `resultado_entrega`, `ck_devolucion_paquete_rechazado` y `fk_devolucion_paquete_entrega_rechazada`, y `entrega_paquete` con `uq_entrega_paquete_resultado`); `sql/02_datos.sql` (entrega 1 y devolución 1); `modelo/Modelo_Relacional.md`; `pruebas/05_pruebas.sql`. |
+| Evidencia de validación | **D-V05 y D-V07:** devoluciones de paquetes rechazados en una entrega, aceptadas y leídas. **D-I38:** rechazo de una devolución sobre una entrega no completada. **D-I56:** rechazo de una devolución sobre una entrega exitosa. **D-I57:** rechazo de una devolución que apunta a una entrega donde el paquete no estaba. **D-I58:** rechazo de cambiar el resultado de una entrega cuyo paquete ya fue devuelto. Las cuatro por `fk_devolucion_paquete_entrega_rechazada`. **D-I41:** rechazo de un resultado distinto de RECHAZADO en la devolución (`ck_devolucion_paquete_rechazado`). Resultados observados: `evidencias/pruebas_<versión>.log`. |
 
 ### CAM-021 — El resultado de una incidencia por paquete es explícito
 
@@ -384,8 +388,8 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Justificación | Cada paquete afectado tiene siempre un resultado explícito, de modo que una consulta puede listar los pendientes sin interpretar nulos. |
 | Reglas relacionadas | RN-17, RN-18. |
 | Impacto en modelo y operaciones | Al registrar una incidencia, cada paquete afectado nace como PENDIENTE. Que una incidencia no se marque RESUELTA mientras tenga paquetes PENDIENTE se valida en la rutina de P03. |
-| Archivos modificados | _Previsto:_ `sql/01_esquema.sql` (tabla `incidencia_paquete`). |
-| Evidencia de validación | _Pendiente._ Debe mostrar: paquete afectado registrado como PENDIENTE por defecto; resultados distintos para dos paquetes de la misma incidencia; rechazo de un resultado nulo o fuera del dominio. |
+| Archivos modificados | `sql/01_esquema.sql` (tabla `incidencia_paquete`: `resultado` NN con valor por defecto PENDIENTE y `ck_incidencia_paquete_resultado`); `pruebas/05_pruebas.sql`. |
+| Evidencia de validación | **P03-V03a:** los paquetes afectados nacen como PENDIENTE. **P03-V03b y P03-V04:** dos paquetes de la misma incidencia con resultados distintos (RESUELTO y PENDIENTE; después RESUELTO y SIN_SOLUCION). **D-I64:** rechazo de un resultado nulo (violación de NOT NULL, SQLSTATE 23502). **P03-I13:** rechazo de un resultado fuera del dominio. **P03-I11:** la rutina no cierra una incidencia con paquetes pendientes. Resultados observados: `evidencias/pruebas_<versión>.log`. |
 
 ### CAM-022 — La persona de una entrega es mensajera
 
@@ -399,8 +403,8 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Justificación | Garantiza RN-14 de forma declarativa y en ambas direcciones: no se registra una entrega con alguien que no es mensajero, ni se le quita la función a quien tiene entregas. Es la misma técnica de CAM-016 y CAM-020. **Alternativa considerada:** un trigger, que no cubriría el retiro posterior de la función. |
 | Reglas relacionadas | RN-14, RN-22, S-14. |
 | Impacto en modelo y operaciones | Los datos de prueba deben asignar la función MENSAJERO a las personas que realizan entregas antes de registrarlas. |
-| Archivos modificados | _Previsto:_ `sql/01_esquema.sql` (tabla `entrega`). |
-| Evidencia de validación | _Pendiente._ Debe mostrar: entrega con un mensajero aceptada; rechazo de una entrega con una persona sin la función MENSAJERO; rechazo de quitar la función MENSAJERO a una persona con entregas. |
+| Archivos modificados | `sql/01_esquema.sql` (tabla `entrega`: `funcion_mensajero`, `ck_entrega_funcion_mensajero` y `fk_entrega_mensajero`); `pruebas/05_pruebas.sql`. |
+| Evidencia de validación | **D-V04:** entregas registradas por personas con la función MENSAJERO, aceptadas. **D-I37:** rechazo de una entrega registrada por una persona sin la función MENSAJERO (`fk_entrega_mensajero`). **D-I59:** rechazo de quitar la función MENSAJERO a una persona con entregas (misma restricción). Resultados observados: `evidencias/pruebas_<versión>.log`. |
 
 ### CAM-023 — Datos de la entrega según el resultado de sus paquetes
 
@@ -414,8 +418,8 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Justificación | RN-15 relaciona datos de dos tablas, que un CHECK no puede comparar. El trigger diferido la garantiza por cualquier ruta y permite registrar la entrega y sus paquetes en cualquier orden dentro de la transacción. **Alternativas consideradas:** verificarlo solo con una consulta de las pruebas (dejaba la regla sin protección) y trasladar el receptor a cada paquete (contradice RN-14, que agrupa paquetes del mismo receptor). |
 | Reglas relacionadas | RN-14, RN-15, RN-19, RN-07 (condición PRUEBA_IDENTIDAD). |
 | Impacto en modelo y operaciones | La entrega y sus paquetes deben registrarse en una sola transacción con los datos correspondientes. Agregar la condición PRUEBA_IDENTIDAD a un paquete después de su entrega no se revisa retroactivamente. |
-| Archivos modificados | _Previsto:_ `sql/01_esquema.sql` (función y triggers sobre `entrega` y `entrega_paquete`). |
-| Evidencia de validación | _Pendiente._ Debe mostrar: entrega exitosa con receptor y constancia aceptada; rechazo al confirmar una entrega exitosa sin constancia; rechazo de una entrega de un paquete con PRUEBA_IDENTIDAD sin documento; rechazo de una entrega no completada sin motivo; y rechazo de quitar después la constancia de una entrega exitosa. |
+| Archivos modificados | `sql/01_esquema.sql` (función `fn_entrega_datos_resultado` y triggers diferidos `trg_entrega_paquete_datos_resultado` y `trg_entrega_datos_resultado`); `pruebas/05_pruebas.sql`. |
+| Evidencia de validación | **D-V04:** entrega exitosa con receptor y constancia, y entregas no completadas con motivo y próxima acción, aceptadas. **D-I35:** rechazo al confirmar una entrega exitosa sin receptor ni constancia (`ck_entrega_exitosa_receptor`). **D-I60:** rechazo de la entrega de un paquete con PRUEBA_IDENTIDAD sin documento mostrado (`ck_entrega_documento_identidad`). **D-I36:** rechazo de una entrega no completada sin motivo ni próxima acción (`ck_entrega_no_completada_motivo`). **D-I61:** rechazo de quitar después la constancia de una entrega exitosa (`ck_entrega_exitosa_receptor`). Las pruebas de rechazo ejecutan `SET CONSTRAINTS ALL IMMEDIATE`, que hace la misma verificación que la confirmación. Resultados observados: `evidencias/pruebas_<versión>.log`. |
 
 ### CAM-024 — Un evento de seguimiento no puede tener momento futuro
 
@@ -430,7 +434,7 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Reglas relacionadas | RN-24, RN-25; CAM-003. |
 | Impacto en modelo y operaciones | La estructura no cambia. Un `INSERT` directo en EVENTO_SEGUIMIENTO no valida esta regla: la ruta admitida son las rutinas de P03. |
 | Archivos modificados | `sql/03_rutinas.sql` (`fn_registrar_evento`, `fn_corregir_evento`). |
-| Evidencia de validación | _Pendiente._ Debe mostrar: evento con momento pasado aceptado; rechazo de un evento con momento futuro. |
+| Evidencia de validación | **P03-V01a:** eventos con momento pasado aceptados. **P03-L02:** un hecho registrado después de ocurrir sigue permitido. **P03-I07:** rechazo de un evento con momento futuro (`ck_evento_seguimiento_momento`), sin cambiar la ubicación actual. Resultados observados: `evidencias/pruebas_<versión>.log`. |
 
 ### CAM-025 — Compatibilidad del vehículo con la carga (PEN-10)
 
@@ -445,7 +449,7 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Reglas relacionadas | RN-20, S-07; CAM-009, CAM-015. |
 | Impacto en modelo y operaciones | La estructura no cambia. La demostración concurrente de P02 se hace con dos sesiones que compiten por el mismo vehículo o la misma persona (rechazo por las restricciones de exclusión de CAM-015); la salida se bloquea al confirmar para que nadie modifique su manifiesto durante la revisión. |
 | Archivos modificados | `sql/03_rutinas.sql` (`fn_asignar_salida`, `sp_confirmar_salida`). |
-| Evidencia de validación | _Pendiente._ Debe mostrar: confirmación aceptada con carga exacta en peso y por debajo en volumen; rechazo por exceso de peso; rechazo por exceso de volumen; rechazo de asignar un vehículo en mantenimiento; rechazo de confirmar un paquete refrigerado en un vehículo no refrigerado. |
+| Evidencia de validación | **P02-V01b:** confirmación aceptada con la carga por debajo de la capacidad. **P02-L01:** confirmación aceptada con carga exacta en peso y en volumen. **P02-L02:** rechazo con peso exacto y volumen excedido, sin ignorar la otra dimensión. **P02-L03:** la carga usa la medición aplicada y no lo declarado. **P02-I01 y P02-I02:** rechazo por exceso de peso (`ck_salida_capacidad_peso`) y de volumen (`ck_salida_capacidad_volumen`). **P02-I03:** rechazo de asignar un vehículo en mantenimiento (`ck_asignacion_vehiculo_operativo`). **P02-I04:** rechazo de un vehículo con periodo fuera de servicio (`ck_asignacion_vehiculo_fuera_servicio`). **P02-I15:** rechazo de confirmar un paquete refrigerado en un vehículo no refrigerado (`ck_salida_refrigeracion`). **C4-B y C4-F:** con dos sesiones, la carga agregada durante la confirmación no entra y la salida queda sin sobrecarga. Resultados observados: `evidencias/pruebas_<versión>.log` y `evidencias/concurrencia_b_<versión>.log`. |
 
 ### CAM-026 — Reglas del manifiesto (PEN-12)
 
@@ -460,7 +464,7 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Reglas relacionadas | RN-13, S-12, RN-11; CAM-025. |
 | Impacto en modelo y operaciones | Interpreta S-12: la partida se marca con el estado de la salida y no con un evento. Un `INSERT` directo en SALIDA_PAQUETE no valida estas reglas: la ruta admitida es la rutina. |
 | Archivos modificados | `sql/03_rutinas.sql` (`sp_agregar_paquete_salida`, `sp_iniciar_salida`). |
-| Evidencia de validación | _Pendiente._ Debe mostrar: paquete aceptado agregado; rechazo de un paquete retenido o rechazado; rechazo de agregar a una salida confirmada; rechazo de un paquete que está en otra salida activa. |
+| Evidencia de validación | **P02-V01a:** paquetes aceptados agregados al manifiesto. **P02-I07, P02-I08 y P02-I09:** rechazo de un paquete retenido, rechazado o sin revisar (`ck_salida_paquete_aceptado`). **P02-I14:** rechazo de agregar a una salida confirmada (`ck_salida_planificada`). **P02-I10:** rechazo de un paquete que está en otra salida activa (`ck_salida_paquete_una_activa`). **C4-B:** con dos sesiones, la salida que se está confirmando no admite carga nueva. Resultados observados: `evidencias/pruebas_<versión>.log` y `evidencias/concurrencia_b_<versión>.log`. |
 
 ### CAM-027 — Requisitos para confirmar una salida y sustituir asignaciones
 
@@ -475,7 +479,22 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Reglas relacionadas | RN-13, RN-21, RN-23; CAM-008, CAM-015, CAM-016. |
 | Impacto en modelo y operaciones | La estructura no cambia. Si la sustitución falla (por ejemplo, por traslape del nuevo recurso), la transacción se deshace y la asignación original sigue vigente. |
 | Archivos modificados | `sql/03_rutinas.sql` (`sp_confirmar_salida`, `fn_sustituir_asignacion`). |
-| Evidencia de validación | _Pendiente._ Debe mostrar: confirmación aceptada con conductor y un solo vehículo; rechazo sin paquetes; rechazo sin conductor; rechazo con dos vehículos vigentes; sustitución aceptada conservando la original y su motivo; rechazo de sustituir en una salida confirmada; sustitución fallida que conserva la original vigente. |
+| Evidencia de validación | **P02-V01b:** confirmación aceptada con conductor y un solo vehículo. **P02-I11:** rechazo sin paquetes (`ck_salida_con_paquetes`). **P02-I12:** rechazo sin conductor (`ck_salida_con_conductor`). **D-I62:** rechazo con dos vehículos vigentes (`ck_salida_un_vehiculo`). **P02-V02a y P02-V02b:** sustitución aceptada conservando la original como no vigente y su motivo. **D-I63:** rechazo de sustituir en una salida ya confirmada (`ck_salida_planificada`). **P02-I13:** sustitución fallida que conserva la original vigente. Resultados observados: `evidencias/pruebas_<versión>.log`. |
+
+### CAM-028 — Un resultado de incidencia ya determinado no se sobrescribe
+
+| Campo | Información verificable |
+|---|---|
+| Identificador del cambio | CAM-028 |
+| Fuente u origen | **Requisito:** RN-18 (el resultado se determina para cada paquete afectado); anexo G08-P03, «Concurrencia pertinente» (dos sesiones que resuelven la misma incidencia conservan las acciones confirmadas sin pérdida silenciosa); AC-G08-P03-02 y AC-G08-P03-04. **Hallazgo** de la prueba de concurrencia C7. |
+| Elemento afectado | Operación `sp_resolver_paquete_incidencia` (G08-P03). |
+| Situación anterior | **P1:** RN-18 exige un resultado por paquete, pero no dice si puede cambiarse una vez determinado. **Lab03:** no implementado. **Observado:** la rutina actualizaba el resultado sin revisar el valor actual. Una segunda resolución del mismo paquete reemplazaba a la primera sin aviso, tanto en una sola sesión como con dos sesiones concurrentes; en este último caso, el bloqueo `FOR UPDATE` de la incidencia ordenaba las dos operaciones, pero la segunda sobrescribía a la primera al ejecutarse. |
+| Modificación realizada | Después de bloquear la incidencia, la rutina lee el resultado actual del paquete. Si ya no es PENDIENTE, rechaza la operación con `ck_incidencia_paquete_ya_resuelto` y no cambia nada. La lectura ocurre después del bloqueo, de modo que la segunda sesión ve el resultado que confirmó la primera. |
+| Justificación | El resultado de un paquete es una decisión registrada; sustituirla sin dejar rastro pierde información y contradice el anexo. **Alternativa considerada:** permitir el cambio conservando un historial de resultados en una relación nueva; se descartó porque el caso no pide modificar un resultado ya determinado y ampliaría el modelo sin una regla que lo respalde. |
+| Reglas relacionadas | RN-17, RN-18; CAM-021. |
+| Impacto en modelo y operaciones | La estructura no cambia. La rutina tiene un rechazo nuevo, `ck_incidencia_paquete_ya_resuelto`. `sp_cerrar_incidencia` no cambia. |
+| Archivos modificados | `sql/03_rutinas.sql` (`sp_resolver_paquete_incidencia`); `pruebas/05_pruebas.sql` (P03-I14); `pruebas/concurrencia_a.sql` y `pruebas/concurrencia_b.sql` (escenario C7). |
+| Evidencia de validación | **P03-I14** (una sesión): resolver otra vez un paquete ya RESUELTO es rechazado por `ck_incidencia_paquete_ya_resuelto` y el resultado sigue siendo RESUELTO. **C7-B y C7-F** (dos sesiones): la sesión B espera el `COMMIT` de la sesión A, es rechazada por la misma restricción y se conserva el RESUELTO de A, con el otro paquete todavía PENDIENTE. Resultados observados: `evidencias/pruebas_<versión>.log` y `evidencias/concurrencia_b_<versión>.log`. |
 
 ---
 
@@ -491,7 +510,7 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Reglas que cubre | Ninguna regla del negocio. Su clasificación es una **propuesta didáctica** del laboratorio: el propio código la marca como propuesta, y el anexo (secciones D y F) aclara que no asigna prioridades oficiales de transporte. No se usa en los procesos G08-P01, G08-P02 ni G08-P03 |
 | Razón para conservarlo | Funciona sobre relaciones que se mantienen y sirve como consulta complementaria del directorio de solicitudes |
 | Dependencias compatibles | CLIENTE (`condicion_contractual`) y SOLICITUD (`nivel_servicio`), sin cambios decididos a la fecha |
-| Pruebas actuales que confirman que sigue funcionando | Ejecutada el 25/11/2026 en PostgreSQL 19.0, sobre una base nueva cargada con los scripts de Lab03 (01, 02, 04, 03). `SELECT fn_prioridad_solicitud(6);` Esperado: `CRITICA` (solicitud MISMO_DIA). Observado: `CRITICA`. Coincide con el resultado histórico de Lab03 |
+| Pruebas actuales que confirman que sigue funcionando | Ejecutada el 25/11/2026 en PostgreSQL 19.0, sobre una base nueva cargada con los scripts de Lab03 (01, 02, 04, 03). `SELECT fn_prioridad_solicitud(6);` Esperado: `CRITICA` (solicitud MISMO_DIA). Observado: `CRITICA`. Coincide con el resultado histórico de Lab03 En esta entrega lo repite en cada ejecución **D-R04** de `pruebas/05_pruebas.sql`. |
 
 | Campo | Información verificable |
 |---|---|
@@ -501,7 +520,7 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Reglas que cubre | Ninguna regla del negocio (depende de `fn_prioridad_solicitud`, que es una propuesta didáctica). El propio código documenta que un `SELECT` equivalente da el mismo resultado; el cursor se conserva con fines didácticos |
 | Razón para conservarlo | Funciona y documenta su alternativa basada en conjuntos |
 | Dependencias compatibles | `fn_prioridad_solicitud`, SOLICITUD y CLIENTE |
-| Pruebas actuales que confirman que sigue funcionando | Ejecutada el 25/11/2026 en PostgreSQL 19.0, sobre la misma base. `SELECT * FROM fn_reporte_prioridades();` Esperado: 7 filas (1 NORMAL, 2 ALTA, 3 BAJA, 4 BAJA, 5 CRITICA, 6 CRITICA, 7 NORMAL). Observado: las mismas 7 filas y prioridades. Coincide con el resultado histórico de Lab03 |
+| Pruebas actuales que confirman que sigue funcionando | Ejecutada el 25/11/2026 en PostgreSQL 19.0, sobre la misma base. `SELECT * FROM fn_reporte_prioridades();` Esperado: 7 filas (1 NORMAL, 2 ALTA, 3 BAJA, 4 BAJA, 5 CRITICA, 6 CRITICA, 7 NORMAL). Observado: las mismas 7 filas y prioridades. Coincide con el resultado histórico de Lab03 En esta entrega lo repite en cada ejecución **D-R04** de `pruebas/05_pruebas.sql`. |
 
 | Campo | Información verificable |
 |---|---|
@@ -511,7 +530,7 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Reglas que cubre | RN-05 (solicitudes de un único contratante). Es la «función tabular de solicitudes» que el anexo pide reutilizar (sección D) |
 | Razón para conservarlo | SOLICITUD y CLIENTE no cambiaron de estructura; la función sigue siendo correcta |
 | Dependencias compatibles | CLIENTE y SOLICITUD |
-| Pruebas actuales que confirman que sigue funcionando | Ejecutada el 26/11/2026 en PostgreSQL 19.0 sobre una base nueva con `01_esquema.sql`, `02_datos.sql` y `03_rutinas.sql`. `SELECT * FROM fn_solicitudes_cliente('CEDULA_JURIDICA','3-101-111111');` Esperado: solicitudes 4, 5 y 6. Observado: las mismas tres filas. Coincide con el resultado histórico de Lab03 |
+| Pruebas actuales que confirman que sigue funcionando | Ejecutada el 26/11/2026 en PostgreSQL 19.0 sobre una base nueva con `01_esquema.sql`, `02_datos.sql` y `03_rutinas.sql`. `SELECT * FROM fn_solicitudes_cliente('CEDULA_JURIDICA','3-101-111111');` Esperado: solicitudes 4, 5 y 6. Observado: las mismas tres filas. Coincide con el resultado histórico de Lab03 En esta entrega lo repiten en cada ejecución **D-R01** a **D-R03** de `pruebas/05_pruebas.sql` (cliente con solicitudes, cliente sin solicitudes y cliente inexistente). |
 
 | Campo | Información verificable |
 |---|---|
@@ -521,21 +540,21 @@ Los identificadores tienen la forma `CAM-NNN`. Las reglas se citan con su numera
 | Reglas que cubre | RN-02, S-02. Es la ruta de escritura admitida para contactos: garantiza al menos una facultad (CAM-011, CAM-012). Es el «alta atómica de contacto» que el anexo pide reutilizar (sección D) |
 | Razón para conservarlo | Sigue siendo compatible; su validación de organización ahora también la garantizan los triggers de CAM-011 |
 | Dependencias compatibles | CLIENTE, CONTACTO, FACULTAD_CONTACTO y MEDIO_CONTACTO_CONTACTO. Limitación: no recibe descripción, por lo que no registra medios de tipo OTRO (CAM-010) |
-| Pruebas actuales que confirman que sigue funcionando | _Pendiente:_ se prueba en `pruebas/05_pruebas.sql` (alta exitosa y rechazo para una persona física) |
+| Pruebas actuales que confirman que sigue funcionando | **D-R05:** alta exitosa de un contacto de una organización con su facultad y su medio. **D-R06:** rechazo para una persona física. **D-R07:** con una facultad inválida, no queda el contacto a medias. Resultados observados: `evidencias/pruebas_<versión>.log`. |
 
-### 3.2 Candidatos a reutilización (pendiente de confirmar por el grupo)
+### 3.2 Otros componentes reutilizados del Lab03
 
-No se registran como reutilizados hasta que el grupo los confirme y se vuelvan a ejecutar en la versión actual.
+Además de las rutinas de la sección 3.1, se reutilizan estos componentes del Lab03. Cada fila indica si se conservaron sin cambios o qué cambio los afectó, y con qué prueba se comprueban en la versión actual.
 
-| Componente | Origen | Observación |
-|---|---|---|
-| Tablas `cliente`, `direccion_habitual`, `contacto`, `facultad_contacto`, `solicitud` | `01_esquema.sql` | Sin cambios decididos. Las tablas `medio_contacto_*` dependen de PEN-02 (categoría «Otro») |
-| Índices `idx_solicitud_cliente`, `idx_contacto_cliente` y convención `pk_ / fk_ / uq_ / ck_` | `01_esquema.sql` | Sin cambios decididos |
-| `fn_solicitudes_cliente` | `04_rutinas.sql` (F1) | Corresponde a la «función tabular de solicitudes» que el anexo pide reutilizar |
-| `sp_registrar_contacto` | `04_rutinas.sql` (P1) | Corresponde al «alta atómica de contacto» del anexo. Depende de PEN-03 (la regla RN-02 puede eludirse con un `INSERT` directo) y de PEN-02 |
-| Datos de clientes, contactos, direcciones y solicitudes | `02_datos.sql` | La inserción de participantes cambia por CAM-001 |
-| Consultas C1 a C6 | `03_consultas.sql` | Sus resultados esperados dependen de que los identificadores empiecen en 1 (base limpia) |
-| Patrón de prueba con captura de excepción y verificación del nombre de la restricción | `05_pruebas.sql` | Permite distinguir el rechazo correcto de un error accidental. P03 cambia por CAM-001 |
+| Componente | Origen | Uso en esta entrega | Prueba actual |
+|---|---|---|---|
+| Tablas `direccion_habitual`, `facultad_contacto` y `solicitud` | `01_esquema.sql` | Se conservan sin cambios de estructura en `sql/01_esquema.sql` | D-I05, D-I08, D-I21 |
+| Tablas `cliente` y `contacto` | `01_esquema.sql` | Se conserva su estructura; se agregan los triggers de CAM-011 | D-I01, D-I02, D-I06, D-I07, D-V10 |
+| Tablas `medio_contacto_*` | `01_esquema.sql` | No se reutilizan sin modificación: las corrige CAM-010 | Ver CAM-010 |
+| Índices `idx_solicitud_cliente` e `idx_contacto_cliente`, y convención `pk_ / fk_ / uq_ / ck_` | `01_esquema.sql` | Se conservan en `sql/01_esquema.sql`; la convención se extiende a las 32 relaciones | Carga sin errores de `sql/01_esquema.sql` (`evidencias/carga_<versión>.log`) |
+| Datos de clientes, contactos, direcciones y solicitudes | `02_datos.sql` | Se conservan en la parte 1 de `sql/02_datos.sql`; la inserción de participantes cambia por CAM-001 y se corrigió el comentario de contactos (sección 1.3) | D-R01 a D-R04 reproducen los resultados del Lab03 sobre estos datos |
+| Consultas C1 a C6 | `03_consultas.sql` | Se conservan como L1 a L6 en `sql/04_consultas.sql`, con el resultado esperado del Lab03 anotado en cada una | Ejecución de `sql/04_consultas.sql`: 7, 6, 2, 3, 3 y 3 filas, como en el Lab03 |
+| Patrón de prueba con captura de excepción y verificación del nombre de la restricción | `05_pruebas.sql` | Se reutiliza y amplía en `pruebas/05_pruebas.sql`: cada rechazo compara la restricción que actuó y comprueba que no quedaron efectos indebidos | Todas las pruebas de rechazo de `pruebas/05_pruebas.sql` |
 
 ---
 
@@ -543,57 +562,59 @@ No se registran como reutilizados hasta que el grupo los confirme y se vuelvan a
 
 ### 4.1 Correspondencia de relaciones (Proyecto 1 → entrega actual)
 
-Estados posibles: **conservada**, **corregida**, **ampliada**, **implementada por primera vez** o **renominada**. Ninguna relación desaparece.
+Estados posibles: **conservada**, **corregida**, **ampliada**, **implementada por primera vez** o **renominada**. Ninguna relación desaparece. La última columna remite a la fila de la relación en la matriz de integridad (`modelo/Modelo_Relacional.md`, sección 6) y a sus pruebas principales.
 
-| # | Relación de partida | Lab03 | Estado actual | Cambios | Matriz de integridad |
+| # | Relación de partida | Lab03 | Estado actual | Cambios | Matriz de integridad y pruebas |
 |---|---|---|---|---|---|
-| 1 | CLIENTE | Implementada | Sin cambios decididos | — | _Pendiente_ |
-| 2 | MEDIO_CONTACTO_CLIENTE | Implementada | **Corregida** | CAM-010 | _Pendiente_ |
-| 3 | DIRECCION_HABITUAL | Implementada | Sin cambios decididos | — | _Pendiente_ |
-| 4 | CONTACTO | Implementada | Sin cambios decididos (ver PEN-03) | — | _Pendiente_ |
-| 5 | FACULTAD_CONTACTO | Implementada | Sin cambios decididos | — | _Pendiente_ |
-| 6 | MEDIO_CONTACTO_CONTACTO | Implementada | **Corregida** | CAM-010 | _Pendiente_ |
-| 7 | PARTICIPANTE | Implementada | **Corregida** | CAM-001 | _Pendiente_ |
-| 8 | MEDIO_CONTACTO_PARTICIPANTE | Implementada | **Corregida** | CAM-010 | _Pendiente_ |
-| 9 | SOLICITUD | Implementada | Sin cambios en estructura; ruta de escritura documentada | CAM-012 | _Pendiente_ |
-| 10 | TARIFA | No implementada | Por implementar por primera vez, **corregida** | CAM-009, CAM-013 | _Pendiente_ |
-| 11 | ENVIO | No implementada | Por implementar por primera vez, **corregida** | CAM-002, CAM-005, CAM-009, CAM-012, CAM-013 | _Pendiente_ |
-| 12 | PAQUETE | No implementada | Por implementar por primera vez, **ampliada** | CAM-006, CAM-009, CAM-012 | _Pendiente_ |
-| 13 | CONDICION_MANEJO_PAQUETE | No implementada | Por implementar por primera vez | — | _Pendiente_ |
-| 14 | MEDICION | No implementada | Por implementar por primera vez, **ampliada** | CAM-009, CAM-014 | _Pendiente_ |
-| 15 | RECOLECCION | No implementada | Por implementar por primera vez, **ampliada** | CAM-002 | _Pendiente_ |
-| 16 | INTENTO_RECOLECCION | No implementada | Por implementar por primera vez | — | _Pendiente_ |
-| 17 | VEHICULO | No implementada | Por implementar por primera vez | CAM-009 | _Pendiente_ |
-| 18 | PERIODO_FUERA_SERVICIO | No implementada | Por implementar por primera vez, **corregida** | CAM-015 | _Pendiente_ |
-| 19 | ASIGNACION | No implementada | Por implementar por primera vez, **corregida** | CAM-008, CAM-015, CAM-016, CAM-027 | _Pendiente_ |
-| 20 | PERSONAL | No implementada | Por implementar por primera vez | — | _Pendiente_ |
-| 21 | FUNCION_PERSONAL | No implementada | Por implementar por primera vez | CAM-016, CAM-022 | _Pendiente_ |
-| 22 | SALIDA_PAQUETE | No implementada | Por implementar por primera vez | CAM-018, CAM-026 | _Pendiente_ |
-| 23 | SALIDA_RUTA | No implementada | Por implementar por primera vez | CAM-025, CAM-026, CAM-027 | _Pendiente_ |
-| 24 | RUTA | No implementada | Por implementar por primera vez, **corregida** | CAM-017 | _Pendiente_ |
-| 25 | SEDE | No implementada | Por implementar por primera vez | — | _Pendiente_ |
-| 26 | ENTREGA | No implementada | Por implementar por primera vez, **corregida** | CAM-022, CAM-023 | _Pendiente_ |
-| 27 | ENTREGA_PAQUETE | No implementada | Por implementar por primera vez, **corregida** | CAM-019, CAM-020, CAM-023 | _Pendiente_ |
-| 28 | EVENTO_SEGUIMIENTO | No implementada | Por implementar por primera vez, **corregida** | CAM-003, CAM-007, CAM-018 | _Pendiente_ |
-| 29 | INCIDENCIA | No implementada | Por implementar por primera vez; sin cambios en estructura, deja de ser referenciada por DEVOLUCION | CAM-020 | _Pendiente_ |
-| 30 | INCIDENCIA_PAQUETE | No implementada | Por implementar por primera vez, **corregida** | CAM-021 | _Pendiente_ |
-| 31 | DEVOLUCION_PAQUETE | No implementada | Por implementar por primera vez, **corregida** | CAM-004, CAM-012, CAM-018, CAM-020 | _Pendiente_ |
-| 32 | DEVOLUCION | No implementada | Por implementar por primera vez, **corregida** | CAM-004, CAM-012, CAM-020 | _Pendiente_ |
+| 1 | CLIENTE | Implementada | **Corregida** (estructura conservada; triggers de CAM-011) | CAM-011 | D-V01, D-V10, D-I01, D-I02, D-I07, D-I12 |
+| 2 | MEDIO_CONTACTO_CLIENTE | Implementada | **Corregida** | CAM-010 | D-V01, D-I03, D-I04, D-I46, D-I47 |
+| 3 | DIRECCION_HABITUAL | Implementada | Conservada | — | D-V01, D-I05, P01-V03 |
+| 4 | CONTACTO | Implementada | **Corregida** (estructura conservada; trigger de CAM-011) | CAM-011 | D-I06, D-R05, D-R06 |
+| 5 | FACULTAD_CONTACTO | Implementada | Conservada | — | D-I08, D-R05, D-R07 |
+| 6 | MEDIO_CONTACTO_CONTACTO | Implementada | **Corregida** | CAM-010 | D-R05 (mismas restricciones que la fila 2) |
+| 7 | PARTICIPANTE | Implementada | **Corregida** | CAM-001 | D-V01, D-V06, D-I09, D-I10, D-I11, D-I44, P01-V01c |
+| 8 | MEDIO_CONTACTO_PARTICIPANTE | Implementada | **Corregida** | CAM-010 | D-V06 (mismas restricciones que la fila 2) |
+| 9 | SOLICITUD | Implementada | Conservada; ruta de escritura y supuesto documentados | CAM-012, PEN-25 | P01-V01a, D-I12, D-I21, D-R01 a D-R04 |
+| 10 | TARIFA | No implementada | Implementada por primera vez, **corregida** | CAM-009, CAM-013 | D-V11, D-V15, D-I22, D-I23, P01-I08, D-I49 a D-I51 |
+| 11 | ENVIO | No implementada | Implementada por primera vez, **corregida** | CAM-002, CAM-005, CAM-009, CAM-012, CAM-013 | P01-V01a a P01-V01d, P01-V03, P01-I01, P01-I02, D-V09, D-I42, D-I48 |
+| 12 | PAQUETE | No implementada | Implementada por primera vez, **ampliada** | CAM-006, CAM-009, CAM-012 | P01-V02a, P01-V02b, P01-I03 a P01-I07, P01-A01, D-I24 |
+| 13 | CONDICION_MANEJO_PAQUETE | No implementada | Implementada por primera vez | — | P01-V01a, P02-I15, D-I60 |
+| 14 | MEDICION | No implementada | Implementada por primera vez, **ampliada** | CAM-009, CAM-014 | P01-L01a, P01-L01b, P01-I09, D-I25, D-I43, D-I52, D-V12, C2 |
+| 15 | RECOLECCION | No implementada | Implementada por primera vez, **ampliada** | CAM-002 | D-V02, D-V03, D-I26, D-I27, D-I29 |
+| 16 | INTENTO_RECOLECCION | No implementada | Implementada por primera vez | — | D-V03, D-I28 |
+| 17 | VEHICULO | No implementada | Implementada por primera vez | CAM-009 | D-I16, D-I17, P02-I03 |
+| 18 | PERIODO_FUERA_SERVICIO | No implementada | Implementada por primera vez, **corregida** | CAM-015 | D-I18, D-I19, P02-I04 |
+| 19 | ASIGNACION | No implementada | Implementada por primera vez, **corregida** | CAM-008, CAM-015, CAM-016, CAM-027 | P02-V02a, P02-V02b, P02-I05, P02-I06, P02-I13, D-V08, D-V13, D-I30 a D-I33, D-I62, D-I63, C3 |
+| 20 | PERSONAL | No implementada | Implementada por primera vez | — | D-I14 |
+| 21 | FUNCION_PERSONAL | No implementada | Implementada por primera vez | CAM-016, CAM-022 | D-I15, D-I32, D-I53, D-I59 |
+| 22 | SALIDA_PAQUETE | No implementada | Implementada por primera vez | CAM-018, CAM-026 | P02-V01a, P02-I07 a P02-I10, P02-I14, C4 |
+| 23 | SALIDA_RUTA | No implementada | Implementada por primera vez | CAM-025, CAM-026, CAM-027 | P02-V01a a P02-V01c, P02-L01 a P02-L03, P02-I11, P02-I12, D-I62 |
+| 24 | RUTA | No implementada | Implementada por primera vez, **corregida** | CAM-017 | D-V14, D-I20 |
+| 25 | SEDE | No implementada | Implementada por primera vez | — | D-I13, D-I25 |
+| 26 | ENTREGA | No implementada | Implementada por primera vez, **corregida** | CAM-022, CAM-023 | D-V04, D-I35 a D-I37, D-I60, D-I61 |
+| 27 | ENTREGA_PAQUETE | No implementada | Implementada por primera vez, **corregida** | CAM-019, CAM-020, CAM-023 | D-V04, D-V16, D-I34, D-I58 |
+| 28 | EVENTO_SEGUIMIENTO | No implementada | Implementada por primera vez, **corregida** | CAM-003, CAM-007, CAM-018, CAM-024 | P03-V01a a P03-V02b, P03-V05, P03-L01 a P03-L04, P03-I01 a P03-I08, D-I54, D-I55, C5, C6 |
+| 29 | INCIDENCIA | No implementada | Implementada por primera vez; sin cambios en estructura, deja de ser referenciada por DEVOLUCION | CAM-020 | P03-V03a, P03-V03b, P03-V04, P03-I09 a P03-I11, C7 |
+| 30 | INCIDENCIA_PAQUETE | No implementada | Implementada por primera vez, **corregida** | CAM-021, CAM-028 | P03-V03a, P03-I12 a P03-I14, D-I64, C7 |
+| 31 | DEVOLUCION_PAQUETE | No implementada | Implementada por primera vez, **corregida** | CAM-004, CAM-012, CAM-018, CAM-020 | D-V05, D-V07, D-I38 a D-I41, D-I45, D-I56, D-I57 |
+| 32 | DEVOLUCION | No implementada | Implementada por primera vez, **corregida** | CAM-004, CAM-012, CAM-020 | D-V05, D-V07, D-I39 |
+
+D-C01 comprueba que las 32 relaciones existen y tienen datos válidos al terminar las pruebas.
 
 ### 4.2 Reglas declaradas «no representables completamente en el lógico»
 
-El Proyecto 1 declaró estas reglas como no garantizables solo con la estructura. En esta entrega deben indicar cómo se verifican y con qué prueba.
+El Proyecto 1 declaró estas reglas como no garantizables solo con la estructura. Cada fila indica cómo se verifican en esta entrega y con qué prueba.
 
 | Regla | Fuente | Cómo se verifica | Prueba |
 |---|---|---|---|
-| RN-16: una sola entrega final válida por paquete | P1, nota final de las reglas | Índice único parcial sobre `(numero_guia, num_paquete)` donde `es_final` es verdadero (CAM-019) | _Pendiente_ |
-| RN-20: vehículo operativo y compatible con la carga | P1, nota final de las reglas | Rutinas de P02: disponibilidad al asignar y al confirmar; capacidad de peso y volumen y refrigeración al confirmar (CAM-025) | _Pendiente_ |
-| RN-21 / S-13: sin traslapes incompatibles de personas o vehículos | P1, nota final de las reglas y S-13 | `EXCLUDE USING gist` sobre `[inicio, fin)` por persona y por vehículo, solo entre asignaciones vigentes (CAM-015) | _Pendiente_ |
-| S-12: no se agregan paquetes a una salida después de su partida | P1, S-12 | Rutina de P02: los paquetes solo se agregan a salidas PLANIFICADAS; la partida es el paso a EN_RUTA (CAM-026) | _Pendiente_ |
+| RN-16: una sola entrega final válida por paquete | P1, nota final de las reglas | Índice único parcial sobre `(numero_guia, num_paquete)` donde `es_final` es verdadero (CAM-019) | D-V04, D-V16, D-I34 |
+| RN-20: vehículo operativo y compatible con la carga | P1, nota final de las reglas | Rutinas de P02: disponibilidad al asignar y al confirmar; capacidad de peso y volumen y refrigeración al confirmar (CAM-025) | P02-L01 a P02-L03, P02-I01 a P02-I04, P02-I15, C4 |
+| RN-21 / S-13: sin traslapes incompatibles de personas o vehículos | P1, nota final de las reglas y S-13 | `EXCLUDE USING gist` sobre `[inicio, fin)` por persona y por vehículo, solo entre asignaciones vigentes (CAM-015) | D-V13, P02-I05, P02-I06, C3 |
+| S-12: no se agregan paquetes a una salida después de su partida | P1, S-12 | Rutina de P02: los paquetes solo se agregan a salidas PLANIFICADAS; la partida es el paso a EN_RUTA (CAM-026) | P02-I14, C4 |
 
 ### 4.3 Supuestos, ambigüedades y hallazgos pendientes de decisión
 
-Hallazgos identificados al revisar el Proyecto 1, Lab03 y el anexo. **Ninguno está decidido ni implementado**; cuando el grupo decida, cada uno pasa a la sección 2 como cambio o se descarta con su razón.
+Hallazgos identificados al revisar el Proyecto 1, Lab03 y el anexo, y durante las pruebas de esta entrega. **Todos quedaron resueltos:** como cambio en la sección 2, como supuesto documentado o descartados con su razón. Cada fila indica cómo se resolvió.
 
 | ID | Fuente | Fragmento o situación | Pregunta | Impacto |
 |---|---|---|---|---|
@@ -621,6 +642,7 @@ Hallazgos identificados al revisar el Proyecto 1, Lab03 y el anexo. **Ninguno es
 | PEN-22 **(Resuelto en CAM-002: supuesto confirmado)** | CAM-002 | Al reprogramar una recolección | ¿Todos los envíos pendientes pasan a la nueva recolección? | Sí: la ruta de reprogramación los mueve todos en una sola transacción |
 | PEN-23 **(Resuelto en CAM-022)** | RN-14 | La entrega registra a la persona mensajera, pero `entrega.id_personal` acepta a cualquier persona | ¿Se exige que tenga la función MENSAJERO? | Afecta ENTREGA |
 | PEN-24 **(Resuelto en CAM-023)** | RN-15 | Una entrega exitosa identifica a quien recibió y la constancia, pero el resultado está por paquete (ENTREGA_PAQUETE) y el receptor por entrega (ENTREGA) | ¿Cómo se garantiza que una entrega con paquetes ENTREGADO tenga receptor y constancia? | Afecta ENTREGA y ENTREGA_PAQUETE |
+| PEN-25 **(Resuelto: supuesto documentado, sin cambio en la estructura)** | S-06; anexo G08-P01 («Necesidad: transformar solicitud en guías») | Los datos de partida conservan del Lab03 las solicitudes 3, 5 y 7, que no tienen envíos | ¿Una solicitud puede existir sin envíos, si S-06 fija al menos uno? | **Supuesto:** la solicitud se registra primero y el proceso G08-P01 la transforma después en envíos, como indica el propio anexo; mientras no se atiende, la solicitud está pendiente y no tiene envíos. El mínimo de S-06 se cumple para la solicitud atendida. No contradice el caso: es el estado previo al proceso asignado. Lo demuestra P01-V01a, donde la solicitud 7 pasa de 0 a 2 envíos. Ver CAM-012 |
 
 ### 4.4 Recomendaciones opcionales no adoptadas
 
@@ -643,6 +665,6 @@ Lista de verificación antes del Pull Request:
 - [ ] Cada `PEN-NN` de la sección 4.3 se resolvió como cambio (sección 2), se descartó con su razón o quedó documentado como supuesto pendiente.
 - [ ] Las 32 relaciones de la sección 4.1 tienen estado final y referencia a la matriz de integridad.
 - [ ] Las reglas de la sección 4.2 indican cómo se verifican y con qué prueba.
-- [ ] Los componentes de la sección 3 tienen pruebas re-ejecutadas en PostgreSQL 19.0, distinguiendo el resultado histórico de Lab03.
+- [ ] Los componentes de la sección 3 tienen pruebas re-ejecutadas en las versiones de la sección 1, distinguiendo el resultado histórico de Lab03.
 - [ ] La versión exacta de PostgreSQL y del cliente está anotada en la sección 1.
 - [ ] No se presenta como resuelto ningún defecto que siga siendo reproducible.
