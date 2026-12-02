@@ -208,3 +208,41 @@ Commit de la validación: c1cc7c5.
 
 Las pruebas funcionales, los casos negativos y las pruebas de atomicidad, persistencia y concurrencia de P03 se ejecutaron y quedaron documentados en [Resultados P03](Resultados_P03.md). La integración final de estos resultados queda a cargo del equipo.
 
+
+## 15. Validación grupal integrada
+
+Después de integrar el commit 7779bad de Rachel
+Priscilla Ramírez González, se realizó una instalación
+independiente en la base taller_ruta27_entrega_final.
+
+Los ocho scripts de pruebas funcionales y de integridad
+se ejecutaron correctamente.
+
+| Bloque | Resultado |
+|---|---|
+| Reutilización del Lab03 | Aprobado |
+| Integridad general | Aprobado |
+| G02-P01 | Aprobado |
+| G02-P02 | Aprobado |
+| G02-P03 | Aprobado |
+| Ajustes de participación | Aprobado |
+| Integridad complementaria | Aprobado |
+| Protección histórica | Aprobado |
+
+Código de salida: 0.
+
+La ejecución terminó con el mensaje
+VALIDACION GRUPAL COMPLETADA.
+
+Evidencias:
+
+- Instalacion_Grupal.txt
+- Validacion_Grupal.txt
+
+Los resultados de persistencia y concurrencia se
+encuentran en las evidencias individuales de cada proceso.
+
+La validación respalda los escenarios ejecutados y no
+implica una cobertura exhaustiva de todas las posibles
+combinaciones de datos.
+
