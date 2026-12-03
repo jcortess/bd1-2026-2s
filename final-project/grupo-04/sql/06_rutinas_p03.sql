@@ -7,6 +7,7 @@
 --   sp_registrar_devolucion(...)       Devolucion (parcial o total) + inspeccion de retorno con comparacion salida.
 --   sp_registrar_incidencia(...)       Incidencia vinculada a entrega con comparacion explicita contra salida (RN-22).
 --   sp_resolver_incidencia(...)        Resolucion de incidencia (atribuida al cliente, desgaste normal, mantenimiento).
+--   fn_validar_atribucion_cliente(...) Regla RN-22 compartida por registrar y resolver incidencia.
 --   sp_registrar_cargo(...)            Cargo por incidencia o contrato vinculado a cargo_asignacion / cargo_incidencia.
 --   sp_resolver_cargo(...)             Resolucion de cargo pendiente u objetado (confirmado, modificado, anulado).
 --   sp_cerrar_contrato(...)            Cierre controlado del contrato verificando condiciones RN-24 / AS-14.
@@ -24,13 +25,23 @@
 --       anticipadas (fecha_devolucion < fin vigente), conservando constancia e inspeccion de retorno.
 --  S19. Si inspeccion_salida registro horas_uso o nivel_combustible_carga, inspeccion_retorno debe registrarlos
 --       y horas_uso de retorno no puede ser menor que horas_uso de salida (RN-21).
---  S20. No se permite registrar una incidencia atribuida al cliente por un dano que ya constaba como
---       preexistente en inspeccion_salida salvo que se documente explicitamente su agravamiento (RN-22).
+--  S20. No se permite atribuir al cliente una incidencia por un dano que ya constaba como preexistente en
+--       inspeccion_salida salvo que se documente explicitamente su agravamiento (RN-22). La regla se aplica tanto al
+--       registrar como al resolver la incidencia (fn_validar_atribucion_cliente). Deteccion por contencion de texto.
 --  S21. Tras devolver, la unidad pasa a 'en inspeccion' si la condicion reporta dano/hallazgo o si hay
 --       incidencia abierta; de lo contrario pasa a 'disponible'.
 --  S22. Un contrato solo pasa a 'cerrado' cuando: (a) todas sus asignaciones estan en 'devuelta', 'sustituida'
 --       o 'liberada', (b) no tiene incidencias en 'en revision', (c) no tiene cargos en 'pendiente' u 'objetado',
---       y (d) situacion_saldo = 'sin pendiente' (RN-24 / AS-14).
+--       y (d) situacion_saldo = 'sin pendiente' (RN-24 / AS-14). Devolver la ultima unidad NO cierra el contrato.
+--  S23. Un contrato cerrado se REABRE ('activo') si despues se registra una incidencia activa o un cargo nuevo.
+--  S24. 'sin pendiente' significa sin cargos pendientes u objetados; un cargo ya confirmado o modificado pero aun
+--       no pagado no mantiene el saldo en 'pendiente' (el pago no se modela en esta etapa).
+--  S25. Un cargo por incidencia solo se registra si la incidencia esta 'atribuida al cliente'; el desgaste normal
+--       no se cobra. Los montos deben ser positivos, con concepto no vacio y moneda de 3 letras mayusculas.
+--  S26. LIMITE CONOCIDO: resolver una incidencia como 'enviada a mantenimiento' marca la unidad como
+--       'en mantenimiento' pero NO crea una fila en mantenimiento; fn_disponibilidad_tipo descuenta mantenimientos
+--       por esa tabla, por lo que la unidad seguiria contando como utilizable hasta registrar el mantenimiento.
+--       Aclaracion de S15: P03 si actualiza unidad.estado_actual; P01 y P02 no lo hacen.
 
 BEGIN;
 
@@ -75,6 +86,28 @@ $$;
 CREATE TRIGGER trg_validar_cierre_contrato
     BEFORE UPDATE OF estado, situacion_saldo ON public.contrato
     FOR EACH ROW EXECUTE FUNCTION public.fn_trg_validar_cierre_contrato();
+
+-- ===== Regla RN-22 compartida: no atribuir al cliente un dano preexistente =====
+CREATE FUNCTION public.fn_validar_atribucion_cliente(
+    p_id_asignacion bigint,
+    p_descripcion text,
+    p_es_agravamiento boolean
+) RETURNS void LANGUAGE plpgsql STABLE AS $$
+DECLARE
+    v_danos text;
+BEGIN
+    SELECT isal.danos_preexistentes INTO v_danos
+    FROM public.inspeccion_salida isal
+    WHERE isal.id_asignacion = p_id_asignacion;
+    IF FOUND
+       AND lower(btrim(v_danos)) <> 'ninguno'
+       AND NOT COALESCE(p_es_agravamiento, false)
+       AND position(lower(btrim(v_danos)) IN lower(p_descripcion)) > 0 THEN
+        RAISE EXCEPTION USING ERRCODE='ZC004',
+            MESSAGE=format('El dano "%s" ya constaba como preexistente en la inspeccion de salida; no puede atribuirse al cliente sin agravamiento documentado', v_danos);
+    END IF;
+END;
+$$;
 
 -- ===== Puente G04-P02 -> G04-P03: Inspeccion de salida y entrega fisica =====
 CREATE PROCEDURE public.sp_registrar_entrega(
@@ -221,6 +254,10 @@ BEGIN
     IF btrim(p_constancia_recepcion) = '' OR btrim(p_condicion_retorno) = '' THEN
         RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='Constancia y condicion de retorno no pueden estar vacias';
     END IF;
+    IF (p_nivel_combustible_retorno IS NULL) <> (p_unidad_nivel_retorno IS NULL) THEN
+        RAISE EXCEPTION USING ERRCODE='23514',
+            MESSAGE='El nivel de combustible/carga y su unidad deben registrarse juntos';
+    END IF;
     IF p_fecha_inspeccion_retorno < p_fecha_devolucion THEN
         RAISE EXCEPTION USING ERRCODE='23514',
             MESSAGE='La inspeccion de retorno no puede ser anterior a la devolucion';
@@ -341,7 +378,6 @@ CREATE PROCEDURE public.sp_registrar_incidencia(
 DECLARE
     v_contrato bigint; v_codigo text;
     v_fecha_entrega timestamp with time zone;
-    v_danos_salida text;
 BEGIN
     IF p_id_incidencia IS NULL OR p_id_asignacion IS NULL OR p_fecha_deteccion IS NULL
        OR p_tipo IS NULL OR p_descripcion IS NULL OR p_comparacion_con_salida IS NULL THEN
@@ -352,11 +388,10 @@ BEGIN
             MESSAGE='La comparacion explicita contra la inspeccion de salida es obligatoria (RN-22)';
     END IF;
 
-    SELECT a.numero_contrato, a.codigo_inventario, e.fecha_entrega, isal.danos_preexistentes
-      INTO v_contrato, v_codigo, v_fecha_entrega, v_danos_salida
+    SELECT a.numero_contrato, a.codigo_inventario, e.fecha_entrega
+      INTO v_contrato, v_codigo, v_fecha_entrega
     FROM public.asignacion a
     JOIN public.entrega e ON e.id_asignacion = a.id_asignacion
-    JOIN public.inspeccion_salida isal ON isal.id_asignacion = a.id_asignacion
     WHERE a.id_asignacion = p_id_asignacion
     FOR UPDATE OF a;
 
@@ -368,13 +403,9 @@ BEGIN
             MESSAGE='La fecha de deteccion no puede ser anterior a la entrega';
     END IF;
 
-    -- RN-22 / S20: Evitar atribuir al cliente un dano preexistente sin agravamiento documentado
-    IF p_estado = 'atribuida al cliente'
-       AND lower(btrim(v_danos_salida)) <> 'ninguno'
-       AND NOT COALESCE(p_es_agravamiento, false)
-       AND position(lower(btrim(v_danos_salida)) IN lower(p_descripcion)) > 0 THEN
-        RAISE EXCEPTION USING ERRCODE='ZC004',
-            MESSAGE=format('El dano "%s" ya constaba como preexistente en la inspeccion de salida; no puede atribuirse al cliente sin agravamiento documentado', v_danos_salida);
+    -- RN-22 / S20: no atribuir al cliente un dano preexistente sin agravamiento documentado
+    IF p_estado = 'atribuida al cliente' THEN
+        PERFORM public.fn_validar_atribucion_cliente(p_id_asignacion, p_descripcion, p_es_agravamiento);
     END IF;
 
     INSERT INTO public.incidencia (
@@ -385,7 +416,7 @@ BEGIN
         p_comparacion_con_salida, p_estado, p_id_responsable_resolucion
     );
 
-    -- Si el contrato se encontraba cerrado y surge una incidencia activa, reabrirlo a 'activo'
+    -- S23: si el contrato se encontraba cerrado y surge una incidencia activa, reabrirlo a 'activo'
     IF p_estado IN ('en revisión', 'atribuida al cliente') THEN
         UPDATE public.contrato
            SET estado = 'activo'
@@ -406,20 +437,21 @@ $$;
 CREATE PROCEDURE public.sp_resolver_incidencia(
     p_id_incidencia bigint,
     p_nuevo_estado text,
-    p_id_responsable bigint
+    p_id_responsable bigint,
+    p_es_agravamiento boolean DEFAULT false
 ) LANGUAGE plpgsql AS $$
 DECLARE
-    v_estado_actual text; v_codigo text;
+    v_estado_actual text; v_codigo text; v_descripcion text; v_id_asignacion bigint;
 BEGIN
-    IF p_nuevo_estado NOT IN ('atribuida al cliente', 'desgaste normal', 'enviada a mantenimiento') THEN
+    IF p_nuevo_estado IS NULL OR p_nuevo_estado NOT IN ('atribuida al cliente', 'desgaste normal', 'enviada a mantenimiento') THEN
         RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='Estado de resolucion de incidencia invalido';
     END IF;
     IF p_id_responsable IS NULL OR NOT EXISTS (SELECT 1 FROM public.persona WHERE id_persona = p_id_responsable) THEN
         RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Responsable de resolucion inexistente';
     END IF;
 
-    SELECT i.estado, a.codigo_inventario
-      INTO v_estado_actual, v_codigo
+    SELECT i.estado, i.descripcion, i.id_asignacion, a.codigo_inventario
+      INTO v_estado_actual, v_descripcion, v_id_asignacion, v_codigo
     FROM public.incidencia i
     JOIN public.asignacion a ON a.id_asignacion = i.id_asignacion
     WHERE i.id_incidencia = p_id_incidencia
@@ -430,6 +462,11 @@ BEGIN
     END IF;
     IF v_estado_actual <> 'en revisión' THEN
         RAISE EXCEPTION USING ERRCODE='55000', MESSAGE='Solo se puede resolver una incidencia en revision';
+    END IF;
+
+    -- RN-22 / S20 tambien al resolver: misma regla que al registrar
+    IF p_nuevo_estado = 'atribuida al cliente' THEN
+        PERFORM public.fn_validar_atribucion_cliente(v_id_asignacion, v_descripcion, p_es_agravamiento);
     END IF;
 
     UPDATE public.incidencia
@@ -454,9 +491,25 @@ CREATE PROCEDURE public.sp_registrar_cargo(
     p_id_incidencia bigint DEFAULT NULL
 ) LANGUAGE plpgsql AS $$
 DECLARE
-    v_contrato_asig bigint; v_contrato_inc bigint;
+    v_contrato_asig bigint; v_contrato_inc bigint; v_estado_inc text;
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM public.contrato WHERE numero_contrato = p_numero_contrato) THEN
+    IF p_id_cargo IS NULL OR p_numero_contrato IS NULL OR p_concepto IS NULL
+       OR p_monto_calculado IS NULL OR p_moneda IS NULL THEN
+        RAISE EXCEPTION USING ERRCODE='22004', MESSAGE='Faltan datos obligatorios del cargo';
+    END IF;
+    IF btrim(p_concepto) = '' THEN
+        RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='El concepto del cargo no puede estar vacio';
+    END IF;
+    IF p_monto_calculado <= 0 THEN
+        RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='El monto del cargo debe ser positivo';
+    END IF;
+    IF length(p_moneda) <> 3 OR p_moneda <> upper(p_moneda) THEN
+        RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='La moneda debe ser un codigo de 3 letras mayusculas';
+    END IF;
+
+    -- Bloquea el contrato: serializa el cargo con un cierre concurrente
+    PERFORM 1 FROM public.contrato WHERE numero_contrato = p_numero_contrato FOR UPDATE;
+    IF NOT FOUND THEN
         RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Contrato inexistente';
     END IF;
 
@@ -468,11 +521,15 @@ BEGIN
     END IF;
 
     IF p_id_incidencia IS NOT NULL THEN
-        SELECT a.numero_contrato INTO v_contrato_inc
+        SELECT a.numero_contrato, i.estado INTO v_contrato_inc, v_estado_inc
         FROM public.incidencia i JOIN public.asignacion a ON a.id_asignacion = i.id_asignacion
         WHERE i.id_incidencia = p_id_incidencia;
         IF NOT FOUND OR v_contrato_inc <> p_numero_contrato THEN
             RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='La incidencia no pertenece al contrato del cargo';
+        END IF;
+        IF v_estado_inc <> 'atribuida al cliente' THEN
+            RAISE EXCEPTION USING ERRCODE='23514',
+                MESSAGE=format('Solo se cobra una incidencia atribuida al cliente (estado actual: %s)', v_estado_inc);
         END IF;
     END IF;
 
@@ -489,6 +546,7 @@ BEGIN
         INSERT INTO public.cargo_incidencia (id_cargo, id_incidencia) VALUES (p_id_cargo, p_id_incidencia);
     END IF;
 
+    -- S23: un cargo nuevo deja el saldo pendiente y reabre un contrato cerrado
     UPDATE public.contrato
        SET situacion_saldo = 'pendiente',
            estado = 'activo'
@@ -534,7 +592,7 @@ BEGIN
            id_responsable_resolucion = p_id_responsable
      WHERE id_cargo = p_id_cargo;
 
-    -- Si ya no quedan cargos pendientes u objetados en el contrato, actualizar situacion_saldo
+    -- S24: si ya no quedan cargos pendientes u objetados en el contrato, actualizar situacion_saldo
     IF NOT EXISTS (
         SELECT 1 FROM public.cargo
         WHERE numero_contrato = v_contrato
