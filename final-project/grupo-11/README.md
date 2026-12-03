@@ -37,8 +37,8 @@ Las demás relaciones (ciclos, pedidos, despachos, rechazos, pérdidas, etc.) es
 ## 2. Versión y requisitos
 
 **Versiones.**
-- **PostgreSQL:** imagen `postgres:16` (la del `docker-compose.yml`). Las pruebas se ejecutaron en PostgreSQL 16.15 y funcionan con 16 o superior.
-- **Docker:** se utilizó la versión 29.7.1; se recomienda 24 o superior.
+- **PostgreSQL:** imagen `postgres:16` (la del `docker-compose.yml`). Las pruebas se ejecutaron en PostgreSQL 16.15 y funcionan con 16 o superior. La ejecución en PostgreSQL 18 está **[POR CONFIRMAR]** (P-12 de `Control_de_cambios.md`).
+- **Docker:** se utilizó la versión 29.7.2; se recomienda 24 o superior.
 
 | Categoría | Requisito | Detalle |
 |---|---|---|
@@ -79,13 +79,8 @@ grupo-11/
               concurrencia_sesion_A.sql, concurrencia_sesion_B.sql, concurrencia_correr.sh
 ```
 
-**Ubicación de los archivos**
+Los documentos `.md` están en la carpeta `documentos/`, excepto `Pruebas.md`, que está en `pruebas/`. Los diagramas de los modelos relacionales, el diccionario de datos y las reglas están en `modelo/`. La carpeta `pruebas/` se monta en el contenedor agregando al servicio `db`, en `volumes`, la línea `- ./pruebas:/pruebas:ro` (ver sección 5).
 
-- `documentos/`: documentos `.md` de la entrega, uso de IA, defensa.
-- 'evidencias/`: Evidencias.md
-- `pruebas/`: `Pruebas.md`.
-- `modelo/`: diagramas de los modelos relacionales, diccionario de datos y reglas.
-  
 ## 4. Orden de carga y ejecución de los archivos `.sql`
 
 PostgreSQL ejecuta los archivos de `sql/` en orden alfabético, que es el orden correcto. Si se carga a mano, mantener este orden.
@@ -151,7 +146,7 @@ El script lanza las sesiones A y B con el mismo reloj de referencia y deja los r
 
 El detalle de cada una está en `Pruebas.md` y la cobertura por relación y regla en `Matriz_de_integridad.md`.
 
-**Verificado** La carga de los archivos y las pruebas se ejecutaron en un PostgreSQL 16.15 local, y todas pasaron. Tambien se probaron en Docker.
+**Verificado y no verificado.** La carga de los archivos y las pruebas se ejecutaron en un PostgreSQL 16.15 local, y todas pasaron. La carga de `sql/` y las pruebas también se ejecutaron con Docker, con el compose del proyecto (evidencia en `Evidencias_version_final.md`, sección 9).
 
 ## 6. Recuperación de errores esperados y limpieza de datos de prueba
 
@@ -193,6 +188,7 @@ docker compose exec db psql -U postgres -d valle_verde -v ON_ERROR_STOP=1 -f /do
 Los errores `NOTICE ... does not exist, skipping` al cargar `04_rutinas.sql` son normales (el archivo borra la versión anterior de cada función antes de crearla).
 
 Si `docker compose up -d` falla porque el puerto 5432 está ocupado, cambiar el mapeo a `"5433:5432"` en el compose.
+
 
 ## 7. Defensa en video
 
