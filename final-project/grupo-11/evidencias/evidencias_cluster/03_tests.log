@@ -1,0 +1,128 @@
+===== PRE-01 - verificacion de la base inicial =====
+===== A. RELACIONES PRINCIPALES =====
+P01 - Finca -> productor (RN-01)
+P02 - Productor con fincas (RN-01)
+P03 - Finca sin responsable actual (relacion opcional)
+P04 - Ciclo -> finca (RN-17)
+P05 - Lote <-> cosecha, relacion 1 a 1 (RN-06)
+P06 - Resultado -> linea de entrega (RN-10)
+P07 - Un rechazo por despacho (RN-14)
+===== B. REGLAS PRINCIPALES =====
+P08 - Responsable que vuelve a la misma finca (RN-02)
+P09 - Solape de fechas en el historial (RN-02)
+P10 - Salida anterior al ingreso (RN-02)
+P11 - Tupla completa unica (RN-02)
+P12 - Ciclos simultaneos no superan el area de la finca (RN-03)
+P13 - Un ciclo con varias cosechas (RN-04)
+P14 - Cantidad disponible nunca negativa (RN-05)
+P15 - Un despacho no toma mas de lo aceptado del lote (RN-05)
+P16 - Una entrega no mezcla lotes de dos productores (RN-07)
+P17 - Un pedido atendido con lotes de varios productores (RN-12)
+P18 - Pedido completado no puede tener cantidad pendiente (RN-16)
+===== C. PERSISTENCIA Y ATOMICIDAD =====
+P19 - Persistencia de una operacion multirregistro (productor + telefono + correo + finca)
+P20 - Atomicidad: una operacion de varios registros con un fallo en el ultimo no deja nada confirmado
+[P20] a continuacion psql imprime el ERROR esperado (entregas_lote_cantidad_recibida_check); no es un fallo del guion
+psql:/home/claude/work/out/tests.sql:293: ERROR:  new row for relation "entregas_lote" violates check constraint "entregas_lote_cantidad_recibida_check"
+DETAIL:  Failing row contains (entrega_0098, lote_0006, 10, 0).
+P21 - El mismo codigo local de finca puede existir en dos productores
+P22 - Historial solo de una finca existente del mismo productor
+P23 - Registro coherente con el productor y la finca de su historial
+P24 - Fecha imposible del calendario
+P25 - Responsable inexistente
+P26 - Cambio de responsable atomico (procedimiento) conserva el historial
+P27 - Responsable actual sin su registro abierto
+P28 - Registro abierto sin actualizar la finca
+P29 - El procedimiento no acepta una fecha anterior al ingreso vigente
+P30 - Recepcion parcial, varios lotes del mismo productor y clasificacion en varias categorias
+P31 - Clasificacion exacta de lo recibido (frontera)
+P32 - No se clasifica mas de lo recibido
+P33 - Resultado de un lote que no fue recibido en esa entrega
+P34 - Unidad distinta a la de la cosecha
+P35 - Unidad invalida
+P36 - Cantidad clasificada igual a cero
+P37 - No se baja lo recibido por debajo de lo ya clasificado
+P38 - Lo recibido de un lote no supera su cantidad original
+P39 - Se puede recibir mas de lo ofrecido (se registra la anomalia)
+===== FIN-01 - verificacion de cierre (la base quedo igual) =====
+
+=== RESUMEN POR ESTADO ===
+ estado | pruebas 
+--------+---------
+ PASS   |      41
+(1 row)
+
+
+=== RESUMEN POR REGLA ===
+    regla     | pruebas | pass | fail 
+--------------+---------+------+------
+ INTEGRIDAD   |       1 |    1 |    0
+ NULL         |       1 |    1 |    0
+ PRECONDICION |       1 |    1 |    0
+ RN-01        |       4 |    4 |    0
+ RN-02        |      12 |   12 |    0
+ RN-03        |       1 |    1 |    0
+ RN-04        |       1 |    1 |    0
+ RN-05        |       3 |    3 |    0
+ RN-06        |       4 |    4 |    0
+ RN-07        |       1 |    1 |    0
+ RN-10        |       8 |    8 |    0
+ RN-12        |       1 |    1 |    0
+ RN-14        |       1 |    1 |    0
+ RN-16        |       1 |    1 |    0
+ RN-17        |       1 |    1 |    0
+(15 rows)
+
+
+=== PRUEBAS FAIL (deben ser 0) ===
+ id | regla | descripcion | esperado | observado 
+----+-------+-------------+----------+-----------
+(0 rows)
+
+
+=== DETALLE ===
+   id   |     tipo     |    regla     | estado |                                           observado                                           
+--------+--------------+--------------+--------+-----------------------------------------------------------------------------------------------
+ PRE-01 | ESTRUCTURA   | PRECONDICION | PASS   | true
+ P01    | RECHAZO      | RN-01        | PASS   | error 23503 en fincas_productor_id_fkey; base sin cambios
+ P02    | RECHAZO      | RN-01        | PASS   | error 23503 en fincas_productor_id_fkey; base sin cambios
+ P03    | ACEPTACION   | NULL         | PASS   | aceptado; comprobacion = verdadero
+ P04    | RECHAZO      | RN-17        | PASS   | error 23503 en ciclos_productor_id_finca_id_fkey; base sin cambios
+ P05    | RECHAZO      | RN-06        | PASS   | error 23505 en cosechas_lote_id_key; base sin cambios
+ P06    | RECHAZO      | RN-10        | PASS   | error 23503 en resultados_id_entrega_lote_id_fkey; base sin cambios
+ P07    | RECHAZO      | RN-14        | PASS   | error 23505 en rechazos_de_despacho_pkey; base sin cambios
+ P08    | ACEPTACION   | RN-02        | PASS   | aceptado; comprobacion = verdadero
+ P09    | RECHAZO      | RN-02        | PASS   | error 23P01 en registro_en_historial_sin_solape; base sin cambios
+ P10    | RECHAZO      | RN-02        | PASS   | error 23514 en registro_en_historial_fechas_check; base sin cambios
+ P11    | RECHAZO      | RN-02        | PASS   | error 23505 en registro_en_historial_tupla_key; base sin cambios
+ P12    | RECHAZO      | RN-03        | PASS   | error 23514 en ciclos_dentro_del_area_de_la_finca; base sin cambios
+ P13    | ACEPTACION   | RN-04        | PASS   | aceptado; comprobacion = verdadero
+ P14    | RECHAZO      | RN-05        | PASS   | error 23514 en lotes_cantidad_disponible_check; base sin cambios
+ P15    | RECHAZO      | RN-05        | PASS   | error 23514 en lote_no_excede_lo_aceptado; base sin cambios
+ P16    | RECHAZO      | RN-07        | PASS   | error 23514 en entregas_lote_un_solo_productor; base sin cambios
+ P17    | ACEPTACION   | RN-12        | PASS   | aceptado; comprobacion = verdadero
+ P18    | RECHAZO      | RN-16        | PASS   | error 23514 en pedido_completado_sin_pendiente; base sin cambios
+ P19    | PERSISTENCIA | RN-01        | PASS   | dentro=1; despues=1, area 250.50, fecha 2026-11-01, sin responsable=t; limpieza=0
+ P20    | ATOMICIDAD   | RN-05        | PASS   | error 23514 (entregas_lote_cantidad_recibida_check); dentro=1; despues: 0 entregas y 0 lineas
+ P21    | ACEPTACION   | RN-01        | PASS   | aceptado; comprobacion = verdadero
+ P22    | RECHAZO      | RN-02        | PASS   | error 23503 en historiales_responsable_productor_id_finca_id_fkey; base sin cambios
+ P23    | RECHAZO      | RN-02        | PASS   | error 23503 en registro_en_historial_historial_fkey; base sin cambios
+ P24    | RECHAZO      | RN-02        | PASS   | error 22008; base sin cambios
+ P25    | RECHAZO      | RN-02        | PASS   | error 23503 en registro_en_historial_responsable_id_fkey; base sin cambios
+ P26    | ACEPTACION   | RN-02        | PASS   | aceptado; comprobacion = verdadero
+ P27    | RECHAZO      | RN-02        | PASS   | error 23514 en responsable_actual_coherente; base sin cambios
+ P28    | RECHAZO      | RN-02        | PASS   | error 23514 en responsable_actual_coherente; base sin cambios
+ P29    | RECHAZO      | RN-02        | PASS   | error 23514 en registro_en_historial_fechas_check; base sin cambios
+ P30    | ACEPTACION   | RN-06        | PASS   | aceptado; comprobacion = verdadero
+ P31    | ACEPTACION   | RN-10        | PASS   | aceptado; comprobacion = verdadero
+ P32    | RECHAZO      | RN-10        | PASS   | error 23514 en resultados_no_exceden_lo_recibido; base sin cambios
+ P33    | RECHAZO      | RN-10        | PASS   | error 23503 en resultados_id_entrega_lote_id_fkey; base sin cambios
+ P34    | RECHAZO      | RN-10        | PASS   | error 23514 en resultado_en_la_unidad_del_lote; base sin cambios
+ P35    | RECHAZO      | RN-10        | PASS   | error 23514 en dom_unidad_check; base sin cambios
+ P36    | RECHAZO      | RN-10        | PASS   | error 23514 en resultados_cantidad_clasificada_check; base sin cambios
+ P37    | RECHAZO      | RN-10        | PASS   | error 23514 en recibida_no_menor_a_lo_clasificado; base sin cambios
+ P38    | RECHAZO      | RN-06        | PASS   | error 23514 en recibido_no_excede_el_lote; base sin cambios
+ P39    | ACEPTACION   | RN-06        | PASS   | aceptado; comprobacion = verdadero
+ FIN-01 | ESTRUCTURA   | INTEGRIDAD   | PASS   | true
+(41 rows)
+

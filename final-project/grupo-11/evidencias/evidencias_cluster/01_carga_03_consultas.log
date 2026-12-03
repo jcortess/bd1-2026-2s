@@ -1,0 +1,198 @@
+
+c01 - Responsables de una finca durante un periodo (finca_0001, 2022-01-01 a 2023-12-31)
+  responsable_id  |        nombre         | fecha_de_ingreso_como_responsable | fecha_de_salida_como_responsable 
+------------------+-----------------------+-----------------------------------+----------------------------------
+ responsable_0001 | María Fernández Solís | 2021-03-15                        | 
+(1 row)
+
+
+c02 - Fincas de un productor (productor_0001)
+  finca_id  |  responsable_id  | provincia |   canton   |   distrito   |              indicacion_especifica              | area_aproximada 
+------------+------------------+-----------+------------+--------------+-------------------------------------------------+-----------------
+ finca_0001 | responsable_0001 | Alajuela  | San Carlos | Quesada      | 200 metros norte de la iglesia católica         |         1500.00
+ finca_0002 | responsable_0002 | Heredia   | Sarapiquí  | Puerto Viejo | Camino a La Chiripa, 3 km al este de la escuela |        25000.00
+ finca_0003 |                  | Cartago   | Paraíso    | Orosi        | Frente a la plaza de deportes, portón negro     |         4000.00
+(3 rows)
+
+
+c03 - Total de fincas de las que ha sido responsable una persona (responsable_0001)
+  responsable_id  |        nombre         | total_fincas 
+------------------+-----------------------+--------------
+ responsable_0001 | María Fernández Solís |            5
+(1 row)
+
+
+c04 - Fincas y sus responsables durante un periodo, todas las fincas (2022-01-01 a 2023-12-31)
+  finca_id  |  productor_id  |       productor        |  responsable_id  |      responsable       | fecha_de_ingreso_como_responsable | fecha_de_salida_como_responsable | responsable_actual_de_la_finca 
+------------+----------------+------------------------+------------------+------------------------+-----------------------------------+----------------------------------+--------------------------------
+ finca_0001 | productor_0001 | Manuel Alfaro Ugalde   | responsable_0001 | María Fernández Solís  | 2021-03-15                        |                                  | responsable_0001
+ finca_0002 | productor_0001 | Manuel Alfaro Ugalde   | responsable_0002 | Carlos Vargas Jiménez  | 2021-06-01                        |                                  | responsable_0002
+ finca_0004 | productor_0002 | Juan Rodríguez Mora    | responsable_0001 | María Fernández Solís  | 2022-02-05                        | 2023-09-30                       | responsable_0003
+ finca_0004 | productor_0002 | Juan Rodríguez Mora    | responsable_0003 | Ana Lucía Rojas Campos | 2023-10-01                        |                                  | responsable_0003
+ finca_0005 | productor_0002 | Juan Rodríguez Mora    | responsable_0001 | María Fernández Solís  | 2022-01-01                        | 2023-12-31                       | 
+ finca_0006 | productor_0003 | Lucía Barrantes Chaves | responsable_0001 | María Fernández Solís  | 2023-06-01                        | 2024-03-31                       | responsable_0004
+(6 rows)
+
+
+c05 - Cultivos activos por finca
+  productor_id  |  finca_id  | area_de_la_finca_m2 |  ciclo_id  |  producto   | variedad | fecha_de_siembra | fecha_estimada_de_cosecha | area_utilizada_m2 
+----------------+------------+---------------------+------------+-------------+----------+------------------+---------------------------+-------------------
+ productor_0001 | finca_0001 |             1500.00 | ciclo_0001 | Chile dulce | Nathalie | 2026-07-01       | 2026-12-15                |            500.00
+ productor_0001 | finca_0001 |             1500.00 | ciclo_0002 | Tomate      | Cherry   | 2026-07-10       | 2026-12-20                |            700.00
+ productor_0001 | finca_0001 |             1500.00 | ciclo_0003 | Lechuga     | Romana   | 2026-09-15       | 2026-12-30                |            300.00
+ productor_0001 | finca_0002 |            25000.00 | ciclo_0006 | Maíz        | Híbrido  | 2026-07-15       | 2026-12-15                |           6000.00
+(4 rows)
+
+
+c06 - Historial de ciclos por finca (todas las situaciones)
+  productor_id  |  finca_id  |  ciclo_id  |  producto   | variedad |  situacion  | fecha_de_siembra | fecha_estimada_de_cosecha | area_utilizada_m2 
+----------------+------------+------------+-------------+----------+-------------+------------------+---------------------------+-------------------
+ productor_0001 | finca_0001 | ciclo_0001 | Chile dulce | Nathalie | activo      | 2026-07-01       | 2026-12-15                |            500.00
+ productor_0001 | finca_0001 | ciclo_0002 | Tomate      | Cherry   | activo      | 2026-07-10       | 2026-12-20                |            700.00
+ productor_0001 | finca_0001 | ciclo_0003 | Lechuga     | Romana   | activo      | 2026-09-15       | 2026-12-30                |            300.00
+ productor_0001 | finca_0002 | ciclo_0004 | Papa        | Granola  | finalizado  | 2025-03-01       | 2025-07-15                |          10000.00
+ productor_0001 | finca_0002 | ciclo_0005 | Frijol      | Chircano | finalizado  | 2026-06-01       | 2026-10-01                |           8000.00
+ productor_0001 | finca_0002 | ciclo_0006 | Maíz        | Híbrido  | activo      | 2026-07-15       | 2026-12-15                |           6000.00
+ productor_0001 | finca_0003 | ciclo_0009 | Cebolla     | Amarilla | cancelado   | 2025-05-01       | 2025-09-01                |           2000.00
+ productor_0002 | finca_0004 | ciclo_0007 | Café        | Caturra  | finalizado  | 2026-02-01       | 2026-11-01                |          12000.00
+ productor_0002 | finca_0005 |            |             |          |             |                  |                           |                  
+ productor_0003 | finca_0006 | ciclo_0008 | Maíz        | Híbrido  | planificado | 2026-12-10       | 2027-04-10                |           3000.00
+(10 rows)
+
+
+c07 - Cosechas y lotes de cada ciclo
+  ciclo_id  |  producto   | variedad |  situacion  |  cosecha_id  | fecha_de_cosecha | cantidad_obtenida | unidad | valoracion_inicial | responsable_de_la_cosecha |  lote_id  | cantidad_original_de_producto | cantidad_disponible 
+------------+-------------+----------+-------------+--------------+------------------+-------------------+--------+--------------------+---------------------------+-----------+-------------------------------+---------------------
+ ciclo_0001 | Chile dulce | Nathalie | activo      | cosecha_0001 | 2026-10-15       |               400 | kg     | buena              | María Fernández Solís     | lote_0001 |                           400 |                   0
+ ciclo_0001 | Chile dulce | Nathalie | activo      | cosecha_0002 | 2026-11-05       |               350 | kg     | buena              | María Fernández Solís     | lote_0002 |                           350 |                   0
+ ciclo_0002 | Tomate      | Cherry   | activo      | cosecha_0003 | 2026-10-20       |               900 | kg     | regular            | María Fernández Solís     | lote_0003 |                           900 |                 170
+ ciclo_0002 | Tomate      | Cherry   | activo      | cosecha_0004 | 2026-11-10       |               600 | kg     | buena              | María Fernández Solís     | lote_0004 |                           600 |                 160
+ ciclo_0003 | Lechuga     | Romana   | activo      |              |                  |                   |        |                    |                           |           |                               |                    
+ ciclo_0004 | Papa        | Granola  | finalizado  | cosecha_0005 | 2025-07-12       |              5000 | kg     | buena              | Carlos Vargas Jiménez     | lote_0005 |                          5000 |                 900
+ ciclo_0005 | Frijol      | Chircano | finalizado  | cosecha_0006 | 2026-10-05       |              3000 | kg     | regular            | Carlos Vargas Jiménez     | lote_0006 |                          3000 |                 640
+ ciclo_0006 | Maíz        | Híbrido  | activo      |              |                  |                   |        |                    |                           |           |                               |                    
+ ciclo_0007 | Café        | Caturra  | finalizado  | cosecha_0007 | 2026-11-02       |              2000 | lb     | buena              | Ana Lucía Rojas Campos    | lote_0007 |                          2000 |                1000
+ ciclo_0007 | Café        | Caturra  | finalizado  | cosecha_0008 | 2026-11-15       |              1500 | lb     | buena              | Ana Lucía Rojas Campos    | lote_0008 |                          1500 |                 400
+ ciclo_0008 | Maíz        | Híbrido  | planificado |              |                  |                   |        |                    |                           |           |                               |                    
+ ciclo_0009 | Cebolla     | Amarilla | cancelado   |              |                  |                   |        |                    |                           |           |                               |                    
+(12 rows)
+
+
+c08 - Cantidades cosechadas, ofrecidas y recibidas, aceptadas, rechazadas y en revision por lote
+  lote_id  | unidad | cosechada | ofrecida | recibida | no_ofrecida | aceptada | rechazada | en_revision | sin_clasificar 
+-----------+--------+-----------+----------+----------+-------------+----------+-----------+-------------+----------------
+ lote_0001 | kg     |       400 |      400 |      400 |           0 |      300 |       100 |           0 |              0
+ lote_0002 | kg     |       350 |      350 |      350 |           0 |      350 |         0 |           0 |              0
+ lote_0003 | kg     |       900 |      750 |      750 |         150 |      750 |         0 |           0 |              0
+ lote_0004 | kg     |       600 |      600 |      600 |           0 |      400 |         0 |         200 |              0
+ lote_0005 | kg     |      5000 |     1500 |     1000 |        3500 |     1000 |         0 |           0 |              0
+ lote_0006 | kg     |      3000 |     1300 |     1200 |        1700 |     1200 |         0 |           0 |              0
+ lote_0007 | lb     |      2000 |     2000 |     2000 |           0 |     2000 |         0 |           0 |              0
+ lote_0008 | lb     |      1500 |     1500 |     1500 |           0 |     1200 |       300 |           0 |              0
+(8 rows)
+
+
+c09 - Clasificaciones y responsables de inspeccion de cada resultado
+  resultado_id  |  id_entrega  | fecha_en_que_se_recibio |  lote_id  | cantidad_clasificada | unidad | calidad  | resolucion  |  empleado_id  | responsable_de_inspeccion | area_de_responsabilidad | observaciones 
+----------------+--------------+-------------------------+-----------+----------------------+--------+----------+-------------+---------------+---------------------------+-------------------------+---------------
+ resultado_0001 | entrega_0001 | 2025-07-14              | lote_0005 |                 1000 | kg     | media    | aceptada    | empleado_0001 | Rebeca Salas Vindas       | revisor                 |             1
+ resultado_0002 | entrega_0002 | 2026-10-08              | lote_0006 |                  500 | kg     | alta     | aceptada    | empleado_0001 | Rebeca Salas Vindas       | revisor                 |             1
+ resultado_0003 | entrega_0003 | 2026-10-16              | lote_0001 |                  300 | kg     | alta     | aceptada    | empleado_0001 | Rebeca Salas Vindas       | revisor                 |             0
+ resultado_0004 | entrega_0003 | 2026-10-16              | lote_0001 |                  100 | kg     | mala     | rechazada   | empleado_0002 | Mauricio Cruz Herrera     | revisor                 |             2
+ resultado_0005 | entrega_0004 | 2026-10-22              | lote_0003 |                  300 | kg     | media    | aceptada    | empleado_0001 | Rebeca Salas Vindas       | revisor                 |             0
+ resultado_0006 | entrega_0004 | 2026-10-22              | lote_0006 |                  700 | kg     | alta     | aceptada    | empleado_0002 | Mauricio Cruz Herrera     | revisor                 |             0
+ resultado_0007 | entrega_0005 | 2026-11-03              | lote_0007 |                 2000 | lb     | alta     | aceptada    | empleado_0001 | Rebeca Salas Vindas       | revisor                 |             1
+ resultado_0008 | entrega_0006 | 2026-11-06              | lote_0002 |                  350 | kg     | media    | aceptada    | empleado_0002 | Mauricio Cruz Herrera     | revisor                 |             0
+ resultado_0009 | entrega_0006 | 2026-11-06              | lote_0004 |                  200 | kg     | media    | en revision | empleado_0001 | Rebeca Salas Vindas       | revisor                 |             1
+ resultado_0010 | entrega_0007 | 2026-11-12              | lote_0003 |                  200 | kg     | media    | aceptada    | empleado_0001 | Rebeca Salas Vindas       | revisor                 |             0
+ resultado_0011 | entrega_0007 | 2026-11-12              | lote_0004 |                  400 | kg     | alta     | aceptada    | empleado_0002 | Mauricio Cruz Herrera     | revisor                 |             0
+ resultado_0012 | entrega_0008 | 2026-11-16              | lote_0008 |                 1200 | lb     | media    | aceptada    | empleado_0001 | Rebeca Salas Vindas       | revisor                 |             0
+ resultado_0013 | entrega_0008 | 2026-11-16              | lote_0008 |                  300 | lb     | muy mala | rechazada   | empleado_0001 | Rebeca Salas Vindas       | revisor                 |             1
+ resultado_0014 | entrega_0009 | 2026-11-20              | lote_0003 |                  250 | kg     | media    | aceptada    | empleado_0002 | Mauricio Cruz Herrera     | revisor                 |             0
+(14 rows)
+
+
+c10 - Cantidad disponible por producto y variedad
+  producto   | variedad | unidad | lotes | cantidad_disponible 
+-------------+----------+--------+-------+---------------------
+ Café        | Caturra  | lb     |     2 |                1400
+ Chile dulce | Nathalie | kg     |     2 |                   0
+ Frijol      | Chircano | kg     |     1 |                 640
+ Papa        | Granola  | kg     |     1 |                 900
+ Tomate      | Cherry   | kg     |     2 |                 330
+(5 rows)
+
+
+c11 - Cantidad aceptada por producto, variedad y calidad
+  producto   | variedad | calidad | unidad | cantidad_aceptada 
+-------------+----------+---------+--------+-------------------
+ Café        | Caturra  | alta    | lb     |              2000
+ Café        | Caturra  | media   | lb     |              1200
+ Chile dulce | Nathalie | alta    | kg     |               300
+ Chile dulce | Nathalie | media   | kg     |               350
+ Frijol      | Chircano | alta    | kg     |              1200
+ Papa        | Granola  | media   | kg     |              1000
+ Tomate      | Cherry   | alta    | kg     |               400
+ Tomate      | Cherry   | media   | kg     |               750
+(8 rows)
+
+
+c12 - Lotes disponibles con su calidad aceptada
+  lote_id  |  producto   | variedad | unidad | cantidad_disponible | calidades_aceptadas | repartible_por_calidad 
+-----------+-------------+----------+--------+---------------------+---------------------+------------------------
+ lote_0001 | Chile dulce | Nathalie | kg     |                   0 | alta                | si
+ lote_0002 | Chile dulce | Nathalie | kg     |                   0 | media               | si
+ lote_0003 | Tomate      | Cherry   | kg     |                 170 | media               | si
+ lote_0004 | Tomate      | Cherry   | kg     |                 160 | alta                | si
+ lote_0005 | Papa        | Granola  | kg     |                 900 | media               | si
+ lote_0006 | Frijol      | Chircano | kg     |                 640 | alta                | si
+ lote_0007 | Café        | Caturra  | lb     |                1000 | alta                | si
+ lote_0008 | Café        | Caturra  | lb     |                 400 | media               | si
+(8 rows)
+
+
+c13 - Origen de los productos de cada despacho (lote, cosecha, ciclo, finca, productor)
+  despacho_id  |  id_pedido  |  lote_id  | cantidad_tomada | unidad |  cosecha_id  | fecha_de_cosecha |  ciclo_id  |  producto   | variedad |  finca_id  |  productor_id  |      productor       | responsable_de_la_cosecha 
+---------------+-------------+-----------+-----------------+--------+--------------+------------------+------------+-------------+----------+------------+----------------+----------------------+---------------------------
+ despacho_0001 | pedido_0001 | lote_0003 |             300 | kg     | cosecha_0003 | 2026-10-20       | ciclo_0002 | Tomate      | Cherry   | finca_0001 | productor_0001 | Manuel Alfaro Ugalde | María Fernández Solís
+ despacho_0001 | pedido_0001 | lote_0004 |             200 | kg     | cosecha_0004 | 2026-11-10       | ciclo_0002 | Tomate      | Cherry   | finca_0001 | productor_0001 | Manuel Alfaro Ugalde | María Fernández Solís
+ despacho_0002 | pedido_0001 | lote_0003 |             250 | kg     | cosecha_0003 | 2026-10-20       | ciclo_0002 | Tomate      | Cherry   | finca_0001 | productor_0001 | Manuel Alfaro Ugalde | María Fernández Solís
+ despacho_0003 | pedido_0002 | lote_0007 |            1000 | lb     | cosecha_0007 | 2026-11-02       | ciclo_0007 | Café        | Caturra  | finca_0004 | productor_0002 | Juan Rodríguez Mora  | Ana Lucía Rojas Campos
+ despacho_0004 | pedido_0002 | lote_0008 |             600 | lb     | cosecha_0008 | 2026-11-15       | ciclo_0007 | Café        | Caturra  | finca_0004 | productor_0002 | Juan Rodríguez Mora  | Ana Lucía Rojas Campos
+ despacho_0005 | pedido_0003 | lote_0001 |             300 | kg     | cosecha_0001 | 2026-10-15       | ciclo_0001 | Chile dulce | Nathalie | finca_0001 | productor_0001 | Manuel Alfaro Ugalde | María Fernández Solís
+ despacho_0006 | pedido_0004 | lote_0002 |             300 | kg     | cosecha_0002 | 2026-11-05       | ciclo_0001 | Chile dulce | Nathalie | finca_0001 | productor_0001 | Manuel Alfaro Ugalde | María Fernández Solís
+ despacho_0007 | pedido_0006 | lote_0006 |             500 | kg     | cosecha_0006 | 2026-10-05       | ciclo_0005 | Frijol      | Chircano | finca_0002 | productor_0001 | Manuel Alfaro Ugalde | Carlos Vargas Jiménez
+ despacho_0008 | pedido_0002 | lote_0008 |             200 | lb     | cosecha_0008 | 2026-11-15       | ciclo_0007 | Café        | Caturra  | finca_0004 | productor_0002 | Juan Rodríguez Mora  | Ana Lucía Rojas Campos
+(9 rows)
+
+
+c14 - Pedidos pendientes, parciales y completos
+  id_pedido  | estado_registrado |        comprador        | producto_aceptable | variedad_aceptable | unidad | cantidad_requerida | cantidad_despachada | cantidad_rechazada | pendiente_por_despachar | situacion_de_despacho 
+-------------+-------------------+-------------------------+--------------------+--------------------+--------+--------------------+---------------------+--------------------+-------------------------+-----------------------
+ pedido_0001 | en proceso        | Mario Solano Arce       | Tomate             | Cherry             | kg     |                800 |                 750 |                 50 |                      50 | parcial
+ pedido_0002 | en proceso        | Andrés Pizarro León     | Café               | Caturra            | lb     |               1800 |                1800 |               1100 |                       0 | completo
+ pedido_0003 | cerrado           | Laura Jiménez Cordero   | Chile dulce        | Nathalie           | kg     |                300 |                 300 |                 30 |                       0 | completo
+ pedido_0004 | completado        | Patricia Naranjo Ruiz   | Chile dulce        | Nathalie           | kg     |                300 |                 300 |                  0 |                       0 | completo
+ pedido_0005 | cancelado         | José Pablo Arias Quirós | Papa               | Granola            | kg     |               2000 |                   0 |                  0 |                    2000 | pendiente
+ pedido_0006 | en proceso        | Laura Jiménez Cordero   | Frijol             | Chircano           | kg     |                500 |                 500 |                100 |                       0 | completo
+(6 rows)
+
+
+c15 - Rechazos o devoluciones de compradores
+  despacho_id  |  id_pedido  |  comprador_id  |       comprador       | fecha_en_que_se_realizo | cantidad_despachada | cantidad_rechazada |               motivo                |                          resolucion                           
+---------------+-------------+----------------+-----------------------+-------------------------+---------------------+--------------------+-------------------------------------+---------------------------------------------------------------
+ despacho_0002 | pedido_0001 | comprador_0001 | Mario Solano Arce     | 2026-11-25              |                 250 |                 50 | Parte de los tomates llegó golpeada | Se reembolsó la cantidad rechazada
+ despacho_0003 | pedido_0002 | comprador_0003 | Andrés Pizarro León   | 2026-11-26              |                1000 |               1000 | El café llegó con humedad visible   | Se reprogramó el despacho con otro lote
+ despacho_0005 | pedido_0003 | comprador_0002 | Laura Jiménez Cordero | 2026-11-20              |                 300 |                 30 | Algunos chiles estaban sobremaduros | El comprador aceptó cerrar el pedido con la cantidad restante
+ despacho_0007 | pedido_0006 | comprador_0002 | Laura Jiménez Cordero | 2026-11-28              |                 500 |                100 | El frijol venía con grano partido   | 
+ despacho_0008 | pedido_0002 | comprador_0003 | Andrés Pizarro León   | 2026-11-28              |                 200 |                100 | Sacos rotos al momento de recibir   | 
+(5 rows)
+
+
+c16 - Participacion de cada productor en los despachos
+  productor_id  |      productor       | unidad | despachos | cantidad_despachada | porcentaje_de_la_unidad 
+----------------+----------------------+--------+-----------+---------------------+-------------------------
+ productor_0001 | Manuel Alfaro Ugalde | kg     |         5 |                1850 |                  100.00
+ productor_0002 | Juan Rodríguez Mora  | lb     |         3 |                1800 |                  100.00
+(2 rows)
+

@@ -1,0 +1,20 @@
+            comprobacion            | filas 
+------------------------------------+-------
+ fincas con responsable incoherente |     0
+(1 row)
+
+               ?column?               | count 
+--------------------------------------+-------
+ resultados por encima de lo recibido |     0
+(1 row)
+
+                      ?column?                      | count 
+----------------------------------------------------+-------
+ lotes recibidos por encima de su cantidad original |     0
+(1 row)
+
+                 ?column?                  | count 
+-------------------------------------------+-------
+ entregas con lotes de mas de un productor |     0
+(1 row)
+

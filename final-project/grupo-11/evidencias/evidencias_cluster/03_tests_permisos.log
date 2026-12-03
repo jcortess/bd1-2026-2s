@@ -1,0 +1,43 @@
+===== PRE-01 =====
+===== FIN-01 =====
+
+=== RESUMEN POR ESTADO ===
+ estado | pruebas 
+--------+---------
+ PASS   |      14
+(1 row)
+
+
+=== RESUMEN POR REGLA ===
+   regla    | pruebas | pass | fail 
+------------+---------+------+------
+ INTEGRIDAD |       1 |    1 |    0
+ PERMISOS   |      13 |   13 |    0
+(2 rows)
+
+
+=== PRUEBAS FAIL (deben ser 0) ===
+ id | regla | descripcion | esperado | observado 
+----+-------+-------------+----------+-----------
+(0 rows)
+
+
+=== DETALLE ===
+   id   |    tipo    |   regla    | estado |                             observado                             
+--------+------------+------------+--------+-------------------------------------------------------------------
+ PM-01  | RECHAZO    | PERMISOS   | PASS   | error 42501; base sin cambios
+ PM-02  | RECHAZO    | PERMISOS   | PASS   | error 42501; base sin cambios
+ PM-03  | RECHAZO    | PERMISOS   | PASS   | error 42501; base sin cambios
+ PM-04  | ACEPTACION | PERMISOS   | PASS   | aceptado; comprobacion = verdadero
+ PM-05  | RECHAZO    | PERMISOS   | PASS   | error 42501; base sin cambios
+ PM-06  | RECHAZO    | PERMISOS   | PASS   | error 42501; base sin cambios
+ PM-07  | RECHAZO    | PERMISOS   | PASS   | error 42501; base sin cambios
+ PM-08  | RECHAZO    | PERMISOS   | PASS   | error 42501; base sin cambios
+ PM-09  | RECHAZO    | PERMISOS   | PASS   | error 42501; base sin cambios
+ PM-10  | ACEPTACION | PERMISOS   | PASS   | aceptado; comprobacion = verdadero
+ PM-11  | RECHAZO    | PERMISOS   | PASS   | error 23514 en responsable_actual_coherente; base sin cambios
+ PM-12  | RECHAZO    | PERMISOS   | PASS   | error 23514 en pedido_completado_sigue_cubierto; base sin cambios
+ PM-13  | RECHAZO    | PERMISOS   | PASS   | error 23514 en lote_no_excede_lo_aceptado; base sin cambios
+ FIN-01 | ESTRUCTURA | INTEGRIDAD | PASS   | true
+(14 rows)
+
