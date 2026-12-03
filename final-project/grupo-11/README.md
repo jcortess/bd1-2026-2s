@@ -191,4 +191,4 @@ Si `docker compose up -d` falla porque el puerto 5432 está ocupado, cambiar el 
 
 ## 7. Defensa en video
 
-Enlace: **[POR COMPLETAR]**
+Enlace: https://youtu.be/nQCG0LjiIxE?si=gVqweuLDD7Ynmxd1
