@@ -1,0 +1,19 @@
+SET
+SET
+SET
+A: BEGIN '01:30:43.381'
+BEGIN
+ guardar 
+---------
+      24
+(1 row)
+
+A: operación hecha, transacción ABIERTA (bloqueo tomado). Ejecute ahora la sesión B.
+A> Presione Enter para COMMIT: COMMIT
+  A: COMMIT   
+--------------
+ 01:30:47.361
+(1 row)
+
+psql:pruebas/concurrencia/C2_sesion_A.sql:22: NOTICE:  PASA  C2-A  Tomás ingresa sin reserva a la 102 (sesión A)  →  confirmó sin error
+CALL

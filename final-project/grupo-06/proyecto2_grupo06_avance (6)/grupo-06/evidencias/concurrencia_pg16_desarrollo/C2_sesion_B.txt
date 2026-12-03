@@ -1,0 +1,18 @@
+SET
+SET
+SET
+B: intenta la operación (si A no ha confirmado, ESPERA)...
+psql:pruebas/concurrencia/C2_sesion_B.sql:15: ERROR:  [RN-10] La habitación 102 no está disponible: ocupación 24/64 de la estancia 24
+CONTEXT:  PL/pgSQL function trg_ocupacion_validar() line 111 at RAISE
+SQL statement "INSERT INTO ocupacion_habitacion (id_estancia, numero_habitacion, id_detalle, id_asignacion,
+                                          id_plan, precio_noche, fecha_desde,
+                                          excepcion_capacidad_motivo, excepcion_capacidad_autorizada_por)
+        VALUES (v_est, hab.habitacion, v_det, v_asig,
+                CASE WHEN p_id_reservacion IS NULL THEN p_id_plan_sin_reserva END, v_precio, p_fecha_entrada,
+                hab.excepcion_motivo, hab.excepcion_autorizada_por)
+        RETURNING id_ocupacion"
+PL/pgSQL function fn_p02_registrar_ingreso(integer,timestamp without time zone,date,jsonb,integer) line 83 at SQL statement
+B: terminó a las '01:30:47.364' después de esperar 2.5 s
+B: RECHAZADA → HM003 '[RN-10] La habitación 102 no está disponible: ocupación 24/64 de la estancia 24'
+psql:pruebas/concurrencia/C2_sesion_B.sql:28: NOTICE:  PASA  C2-B  Laura intenta ingresar a la misma 102 (sesión B)  →  HM003 [RN-10] La habitación 102 no está disponible: ocupación 24/64 de la estancia 24 | esperó 2.5 s
+CALL

@@ -1,0 +1,19 @@
+SET
+SET
+SET
+A: BEGIN '01:30:47.449'
+BEGIN
+ fn_p02_ampliar_estancia 
+-------------------------
+ 2026-12-16
+(1 row)
+
+A: operación hecha, transacción ABIERTA (bloqueo tomado). Ejecute ahora la sesión B.
+A> Presione Enter para COMMIT: COMMIT
+  A: COMMIT   
+--------------
+ 01:30:51.420
+(1 row)
+
+psql:pruebas/concurrencia/C3_sesion_A.sql:21: NOTICE:  PASA  C3-A  Se amplía la estancia de Tomás (102) hasta el 18 dic (sesión A)  →  confirmó sin error
+CALL

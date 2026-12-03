@@ -1,0 +1,13 @@
+SET
+SET
+SET
+ pago 
+------
+   38
+(1 row)
+
+ id_estancia | id_reservacion | estado  | fecha_entrada_real  | fecha_salida_prevista |  fecha_salida_real  | saldo | habitaciones_ocupadas | consumos_pendientes | ocupaciones_sin_liquidar | consumos_sin_cobrar 
+-------------+----------------+---------+---------------------+-----------------------+---------------------+-------+-----------------------+---------------------+--------------------------+---------------------
+          24 |                | abierta | 2026-12-15 15:00:00 | 2026-12-18            | 2026-12-18 10:00:00 |  0.00 |                     0 |                   0 |                        0 |                   0
+(1 row)
+
