@@ -2,7 +2,7 @@
 
 Proyecto 1 / Laboratorio 3 · Grupo 11 · IC-4301 Bases de datos I · Dilan Andrey Sibaja Ugalde
 
-Son **41 pruebas** (`tests.sql`): P01 a P20 sobre las relaciones y reglas principales del modelo, P21 a P29 sobre el proceso de registrar fincas y responsables (G11-P01) y P30 a P39 sobre el proceso de recibir y clasificar entregas (G11-P02). Las reglas que no caben en un `CHECK` o una llave foránea las imponen los triggers y el procedimiento de `01_esquema.sql`. Además hay **6 pruebas con dos sesiones a la vez** (`concurrencia_sesion_A.sql` y `concurrencia_sesion_B.sql`). Todos los datos son ficticios.
+Son **39 pruebas** (`tests.sql`): P01 a P20 sobre las relaciones y reglas principales del modelo, P21 a P29 sobre el proceso de registrar fincas y responsables (G11-P01) y P30 a P39 sobre el proceso de recibir y clasificar entregas (G11-P02). Las reglas que no caben en un `CHECK` o una llave foránea las imponen los triggers y el procedimiento de `01_esquema.sql`. Además hay **6 pruebas con dos sesiones a la vez** (`concurrencia_sesion_A.sql` y `concurrencia_sesion_B.sql`). Todos los datos son ficticios.
 
 ## 1. Cómo ejecutarlas
  
