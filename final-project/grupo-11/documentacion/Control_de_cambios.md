@@ -10,7 +10,6 @@ Grupo 11 · Dilan Andrey Sibaja Ugalde (carnet 2025116585) · Caso: Cooperativa 
 
 | Aspecto | Detalle |
 | --- | --- |
-| Versión de la segunda entrega | **[POR COMPLETAR]** (identificador de entrega o commit) |
 | Modelo inicial (Proyecto 1) | `modelo_relacional_original.md` y su diccionario de datos (primera entrega). En el registro se cita como **O** seguido del número de línea. El `.docx` del Proyecto 1 (`Proyecto_1_Bases-de-datos_Dilan-Sibaja-Ugalde_1.docx`) contiene el mismo modelo |
 | Modelo final normalizado (este proyecto) | `modelo_relacional_final.md` y su diccionario de datos (con 32 relaciones). En el registro se cita como **F** seguido del número de línea |
 | Reglas y supuestos | `reglas_y_supuestos.md`: RN-01 a RN-19 y Supuestos 1 a 19. El Supuesto 19 pasó de referirse al precio a referirse a la **unidad de medida (kg, g, lb)** |
