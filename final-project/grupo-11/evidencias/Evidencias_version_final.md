@@ -2,13 +2,13 @@
 
 Estudiante: Dilan Andrey Sibaja Ugalde (carnet 2025116585) · Curso IC-4301 Bases de datos I
 
-Este documento registra la ejecución de la versión entregada: qué se ejecutó, qué se esperaba, qué se observó, qué errores aparecieron, en qué estado quedó la base y cuál es la conclusión. Los textos completos de cada ejecución están en la carpeta `evidencias/` y se citan por nombre en cada sección. Las descripciones de cada prueba están en `Pruebas.md` y la cobertura por relación y regla en `Matriz_de_integridad.md`; este documento no las repite.
+Este documento registra la ejecución de la versión entregada: qué se ejecutó, qué se esperaba, qué se observó, qué errores aparecieron, en qué estado quedó la base y cuál es la conclusión. Los textos completos de cada ejecución están en la carpeta `evidencias/evidencias_cluster/` y se citan por nombre en cada sección. Las descripciones de cada prueba están en `Pruebas.md` y la cobertura por relación y regla en `Matriz_de_integridad.md`; este documento no las repite.
 
 ## 1. Alcance y límite de esta evidencia
 
 - **Qué se ejecutó:** la versión final de `01_esquema.sql`, `02_datos.sql`, `03_consultas.sql`, `04_rutinas.sql`, `tests.sql`, `tests_integridad.sql`, `tests_permisos.sql` y los archivos de concurrencia, sobre una **base vacía**, en una sola corrida limpia.
 - **Dónde se ejecutó:** PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) en un clúster local de Linux, con `psql` del mismo servidor. Tambien se probo en Docker.
-- **Cuándo:** 2026-12-03, a partir de las 01:54 (hora de Costa Rica). Fecha y entorno exactos en `evidencias/00_entorno.txt`.
+- **Cuándo:** 2026-12-03, a partir de las 01:54 (hora de Costa Rica). Fecha y entorno exactos en `evidencias/evidencias_cluster/00_entorno.txt`.
 - **Qué no está cubierto:** la ejecución en PostgreSQL 18 (pendiente, P-12 de `Control_de_cambios.md`) y las limitaciones L-01 a L-10 de `Matriz_de_integridad.md`, sección 8.
 
 ## 2. Resumen
@@ -166,7 +166,7 @@ En la corrida limpia de la versión entregada sobre PostgreSQL 16.15, los cuatro
 
 Esto sustenta que el modelo físico se implementó completo y que sus reglas, incluidas las de los procesos G11-P01 y G11-P02, se cumplen por las rutas probadas. Tambien sustenta la ejecucion con docker ya que, igualmente, los cuatro archivos de `sql/` cargaron sin error; `tests.sql`, `tests_integridad.sql` y `tests_permisos.sql` dieron 41, 466 y 14 resultados `PASS` con 0 `FAIL`; los seis casos de concurrencia (dos de ellos de los procesos asignados, C5 y C6) dieron `PASS`; y las nueve alteraciones del esquema fueron detectadas por las pruebas. Al terminar, la base quedó idéntica a la de la carga, sin rol residual y sin incoherencias.
 
-## 11. Evidencias técnicas auxiliares (`evidencias/`)
+## 11. Evidencias técnicas auxiliares (`evidencias/evidencias_cluster/`)
 
 | Archivo | Contenido |
 |---|---|
