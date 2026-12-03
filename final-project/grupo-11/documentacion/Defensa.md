@@ -12,7 +12,7 @@ Este documento es una guía para quien revisa la defensa: identifica a la person
 
 ## 2. Enlace al video
 
-**Enlace:** [POR COMPLETAR] (también se indica en `README.md`, sección «Defensa en video»).
+**Enlace:** https://youtu.be/nQCG0LjiIxE?si=gVqweuLDD7Ynmxd1 (también se indica en `README.md`, sección «Defensa en video»).
 
 Condiciones de la grabación: cámara encendida todo el tiempo, buena iluminación, sin cortes ni edición.
 
