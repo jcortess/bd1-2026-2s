@@ -36,16 +36,17 @@ Los minutos se completan después de grabar.
 
 | # | Minuto | Qué se muestra | Documento de apoyo |
 |---|---|---|---|
-| 1 | [POR COMPLETAR] | Presentación y alcance: los dos procesos y la versión entregada | este documento |
-| 2 | [POR COMPLETAR] | Entorno: contenedor activo, `select version();`, 22 triggers, 32 tablas y los cuatro archivos de `sql/` | `README.md` |
-| 3 | [POR COMPLETAR] | Decisión y su regla: separar `ENTREGA` y `ENTREGA_LOTE` (RN-05) | `Control_de_cambios.md` CC-02; `modelo_relacional_final.md` |
-| 4 | [POR COMPLETAR] | Recorrido de una operación: recepción parcial repetida y clasificación de un lote (G11-P02) | `Procesos_negocio.md` sección 3; `Pruebas.md` P30 |
-| 5 | [POR COMPLETAR] | Interpretación de un rechazo: clasificar más de lo recibido | `Pruebas.md` P32 y P31 |
-| 6 | [POR COMPLETAR] | G11-P01: cambio de responsable de una finca y consulta por periodo | `Procesos_negocio.md` sección 2; `Pruebas.md` P26 |
-| 7 | [POR COMPLETAR] | Transacción y atomicidad | `Pruebas.md` P20 y P27 |
-| 8 | [POR COMPLETAR] | Concurrencia: C6 (último saldo sin clasificar) y C5 (cambio de responsable) | `Pruebas.md`, sección de concurrencia |
-| 9 | [POR COMPLETAR] | Ejecución de `tests.sql`, `tests_integridad.sql` y `tests_permisos.sql` y comprobación de los datos | `Evidencias.md` |
-| 10 | [POR COMPLETAR] | Cierre: límites declarados | `Matriz_de_integridad.md` sección 8 |
+| 1 | 00:00 | Presentación y alcance: los dos procesos y la versión entregada | este documento |
+| 2 | 00:40 | Entorno: contenedor activo, `select version();`, 22 triggers, 32 tablas y los cuatro archivos de `sql/` | `README.md` |
+| 3 | 01:20 | Decisión y su regla: separar `ENTREGA` y `ENTREGA_LOTE` (RN-05) | `Control_de_cambios.md` CC-02; `modelo_relacional_final.md` |
+| 4 | 04:00 | Recorrido de una operación: recepción parcial repetida y clasificación de un lote (G11-P02) | `Procesos_negocio.md` sección 3; `Pruebas.md` P30 |
+| 5 | 05:40 | Interpretación de un rechazo: clasificar más de lo recibido | `Pruebas.md` P32 y P31 |
+| 6 | 06:20 | G11-P01: cambio de responsable de una finca y consulta por periodo | `Procesos_negocio.md` sección 2; `Pruebas.md` P26 |
+| 7 | 8:20 | Transacción y atomicidad | `Pruebas.md` P20 y P27 |
+| 8 | 10:44 | Concurrencia: C6 (último saldo sin clasificar) y C5 (cambio de responsable) | `Pruebas.md`, sección de concurrencia |
+| 9 | mencionado en 13:20 | límites declarados | `Matriz_de_integridad.md` sección 8 |
+| 9 | 14:10 | Ejecución de `tests.sql`, `tests_integridad.sql` y `tests_permisos.sql` y comprobación de los datos | `Evidencias.md` |
+| 10 | 15:52 | Cierre| sin documento, pues es solo una despedida|
 
 ## 5. Qué se explica y qué debería verse en cada punto
 
