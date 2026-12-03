@@ -103,7 +103,6 @@ El reingreso de un responsable a la misma finca en fechas distintas se admite (*
 
 ### 2.8 Límites y pendientes de este proceso
 
-- **P-01 pendiente de confirmar:** que RN-02 no permita dos responsables a la vez en la misma finca. El trigger los rechaza; el Supuesto 13 solo habla de periodos sin responsable.
 - **Supuesto 15** (el responsable de la cosecha es el de la finca en la fecha de la cosecha) **no está implementado**: `cosechas.responsable_id` solo exige una persona responsable existente (limitación L-04). Por eso la «procedencia histórica» de una cosecha se conserva como dato propio de la cosecha, no como cálculo a partir del historial.
 - El anexo no exige ni se implementó geografía exhaustiva: provincia y cantón se validan por separado, no como pareja (L-05).
 - No existe un procedimiento propio para registrar fincas (O1.1 y O1.2 son `INSERT`).
