@@ -8,6 +8,48 @@ Implementacion en PostgreSQL del modelo relacional de 29 relaciones del Proyecto
 - Una base de datos NUEVA y vacia, con un rol propietario sin superusuario.
 - Todos los datos son ficticios.
 
+## Ejecucion con Docker
+
+Este paquete contiene la base de datos; no incluye una aplicacion web. Desde
+`final-project/grupo-04/`, se puede levantar PostgreSQL 17 con Docker Compose:
+
+```
+docker compose up -d
+docker compose ps
+```
+
+En el primer arranque, Compose crea la base `alquileres` y el rol propietario
+`grupo04` (sin superusuario), y ejecuta en orden los seis scripts de `sql/`.
+Espera a que el servicio aparezca como `healthy`. La base queda persistida en
+el volumen `grupo04_postgres_data`; los siguientes arranques no vuelven a
+ejecutar los scripts de inicializacion.
+
+Para comprobar la conexion:
+
+```
+docker compose exec postgres psql -X -U grupo04 -d alquileres -c "SELECT version();"
+```
+
+Las contrasenas predeterminadas son solo para desarrollo local. Se pueden
+reemplazar definiendo `POSTGRES_PASSWORD` y `APP_DB_PASSWORD` en el entorno
+antes de ejecutar Compose; no se deben exponer estos valores en un servidor
+publico. El puerto se publica solo en `localhost`.
+
+Los guiones secuenciales se pueden ejecutar dentro del contenedor, por ejemplo:
+
+```
+docker compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -U grupo04 -d alquileres -f /grupo04-pruebas/05_pruebas_p01.sql
+```
+
+Los guiones de concurrencia requieren dos sesiones `psql`; abre dos terminales
+y ejecuta en cada una `docker compose exec postgres psql -X -U grupo04 -d alquileres`,
+luego sigue los pasos T0, T1, ... del guion correspondiente.
+
+Para volver a inicializar desde cero despues de un error en la inicializacion,
+primero detén los servicios y elimina el volumen con `docker compose down -v`,
+y luego ejecuta `docker compose up -d` otra vez. **Esto elimina los datos de
+esa base local.**
+
 ## Orden de ejecucion
 
 Desde `final-project/grupo-04/`, con una base nueva `<base>`:
