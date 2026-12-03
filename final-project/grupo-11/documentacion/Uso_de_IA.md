@@ -69,3 +69,7 @@ El resultado fueron diagramas en mermaid que representaban ambos modelos relacio
 
 7. este mismo prompt se repitio para cada markdown: "para este markdown, quiero que lo reescribas para que se vea mas presentable para una entrega de un proyecto academico en un repositorio de github. No edites sus datos, no inventes informacion, nada mas hazlo mas presentable."
 -Se le adjunto los markdown de Control_de_cambios, Defensa, Procesos_negocio y Evidencias. Pruebas.md ya venia en un formato parecido debido a que la IA participo mas en ese documento.
+
+
+8. se le pidio asistencia con la estructura de Evidencias.md "Necesito que mejores este markdown de evidencias para una entrega academica, asegurandote que su estructura cumpla lo siguiente: "Registro documentado en .md de la ejecución de la versión entregada, resultados esperados/observados, errores, estados finales y conclusión, con las evidencias técnicas auxiliares referenciadas."."
+-Junto a esto se le adjunto una version preliminar de Evidencias.md que contenia la suficiente informacion para que la IA mejorara la presentacion. Ademas, la IA lo complemento ejecutando los archivos finales en un cluster local de PostgreSQL 16.15 en Linux, y adjunto los logs de esa ejecucion como evidencias complementarias a las del estudiante.
