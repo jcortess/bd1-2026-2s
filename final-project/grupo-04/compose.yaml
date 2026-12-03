@@ -14,7 +14,7 @@ services:
       - ./sql:/grupo04-sql:ro
       - ./pruebas:/grupo04-pruebas:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U grupo04 -d alquileres"]
+      test: ["CMD-SHELL", "psql -U grupo04 -d alquileres -tAc 'SELECT 1' >/dev/null"]
       interval: 5s
       timeout: 5s
       retries: 12

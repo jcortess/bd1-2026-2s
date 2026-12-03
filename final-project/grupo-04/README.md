@@ -22,7 +22,8 @@ En el primer arranque, Compose crea la base `alquileres` y el rol propietario
 `grupo04` (sin superusuario), y ejecuta en orden los seis scripts de `sql/`.
 Espera a que el servicio aparezca como `healthy`. La base queda persistida en
 el volumen `grupo04_postgres_data`; los siguientes arranques no vuelven a
-ejecutar los scripts de inicializacion.
+ejecutar los scripts de inicializacion. El chequeo `healthy` valida que se pueda
+conectar a `alquileres` con el rol `grupo04`, no solo que el servidor responda.
 
 Para comprobar la conexion:
 
@@ -48,7 +49,8 @@ luego sigue los pasos T0, T1, ... del guion correspondiente.
 Para volver a inicializar desde cero despues de un error en la inicializacion,
 primero detén los servicios y elimina el volumen con `docker compose down -v`,
 y luego ejecuta `docker compose up -d` otra vez. **Esto elimina los datos de
-esa base local.**
+esa base local. Revisa `docker compose logs postgres` primero; si un script de
+inicio falla, reiniciar sin eliminar el volumen no lo vuelve a ejecutar.
 
 ## Orden de ejecucion
 
