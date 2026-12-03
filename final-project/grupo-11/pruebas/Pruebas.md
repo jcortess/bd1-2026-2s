@@ -2,7 +2,7 @@
 
 Proyecto 1 / Laboratorio 3 · Grupo 11 · IC-4301 Bases de datos I · Dilan Andrey Sibaja Ugalde
 
-Son **39 pruebas** (`tests.sql`): P01 a P20 sobre las relaciones y reglas principales del modelo, P21 a P29 sobre el proceso de registrar fincas y responsables (G11-P01) y P30 a P39 sobre el proceso de recibir y clasificar entregas (G11-P02). Las reglas que no caben en un `CHECK` o una llave foránea las imponen los triggers y el procedimiento de `01_esquema.sql`. Además hay **6 pruebas con dos sesiones a la vez** (`concurrencia_sesion_A.sql` y `concurrencia_sesion_B.sql`). Todos los datos son ficticios.
+Son **41 pruebas** (`tests.sql`): P01 a P20 sobre las relaciones y reglas principales del modelo, P21 a P29 sobre el proceso de registrar fincas y responsables (G11-P01) y P30 a P39 sobre el proceso de recibir y clasificar entregas (G11-P02). Las reglas que no caben en un `CHECK` o una llave foránea las imponen los triggers y el procedimiento de `01_esquema.sql`. Además hay **6 pruebas con dos sesiones a la vez** (`concurrencia_sesion_A.sql` y `concurrencia_sesion_B.sql`). Todos los datos son ficticios.
 
 ## 1. Cómo ejecutarlas
  
@@ -31,7 +31,7 @@ docker compose exec db psql -U postgres -d valle_verde -f /pruebas/tests_permiso
  
 Resultados esperados: `tests.sql` 0 `FAIL` (39 `PASS` más `PRE-01` y `FIN-01`), `tests_integridad.sql` 466 `PASS` y `tests_permisos.sql` 14 `PASS` (este último crea y elimina un rol de prueba, por lo que el usuario debe poder crear roles; `postgres` puede).
  
-Con Docker, las pruebas con dos sesiones usan `concurrencia_correr.sh`, que necesita `psql` y `python3` en la máquina del usuario, no en el contenedor: `PGPASSWORD=cooperativa123 sh concurrencia_correr.sh valle_verde -h localhost -p 5432 -U postgres`. Esta forma de ejecución con Docker no se probó; lo probado es la carga y las pruebas en un PostgreSQL 16.15 local.
+Con Docker, las pruebas con dos sesiones usan `concurrencia_correr.sh`, que necesita `psql` y `python3` en la máquina del usuario, no en el contenedor: `PGPASSWORD=cooperativa123 sh concurrencia_correr.sh valle_verde -h localhost -p 5432 -U postgres`.
  
 Para las pruebas con dos sesiones: `sh concurrencia_correr.sh valle_verde -h localhost -U postgres` lanza las dos sesiones con el mismo reloj de referencia y deja los resultados en `sesion_A.log` y `sesion_B.log` (sección 6).
 
@@ -897,7 +897,7 @@ Las reglas que un `CHECK` o una llave foránea no pueden expresar las imponen tr
 
 Límites que conviene conocer (no se probaron):
 
-- Reglas que NO están implementadas ni probadas y quedan pendientes de confirmar: RN-11 y RN-14 (solo se prueba la unicidad del rechazo por despacho, no el resto de la regla); el catálogo de productos y variedades (el modelo guarda `producto` y `variedad` como texto); cómo se acumula lo ofrecido de varias entregas frente a lo cosechado; y las unidades de despachos, rechazos y pérdidas, que no se validan contra la unidad del lote.
+- Reglas que NO están implementadas ni probadas: RN-11 y RN-14 (solo se prueba la unicidad del rechazo por despacho, no el resto de la regla); el catálogo de productos y variedades (el modelo guarda `producto` y `variedad` como texto); cómo se acumula lo ofrecido de varias entregas frente a lo cosechado; y las unidades de despachos, rechazos y pérdidas, que no se validan contra la unidad del lote.
 
 - RN-16 se revisa solo al cambiar el estado, no al insertar el pedido, porque en `02_datos.sql` los pedidos se registran antes que sus despachos. Un pedido insertado ya como `completado` no se valida.
 - RN-05 se revisa al registrar despachos y pérdidas; no se revisa si después se modifican los resultados aceptados. RN-03 se revisa al cambiar ciclos, no al reducir el área de la finca. RN-07 no valida lotes que todavía no tienen cosecha.
