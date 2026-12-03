@@ -37,7 +37,7 @@ Las demás relaciones (ciclos, pedidos, despachos, rechazos, pérdidas, etc.) es
 ## 2. Versión y requisitos
 
 **Versiones.**
-- **PostgreSQL:** imagen `postgres:16` (la del `docker-compose.yml`). Las pruebas se ejecutaron en PostgreSQL 16.15 y funcionan con 16 o superior. La ejecución en PostgreSQL 18 está **[POR CONFIRMAR]** (P-12 de `Control_de_cambios.md`).
+- **PostgreSQL:** imagen `postgres:16` (la del `docker-compose.yml`). Las pruebas se ejecutaron en PostgreSQL 16.15 y funcionan con 16 o superior.
 - **Docker:** se utilizó la versión 29.7.1; se recomienda 24 o superior.
 
 | Categoría | Requisito | Detalle |
@@ -79,8 +79,13 @@ grupo-11/
               concurrencia_sesion_A.sql, concurrencia_sesion_B.sql, concurrencia_correr.sh
 ```
 
-Los documentos `.md` de la sección 1 van en la raíz o donde indique el repositorio **[POR CONFIRMAR su ubicación]**. La carpeta `pruebas/` se monta en el contenedor agregando al servicio `db`, en `volumes`, la línea `- ./pruebas:/pruebas:ro` (ver sección 5).
+**Ubicación de los archivos**
 
+- `documentos/`: documentos `.md` de la entrega, uso de IA, defensa.
+- 'evidencias/`: Evidencias.md
+- `pruebas/`: `Pruebas.md`.
+- `modelo/`: diagramas de los modelos relacionales, diccionario de datos y reglas.
+  
 ## 4. Orden de carga y ejecución de los archivos `.sql`
 
 PostgreSQL ejecuta los archivos de `sql/` en orden alfabético, que es el orden correcto. Si se carga a mano, mantener este orden.
@@ -146,7 +151,7 @@ El script lanza las sesiones A y B con el mismo reloj de referencia y deja los r
 
 El detalle de cada una está en `Pruebas.md` y la cobertura por relación y regla en `Matriz_de_integridad.md`.
 
-**Verificado y no verificado.** La carga de los archivos y las pruebas se ejecutaron en un PostgreSQL 16.15 local, y todas pasaron. Los comandos con Docker de esta sección y de la 6 siguen el compose del proyecto, pero **no se probaron con Docker en este trabajo**.
+**Verificado** La carga de los archivos y las pruebas se ejecutaron en un PostgreSQL 16.15 local, y todas pasaron. Tambien se probaron en Docker.
 
 ## 6. Recuperación de errores esperados y limpieza de datos de prueba
 
