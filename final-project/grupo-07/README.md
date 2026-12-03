@@ -12,7 +12,7 @@ IC-4301 Bases de Datos I · TEC San Carlos.
 | Maikel Aguilera (A) | 17 relaciones de clientes, propuestas, eventos y cobro · G07-P01 · finanzas del Lab03 |
 | Jostin Calderón (B) | 13 relaciones de catálogo y operativa · G07-P02 · G07-P03 |
 
-**Video de la defensa:** _enlace pendiente_ (índice en [`Defensa.md`](Defensa.md)).
+**Video de la defensa:** https://youtu.be/v3AOb5n9p3Y
 
 ## Requisitos
 
