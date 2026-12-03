@@ -224,3 +224,15 @@ Las evidencias correspondientes se encuentran en:
 - evidencias/Pruebas_Integridad_Complementaria.txt
 - evidencias/Pruebas_Proteccion_Historica.txt
 
+
+## Defensa grupal del proyecto
+
+Integrantes:
+
+- Jimena Pérez Alfaro.
+- Rachel Priscilla Ramírez González.
+
+Video de la defensa:
+
+[Ver defensa del proyecto Taller Ruta 27](https://youtu.be/84dhC6_VBaI)
+

@@ -6,7 +6,7 @@
 
 - Institución: Tecnológico de Costa Rica.
 - Escuela: Ingeniería en Computación.
-- Curso: IC4301 Bases de Datos I.
+- Curso: IC-4301 Bases de Datos I.
 - Profesor: Jonathan Arturo Cortes Seas.
 - Estudiantes:
   - Jimena Pérez Alfaro.
@@ -14,75 +14,85 @@
 
 ## 1. Enlace del video
 
-Pendiente de incorporar después de realizar la grabación.
+[Ver defensa grupal del proyecto Taller Ruta 27](https://youtu.be/84dhC6_VBaI)
 
-## 2. Participación de los integrantes
+## 2. Participación de las integrantes
 
 ### Jimena Pérez Alfaro
 
-- Explicación del modelo físico implementado.
-- Justificación de las modificaciones al modelo anterior.
-- Demostración de G02-P01.
-- Demostración de G02-P02.
-- Explicación de las restricciones de integridad.
-- Demostración de atomicidad, persistencia y concurrencia.
-- Explicación de las rutas autorizadas de escritura.
+- Introducción y presentación del proyecto.
+- Repositorio y control de versiones.
+- Entorno de trabajo: Ubuntu, WSL, Docker y PostgreSQL.
+- Instalación reproducible de la base de datos.
+- Demostración de G02-P01: propuestas y autorizaciones.
+- Demostración de G02-P02: ejecución técnica y consumos.
+- Explicación de atomicidad, persistencia y concurrencia.
+- Presentación de resultados y evidencias.
 
 ### Rachel Priscilla Ramírez González
 
-- Explicación de G02-P03.
-- Demostración de los cambios de estado.
-- Demostración de los cambios de fecha prometida.
-- Demostración de operaciones inválidas.
-- Explicación de la conservación del historial.
-- Demostración de las pruebas correspondientes a P03.
+- Explicación del modelo relacional.
+- Demostración de G02-P03: estados y fechas prometidas.
+- Explicación de las restricciones de integridad.
+- Protección de antecedentes históricos.
+- Demostración de persistencia.
+- Explicación y demostración de concurrencia.
+- Resultados generales y conclusiones.
 
-## 3. Índice previsto de la grabación
+## 3. Índice temático de la defensa
 
-| Sección | Responsable | Minuto |
+| Orden | Tema | Responsable |
 |---|---|---|
-| Presentación del proyecto | Ambas | Pendiente |
-| Modelo físico y modificaciones | Jimena | Pendiente |
-| Propuestas y autorizaciones | Jimena | Pendiente |
-| Ejecución técnica y consumos | Jimena | Pendiente |
-| Estados y fechas prometidas | Rachel | Pendiente |
-| Pruebas de integridad | Jimena | Pendiente |
-| Pruebas de P03 | Rachel | Pendiente |
-| Concurrencia y persistencia | Ambas | Pendiente |
-| Conclusiones | Ambas | Pendiente |
+| 1 | Introducción y presentación | Jimena |
+| 2 | Repositorio y entorno de trabajo | Jimena |
+| 3 | Instalación desde cero | Jimena |
+| 4 | G02-P01: propuestas y autorizaciones | Jimena |
+| 5 | G02-P02: ejecución técnica | Jimena |
+| 6 | Transacciones y evidencias | Jimena |
+| 7 | Modelo relacional | Rachel |
+| 8 | G02-P03: estados y fechas prometidas | Rachel |
+| 9 | Integridad y protección histórica | Rachel |
+| 10 | Persistencia | Rachel |
+| 11 | Concurrencia y bloqueos | Rachel |
+| 12 | Resultados y conclusiones | Rachel |
 
 ## 4. Entorno de demostración
 
-La demostración se realizará directamente en PostgreSQL mediante psql, utilizando los scripts incluidos en el repositorio.
+El proyecto se ejecuta directamente en PostgreSQL 17,
+mediante psql y Docker.
 
-Se utilizará una base de datos de prueba independiente para evitar modificaciones en otros entornos.
+Los scripts SQL, instrucciones de instalación y pruebas
+se encuentran disponibles en el repositorio.
 
 ## 5. Decisiones de implementación
 
-El proyecto utiliza restricciones declarativas, funciones, procedimientos almacenados, triggers y vistas.
+El proyecto utiliza restricciones declarativas, funciones,
+procedimientos almacenados, triggers y vistas.
 
-Los procesos de negocio se ejecutan mediante operaciones controladas.
+Las transacciones permiten revertir operaciones fallidas
+sin conservar cambios parciales.
 
-Las transacciones permiten conservar la consistencia de los datos ante errores.
+Las pruebas de persistencia comprueban los cambios
+confirmados mediante conexiones independientes.
 
-Las pruebas concurrentes permiten comprobar el comportamiento de las operaciones que afectan una misma orden o labor.
+Las pruebas concurrentes permiten verificar el comportamiento
+de las operaciones que afectan los mismos datos.
 
-## 6. Verificación del video
+## 6. Evidencias de validación
 
-Antes de realizar la entrega se comprobará:
+La instalación grupal y los resultados de los ocho scripts
+de pruebas funcionales y de integridad se encuentran en:
 
-- Participación identificable de ambas integrantes.
-- Cámara encendida durante la defensa.
-- Grabación continua, sin cortes ni ediciones.
-- Explicación de decisiones de implementación.
-- Demostración de operaciones válidas.
-- Demostración de rechazos esperados.
-- Evidencia de los efectos sobre los datos.
-- Enlace accesible para el profesor.
-- Índice actualizado con los minutos reales.
+- [Instalación grupal](evidencias/Instalacion_Grupal.txt)
+- [Validación grupal](evidencias/Validacion_Grupal.txt)
+- [Resultados generales](evidencias/Resultados.md)
+- [Resultados P03](evidencias/Resultados_P03.md)
 
-## 7. Estado
+Los resultados respaldan los escenarios efectivamente
+comprobados y documentados en el proyecto.
 
-Documento preparado para la grabación.
+## 7. Estado de la defensa
 
-El enlace, los minutos y la participación efectiva deberán actualizarse una vez realizada la defensa.
+Grabación grupal realizada y publicada mediante el
+enlace indicado en la sección 1.
+
