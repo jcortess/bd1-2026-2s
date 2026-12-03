@@ -161,8 +161,8 @@ Este documento describe las operaciones públicas implementadas en `sql/03_rutin
 | Propósito | Determinar el resultado de una incidencia para un paquete (RN-18) |
 | Entradas | Incidencia, guía, paquete y resultado (RESUELTO o SIN_SOLUCION) |
 | Modifica | `INCIDENCIA_PAQUETE.resultado`; la incidencia pasa de ABIERTA a EN_ATENCION |
-| Rechazos | `ck_incidencia_existente`, `ck_incidencia_no_resuelta`, `ck_incidencia_paquete_resultado`, `ck_incidencia_paquete_afectado` |
-| Concurrencia | La incidencia se bloquea con `FOR UPDATE`: dos sesiones que la resuelven se ejecutan una tras otra sin perder resultados |
+| Rechazos | `ck_incidencia_existente`, `ck_incidencia_no_resuelta`, `ck_incidencia_paquete_resultado`, `ck_incidencia_paquete_afectado`, `ck_incidencia_paquete_ya_resuelto` (el paquete ya tiene resultado; CAM-028) |
+| Concurrencia | La incidencia se bloquea con `FOR UPDATE`, así que dos sesiones que la resuelven se ejecutan una tras otra. El resultado actual del paquete se lee después del bloqueo: si la primera sesión ya lo resolvió, la segunda es rechazada y no lo sobrescribe (CAM-028; pruebas P03-I14 y C7) |
 
 ### P03.5 `sp_cerrar_incidencia` (procedimiento)
 
@@ -188,7 +188,7 @@ El enunciado pide explicar por qué una ruta habilitada no puede eludir una gara
 | Garantía | Dónde se garantiza |
 |---|---|
 | Identidad, referencias, dominios, traslapes, entrega final única, contexto de eventos y devoluciones, inmutabilidad de mediciones y eventos, mínimo de paquetes por envío, contactos solo de organizaciones, datos de la entrega | **Esquema** (restricciones y triggers): se cumplen por cualquier ruta, incluso con `INSERT`, `UPDATE` o `DELETE` directos |
-| Tarifa aplicable y vigente; revisor operador; revisión única; manifiesto solo de paquetes aceptados y sin salidas activas simultáneas; capacidad, refrigeración y disponibilidad del vehículo; sustitución solo en planificación; momento no futuro; cierre de incidencias sin pendientes; al menos una facultad por contacto | **Rutinas** de `03_rutinas.sql`: son la única ruta admitida para estas operaciones. Una escritura directa en las tablas no es una ruta admitida del sistema y no se usa en los procesos ni en las pruebas |
+| Tarifa aplicable y vigente; revisor operador; revisión única; manifiesto solo de paquetes aceptados y sin salidas activas simultáneas; capacidad, refrigeración y disponibilidad del vehículo; sustitución solo en planificación; momento no futuro; cierre de incidencias sin pendientes; resultado de incidencia que no se sobrescribe; al menos una facultad por contacto | **Rutinas** de `03_rutinas.sql`: son la única ruta admitida para estas operaciones. Una escritura directa en las tablas no es una ruta admitida para ellas, y ni los procesos ni las pruebas la usan con ese fin. Las pruebas sí escriben directamente en las tablas en dos casos: para comprobar que el esquema rechaza un dato inválido por cualquier ruta, y para preparar hechos de procesos no asignados (entregas, devoluciones), como permite el anexo |
 
 ## 7. Consultas (`sql/04_consultas.sql`)
 
