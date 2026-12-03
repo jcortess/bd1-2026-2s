@@ -103,7 +103,7 @@ El grupo **sí usó** IA para desarrollar, revisar y probar SQL y documentación
 
 
 **Qué revisé personalmente:**
-- Cargué la base desde cero en mi computadora (sistema, versión) sin errores
+- Cargué la base desde cero en mi computadora sin errores
 - La carga desde base nueva y la ejecución de las pruebas las hice con la IA en un entorno PostgreSQL 16.15: 169 de 169 pruebas de B, 129 de 129 de A y los tres escenarios de concurrencia, repetidos dos veces con el mismo resultado.
 - Revisé con la IA los cambios que hizo la Persona A sobre mis archivos en la integración final (IDs `INT-B-RS`, trigger de recurso inexistente, `B_integridad_complemento.sql`) y confirmé que no rompían nada.
 
