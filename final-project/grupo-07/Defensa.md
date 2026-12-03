@@ -1,6 +1,6 @@
 # Defensa · Grupo 07
 
-**Video:** _enlace pendiente_
+**Video:** https://youtu.be/v3AOb5n9p3Y
 
 | Integrante | Explica |
 |---|---|
