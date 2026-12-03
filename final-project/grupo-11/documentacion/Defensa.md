@@ -113,4 +113,100 @@ Se mencionan los límites que están documentados en `Matriz_de_integridad.md`, 
 
 ## 6. Cómo repetir lo mostrado
 
-La creación de la base, el orden de carga de los archivos, las rutas de las pruebas, la recuperación de errores esperados y la limpieza están en `README.md`. Las sentencias de los puntos 4 a 6 se ejecutan dentro de `BEGIN` ... `ROLLBACK`, así que pueden repetirse sin dejar residuos.
+**Preparación** (detalle en `README.md`, secciones 3 a 5): con Docker abierto, en la carpeta `grupo-11`, y con la línea `- ./pruebas:/pruebas:ro` en el servicio `db` del `docker-compose.yml`:
+
+```
+docker compose down -v
+docker compose up -d
+docker exec -it valle-verde-db psql -U postgres -d valle_verde
+```
+
+Dentro de psql, antes de empezar: `\pset pager off`. Contraseña, si la pide: `cooperativa123`. Los puntos 4 a 7 se ejecutan dentro de `BEGIN` ... `ROLLBACK`, así que no dejan residuos y pueden repetirse.
+
+### Puntos 2 y 3
+
+```
+SELECT version();
+SELECT count(*) FROM pg_trigger WHERE NOT tgisinternal;
+SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public';
+\d entregas_lote
+```
+
+### Punto 4 (recorrido de la operación, prueba P30)
+
+```
+SELECT * FROM cantidades_de_lote('lote_0005');
+BEGIN;
+INSERT INTO entregas VALUES ('entrega_0096', 'recepcionista_0001', '2026-11-26');
+INSERT INTO entregas_lote VALUES ('entrega_0096', 'lote_0005', 200, 150);
+INSERT INTO entregas VALUES ('entrega_0097', 'recepcionista_0001', '2026-11-27');
+INSERT INTO entregas_lote VALUES ('entrega_0097', 'lote_0005', 800, 700), ('entrega_0097', 'lote_0006', 300, 250);
+INSERT INTO resultados VALUES
+ ('resultado_0097', 'entrega_0097', 'lote_0005', 'empleado_0001', 400, 'kg', 'alta',  'aceptada'),
+ ('resultado_0098', 'entrega_0097', 'lote_0005', 'empleado_0001', 100, 'kg', 'mala',  'rechazada'),
+ ('resultado_0099', 'entrega_0097', 'lote_0005', 'empleado_0002',  50, 'kg', 'media', 'en revision');
+SELECT * FROM cantidades_de_lote('lote_0005');
+SELECT * FROM clasificaciones_de_lote('lote_0005');
+```
+
+### Punto 5 (rechazo, en la misma transacción)
+
+```
+INSERT INTO resultados VALUES ('resultado_0090', 'entrega_0097', 'lote_0005', 'empleado_0001', 151, 'kg', 'media', 'aceptada');
+ROLLBACK;
+SELECT * FROM cantidades_de_lote('lote_0005');
+```
+
+### Punto 6 (G11-P01)
+
+```
+BEGIN;
+CALL cambiar_responsable_de_finca('productor_0001', 'finca_0001', 'responsable_0002', '2026-12-10');
+SELECT * FROM responsables_de_finca_en_periodo('2026-01-01', '2026-12-31', 'productor_0001', 'finca_0001');
+ROLLBACK;
+SELECT responsable_id FROM fincas WHERE productor_id = 'productor_0001' AND finca_id = 'finca_0001';
+```
+
+### Punto 7 (transacción)
+
+```
+BEGIN;
+INSERT INTO entregas VALUES ('entrega_0098', 'recepcionista_0001', '2026-12-03');
+INSERT INTO entregas_lote VALUES ('entrega_0098', 'lote_0005', 100, 0);
+ROLLBACK;
+SELECT count(*) AS entregas_con_ese_id FROM entregas WHERE id_entrega = 'entrega_0098';
+
+BEGIN;
+UPDATE fincas SET responsable_id = 'responsable_0002' WHERE productor_id = 'productor_0001' AND finca_id = 'finca_0001';
+COMMIT;
+SELECT responsable_id FROM fincas WHERE productor_id = 'productor_0001' AND finca_id = 'finca_0001';
+```
+
+El primer bloque falla en el segundo `INSERT` (`entregas_lote_cantidad_recibida_check`) y no deja la cabecera. El segundo se rechaza al `COMMIT` por `responsable_actual_coherente`. Si psql avisa que la transacción está abortada, ejecutar `ROLLBACK;`.
+
+### Punto 8 (concurrencia, dentro del contenedor)
+
+Desde la terminal: `docker exec -it valle-verde-db bash`. Dentro del contenedor:
+
+```
+cd /pruebas
+T0=$(date -d "+2 seconds" +%s.%N)
+psql -U postgres -d valle_verde -v t0=$T0 -f concurrencia_sesion_A.sql > /tmp/A.log 2>&1 &
+psql -U postgres -d valle_verde -v t0=$T0 -f concurrencia_sesion_B.sql > /tmp/B.log 2>&1 &
+wait
+grep RESULTADO /tmp/A.log /tmp/B.log
+```
+
+Debe verse `RESULTADO C1: PASS` hasta `RESULTADO C6: PASS`. Otra forma, desde una máquina con `psql` y `python3`, está en `README.md`, sección 5.
+
+### Punto 9 (ejecución completa)
+
+```
+docker compose exec db psql -U postgres -d valle_verde -f /pruebas/tests.sql
+docker compose exec db psql -U postgres -d valle_verde -f /pruebas/tests_integridad.sql
+docker compose exec db psql -U postgres -d valle_verde -f /pruebas/tests_permisos.sql
+```
+
+Después, dentro de psql: `SELECT * FROM cantidades_de_lote('lote_0005');` (recibida 1000), `SELECT count(*) FROM entregas;` (9) y el conteo de triggers (22).
+
+La recuperación de errores esperados y la limpieza están en `README.md`, sección 6.
