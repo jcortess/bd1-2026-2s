@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres_local}
+      POSTGRES_DB: postgres
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-grupo04_local}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - grupo04_postgres_data:/var/lib/postgresql/data
+      - ./docker/init-db.sh:/docker-entrypoint-initdb.d/00-init-db.sh:ro
+      - ./sql:/grupo04-sql:ro
+      - ./pruebas:/grupo04-pruebas:ro
+    healthcheck:
+      test: ["CMD-SHELL", "psql -U grupo04 -d alquileres -tAc 'SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  grupo04_postgres_data:
