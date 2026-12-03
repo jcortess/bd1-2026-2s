@@ -151,8 +151,7 @@ SELECT pg_temp.esperar_rechazo('P03-E1', 'AC-G04-P03-01',
     $q$CALL public.sp_registrar_entrega(9000, TIMESTAMPTZ '2026-11-20 07:30:00-06', 'Buena', NULL, NULL, 10.00, 'Raya en la tapa lateral', 7, TIMESTAMPTZ '2026-11-20 08:00:00-06', 7, 9100, 'ENT-2026-0200', 'REC-2026-0200')$q$,
     '42501');
 CALL public.sp_registrar_autorizacion(9200, 2, 9100, TIMESTAMPTZ '2026-10-01 00:00:00-06', NULL,
-  ARRAY[(SELECT id_facultad FROM public.facultad WHERE nombre = 'Recibir'),
-        (SELECT id_facultad FROM public.facultad WHERE nombre = 'Devolver')]::bigint[]);
+  ARRAY[2, 3]::bigint[]);
 -- Sin garantia recibida (y sin certificaciones exigidas) -> 23514 por RN-03
 DELETE FROM public.certificacion_requerida WHERE id_tipo = 1;
 SELECT pg_temp.esperar_rechazo('P03-E2', 'AC-G04-P03-01',
