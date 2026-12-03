@@ -147,7 +147,7 @@ docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U bd1 -d $base -f /workspa
 if ($LASTEXITCODE -ne 0) { throw "Error al instalar las relaciones complementarias." }
 ```
 
-El archivo crea `GRUPO`, `BLOQUE_HORARIO`, `SOLICITUD_MATRICULA`, `TRASLADO_PLAN`, `RECONOCIMIENTO_ACADEMICO`, `GRUPO_DOCENTE`, `HISTORIAL_OFERTA`, `HISTORIAL_SOLICITUD`, `EXCEPCION_REQUISITO` e `HISTORIAL_CORRECCION_CALIFICACION`. Declara diez PK, 27 FK, 32 restricciones `CHECK`, una restricción `UNIQUE` y un índice único parcial.
+El archivo crea `GRUPO`, `BLOQUE_HORARIO`, `SOLICITUD_MATRICULA`, `TRASLADO_PLAN`, `RECONOCIMIENTO_ACADEMICO`, `GRUPO_DOCENTE`, `HISTORIAL_OFERTA`, `HISTORIAL_SOLICITUD`, `EXCEPCION_REQUISITO` e `HISTORIAL_CORRECCION_CALIFICACION`. Declara diez PK, 27 FK, 40 restricciones `CHECK`, una restricción `UNIQUE` y un índice único parcial.
 
 ```powershell
 docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U bd1 -d $base -c "SELECT COUNT(*) AS tablas FROM pg_tables WHERE schemaname = 'public'; SELECT COUNT(*) AS atributos FROM information_schema.columns WHERE table_schema = 'public';"

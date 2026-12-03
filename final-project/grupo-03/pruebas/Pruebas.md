@@ -733,7 +733,7 @@ Abra tres conexiones `psql` a la base de prueba. Repita esta secuencia para `aul
 
 ## 14. Pruebas de integración
 
-En una base de pruebas nueva, instale los ocho scripts de `sql/` en orden. Ejecute `pruebas/04_p02_preparacion.sql` y luego `pruebas/13_integracion_p01_p02_p03.sql` con `ON_ERROR_STOP=1`. El guion comprende doce casos de integración, C-01 a C-11 y D-01, distribuidos en cuatro transacciones independientes. Utiliza datos ficticios, comprueba los resultados y las restricciones diferidas, y finaliza cada transacción con `ROLLBACK`.
+En una base de pruebas nueva, instale los ocho scripts de `sql/` en orden. Ejecute `pruebas/04_p02_preparacion.sql` y luego `pruebas/13_integracion_p01_p02_p03.sql` con `ON_ERROR_STOP=1`. El guion comprende trece casos de integración, C-01 a C-12 y D-01, distribuidos en cinco transacciones independientes. Utiliza datos ficticios, comprueba los resultados y las restricciones diferidas, y finaliza cada transacción con `ROLLBACK`.
 
 | Caso | Comprobación |
 | --- | --- |
