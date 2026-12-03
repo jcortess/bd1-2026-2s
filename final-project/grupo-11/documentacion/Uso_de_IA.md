@@ -73,3 +73,5 @@ El resultado fueron diagramas en mermaid que representaban ambos modelos relacio
 
 8. se le pidio asistencia con la estructura de Evidencias.md "Necesito que mejores este markdown de evidencias para una entrega academica, asegurandote que su estructura cumpla lo siguiente: "Registro documentado en .md de la ejecución de la versión entregada, resultados esperados/observados, errores, estados finales y conclusión, con las evidencias técnicas auxiliares referenciadas."."
 -Junto a esto se le adjunto una version preliminar de Evidencias.md que contenia la suficiente informacion para que la IA mejorara la presentacion. Ademas, la IA lo complemento ejecutando los archivos finales en un cluster local de PostgreSQL 16.15 en Linux, y adjunto los logs de esa ejecucion como evidencias complementarias a las del estudiante.
+
+9. Se le dio a la IA un guion de lo que el estudiante hiba a hacer en el video de la defensa y se le pidio que diera los comandos para hcar cada accion posible.
