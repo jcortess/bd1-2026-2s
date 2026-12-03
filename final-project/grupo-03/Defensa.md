@@ -6,7 +6,7 @@
 - **Grupo:** 03
 - **Integrantes:** Santiago Víquez Zamora y Felipe Salazar González
 
-## Video de defensa
+## Video de defensa 
 
 [Acceder a la grabación de la defensa](https://youtu.be/vavLGHgQGY4)
 
