@@ -2,21 +2,24 @@ Este modelo corresponde al resultado de modificar el modelo inicial segun las ob
 
 # Diagrama
 ![diagrama modelo relacional final](diagramas/modelo_final.png)
-# Texto
 
+# Texto
 PRODUCTOR_ASOCIADO (productor_id PK, nombre NOT NULL, fecha_de_afiliacion NOT NULL, condición NOT NULL)
 TELEFONO_PRODUCTOR (telefono PK, productor_id FK -> PRODUCTOR_ASOCIADO.productor_id NOT NULL)
 CORREO_PRODUCTOR (correo PK, productor_id FK -> PRODUCTOR_ASOCIADO.productor_id NOT NULL)
 
-FINCA (finca_id PK, productor_id FK -> PRODUCTOR_ASOCIADO.productor_id NOT NULL, provincia NOT NULL, cantón NOT NULL, distrito NOT NULL, indicacion_especifica NOT NULL, area_aproximada NOT NULL, responsable_id FK -> RESPONSABLE_FINCA.responsable_id NULL)
+FINCA (productor_id PK FK -> PRODUCTOR_ASOCIADO.productor_id, finca_id PK, provincia NOT NULL, cantón NOT NULL, distrito NOT NULL, indicacion_especifica NOT NULL, area_aproximada NOT NULL, responsable_id FK -> RESPONSABLE_FINCA.responsable_id NULL)
+(la identidad de una finca es la pareja (productor_id, finca_id): dos productores pueden usar el mismo código local de finca)
 RESPONSABLE_FINCA (responsable_id PK, nombre NOT NULL)
 TELEFONO_RESPONSABLE_FINCA (telefono PK, responsable_id FK -> RESPONSABLE_FINCA.responsable_id NOT NULL)
 CORREO_RESPONSABLE_FINCA (correo PK, responsable_id FK -> RESPONSABLE_FINCA.responsable_id NOT NULL)
 
-HISTORIAL_RESPONSABLES (historial_responsables_id PK, finca_id FK -> FINCA.finca_id UNIQUE NOT NULL)
-REGISTRO_EN_HISTORIAL_DE_RESPONSABLES (responsable_id PK FK -> RESPONSABLE_FINCA.responsable_id, historial_responsables_id PK FK -> HISTORIAL_RESPONSABLES.historial_responsables_id, fecha_de_ingreso_como_responsable NOT NULL, fecha_de_salida_como_responsable NULL)
+HISTORIAL_RESPONSABLES (historial_responsables_id PK, productor_id PK, finca_id PK, UNIQUE (productor_id, finca_id), FK (productor_id, finca_id) -> FINCA (productor_id, finca_id))
+(un historial por finca)
+REGISTRO_EN_HISTORIAL_DE_RESPONSABLES (historial_responsables_id NOT NULL, productor_id NOT NULL, finca_id NOT NULL, responsable_id FK -> RESPONSABLE_FINCA.responsable_id NOT NULL, fecha_de_ingreso_como_responsable NOT NULL, fecha_de_salida_como_responsable NULL, FK (historial_responsables_id, productor_id, finca_id) -> HISTORIAL_RESPONSABLES (historial_responsables_id, productor_id, finca_id))
+(sin clave primaria: la fila se identifica por UNIQUE sobre todos sus atributos, de modo que un mismo responsable puede volver a la finca en fechas distintas. Fecha de salida >= fecha de ingreso cuando no es nula)
 
-CICLO (ciclo_id PK, finca_id FK -> FINCA.finca_id NOT NULL, producto NOT NULL, variedad NOT NULL, fecha_de_siembra NOT NULL, area_utilizada NOT NULL, fecha_estimada_de_cosecha NOT NULL, situación NOT NULL)
+CICLO (ciclo_id PK, productor_id NOT NULL, finca_id NOT NULL, producto NOT NULL, variedad NOT NULL, fecha_de_siembra NOT NULL, area_utilizada NOT NULL, fecha_estimada_de_cosecha NOT NULL, situación NOT NULL, FK (productor_id, finca_id) -> FINCA (productor_id, finca_id))
 COSECHA (cosecha_id PK, ciclo_id FK -> CICLO.ciclo_id NOT NULL, lote_id FK -> LOTE.lote_id UNIQUE NOT NULL, responsable_id FK -> RESPONSABLE_FINCA.responsable_id NOT NULL, fecha_de_cosecha NOT NULL, cantidad_obtenida NOT NULL, unidad NOT NULL, valoracion_inicial NOT NULL)
 LOTE (lote_id PK, cantidad_original_de_producto NOT NULL, cantidad_disponible NOT NULL)
 
@@ -26,7 +29,8 @@ TELEFONO_RECEPCIONISTA (telefono PK, id_recepcionista FK -> RECEPCIONISTA.id_rec
 CORREO_RECEPCIONISTA (correo PK, id_recepcionista FK -> RECEPCIONISTA.id_recepcionista NOT NULL)
 
 ENTREGA (id_entrega PK, id_recepcionista FK -> RECEPCIONISTA.id_recepcionista NOT NULL, fecha_en_que_se_recibio NOT NULL)
-ENTREGA_LOTE (id_entrega PK FK -> ENTREGA.id_entrega, lote_id PK FK -> LOTE.lote_id, cantidad_recibida NOT NULL)
+ENTREGA_LOTE (id_entrega PK FK -> ENTREGA.id_entrega, lote_id PK FK -> LOTE.lote_id, cantidad_ofrecida NOT NULL, cantidad_recibida NOT NULL)
+(ENTREGA_LOTE permite que un lote se entregue parcialmente en varias entregas (RN-05). La cantidad recibida puede ser mayor o menor que la ofrecida: decisión propia)
 
 
 RESULTADO (resultado_id PK, id_entrega NOT NULL, lote_id NOT NULL, empleado_id FK -> EMPLEADO.empleado_id NOT NULL, cantidad_clasificada NOT NULL, unidad NOT NULL, calidad NOT NULL, resolucion NOT NULL, FK (id_entrega, lote_id) -> ENTREGA_LOTE (id_entrega, lote_id))
