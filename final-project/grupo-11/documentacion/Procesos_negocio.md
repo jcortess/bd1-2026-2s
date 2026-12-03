@@ -27,6 +27,8 @@ Los pedidos, despachos, rechazos de comprador y pérdidas **no** se tratan como 
 
 **Evidencia.** Los identificadores `P21`, `OP-02`, `C5` y similares son pruebas reproducibles: `tests.sql` (41 filas PASS), `tests_integridad.sql` (466 PASS), `tests_permisos.sql` (14 PASS) y las sesiones de concurrencia `concurrencia_sesion_A.sql` y `concurrencia_sesion_B.sql` (C1 a C6, todas PASS). El detalle de cada prueba está en `Pruebas.md` y la cobertura completa en `Matriz_de_integridad.md`.
 
+**Cómo ejecutar.** Con el `docker-compose.yml` del proyecto (contenedor `valle-verde-db`, base `valle_verde`, usuario `postgres`), `01_esquema.sql`, `02_datos.sql` y `04_rutinas.sql` se cargan solos al crear el volumen (`03_consultas.sql` se ejecuta a mano). Las sentencias de este documento se ejecutan con `docker compose exec db psql -U postgres -d valle_verde`. Los pasos para correr las pruebas están en `Pruebas.md`, sección 1.1.
+
 ---
 
 ## 2. Proceso G11-P01: Registrar fincas y responsables
