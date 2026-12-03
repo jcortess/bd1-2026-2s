@@ -1,0 +1,23 @@
+SET
+SET
+SET
+ habitaciones_liberadas 
+------------------------
+                      1
+(1 row)
+
+ cargos_generados 
+------------------
+                1
+(1 row)
+
+ guardar 
+---------
+      38
+(1 row)
+
+ id_cargo |   monto   | pendiente |    responsable    
+----------+-----------+-----------+-------------------
+       38 | 150000.00 | 150000.00 | Tomás Arias Pérez
+(1 row)
+

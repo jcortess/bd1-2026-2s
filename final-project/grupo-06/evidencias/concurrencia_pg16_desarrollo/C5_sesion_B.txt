@@ -1,0 +1,10 @@
+SET
+SET
+SET
+B: intenta la operación (si A no ha confirmado, ESPERA)...
+psql:pruebas/concurrencia/C5_sesion_B.sql:15: ERROR:  [C-41] La estancia 24 no se puede cerrar: su saldo es 8500.00 (debe ser 0,00)
+CONTEXT:  PL/pgSQL function fn_p03_cerrar_estancia(integer) line 24 at RAISE
+B: terminó a las '01:30:59.595' después de esperar 2.5 s
+B: RECHAZADA → HM004 '[C-41] La estancia 24 no se puede cerrar: su saldo es 8500.00 (debe ser 0,00)'
+psql:pruebas/concurrencia/C5_sesion_B.sql:28: NOTICE:  PASA  C5-B  Recepción intenta cerrar la estancia (sesión B)  →  HM004 [C-41] La estancia 24 no se puede cerrar: su saldo es 8500.00 (debe ser 0,00) | esperó 2.5 s
+CALL

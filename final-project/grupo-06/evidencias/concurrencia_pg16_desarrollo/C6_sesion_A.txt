@@ -1,0 +1,19 @@
+SET
+SET
+SET
+A: BEGIN '01:30:59.688'
+BEGIN
+ fn_p03_cerrar_estancia 
+------------------------
+                   0.00
+(1 row)
+
+A: operación hecha, transacción ABIERTA (bloqueo tomado). Ejecute ahora la sesión B.
+A> Presione Enter para COMMIT: COMMIT
+  A: COMMIT   
+--------------
+ 01:31:03.669
+(1 row)
+
+psql:pruebas/concurrencia/C6_sesion_A.sql:21: NOTICE:  PASA  C6-A  Recepción cierra la estancia (saldo 0) (sesión A)  →  confirmó sin error
+CALL
