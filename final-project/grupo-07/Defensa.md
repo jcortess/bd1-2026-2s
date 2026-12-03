@@ -7,7 +7,8 @@
 | Maikel Aguilera (A) | G07-P01 (propuestas y confirmación del evento), integridad de A y finanzas del Lab03 |
 | Jostin Calderón (B) | G07-P02 (reservas) y G07-P03 (cronograma y personal), integridad de B |
 
-Una sola grabación, sin cortes y con cámara. Todo lo que se muestra se puede repetir con el `README.md` y los guiones de `pruebas/`.
+Dos tramos grabados de corrido, uno por integrante, unidos en un solo video; el único corte está entre la parte de Maikel y la de Jostin. Cámara encendida en ambos.
+En la parte de Maikel, la concurrencia de P01 se ejecuta en vivo con dos sesiones psql; los demás guiones (aceptación, lectura posterior y finanzas) se muestran con su salida ya ejecutada y se explican sobre el código. Todo se puede repetir con el README.md y los guiones de pruebas/.
 
 ## Índice
 
