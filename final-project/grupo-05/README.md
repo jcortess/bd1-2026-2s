@@ -313,3 +313,6 @@ Resultados: **140 casos** (113 rechazos previstos, 27 aserciones de datos), dos 
 - [Regresión aislada de 09](evidencias/Ejecucion_Paula_Regresion_Aislada_20261128.md).
 
 Al publicar esa revisión todavía se usaba únicamente I10 aislado para la regresión de Jason. El guion actual comprueba ambos esquemas y ya se ejecutó con el modelo completo. La [consolidación del equipo](evidencias/Resultados.md) revalida también las suites de Paula y Jean Carlos y añade comprobaciones de integridad. La defensa conserva su propio [índice y requisitos](Defensa.md).
+
+### Video 
+https://estudianteccr-my.sharepoint.com/:v:/g/personal/j_segura_1_estudiantec_cr/IQBBxje4MCT2SKCAGceEVeNjAWwagU9_BtUUDT-4wr6DHrs?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=c7Zesb
