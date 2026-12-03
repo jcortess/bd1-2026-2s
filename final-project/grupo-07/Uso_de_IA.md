@@ -58,9 +58,52 @@ El grupo **sí usó** IA para desarrollar, revisar y probar SQL y documentación
 
 ## Persona B · Jostin Calderón
 
-_Por completar (Jostin): herramientas, qué produjo la IA, prompts, sugerencias aceptadas y rechazadas, errores encontrados y cómo validó._
+**Herramienta:** Claude (Anthropic), trabajando sobre una base PostgreSQL 16.15 de pruebas, con el paquete de la Persona A ya integrado.
 
-**Cambios hechos por A con IA sobre archivos de B, para que los revise:**
-- Los IDs `INT-B-RE` de la operativa pasaron a `INT-B-RS`.
-- El trigger de reserva de recurso ya no informa un recurso inexistente como «no operativo».
-- Se agregaron `B_integridad_complemento.sql` (9 pruebas) y `resultados_b_md.py`.
+| Qué produjo la IA | Cómo se validó |
+|---|---|
+| Análisis del enunciado, de la retroalimentación del P1 y de Lab03, y división escalonada del trabajo en parejas | Contraste con el anexo `07_Grupo_07_Eventos.md` y las hojas de calificación |
+| Catálogo (`10`, `60`): historial de ofertas, áreas y configuración, condición de recursos | Carga en base vacía; `B_integridad_catalogo.sql`; las pruebas de A siguieron pasando |
+| Operativa (`30`, `75`): reservas, dependencias, versiones del cronograma y asignaciones | Carga sin stubs; `B_integridad_operativa.sql` compara el código de error y el nombre de la restricción |
+| Operaciones de P02 y P03 (`51`, `52`) y permisos (`91`) | `B_P02_aceptacion.sql` y `B_P03_aceptacion.sql` con COMMIT y lectura en sesión nueva; concurrencia con sesiones psql reales |
+| Diccionario de B, matriz de trazabilidad y secciones de P02 y P03 | El diccionario se generó del catálogo de la base real; cada ID de prueba citado existe en las evidencias |
+| Guías y guion para el video | Se probaron en una base nueva los comandos de demostración en vivo |
+
+**Prompts principales** (textuales o resumidos):
+
+
+- «Podrías hacer la división escalonada como la vez pasada que se hizo esto en parejas»
+- «Va con el siguiente paso, además se podría dejar que en reserva id_evento sea opcional; analiza, haz y pruebas»
+- «Dale y al final me detallas sobre la decisión 1»
+-Realiza una guía para el video, para el compañero y para mí»
+
+**Errores de la IA detectados y corregidos:**
+
+| Error | Cómo se detectó | Corrección |
+|---|---|---|
+| Con un periodo al revés, el rango calculado fallaba antes del CHECK y daba un error genérico | La prueba esperaba `ck_asignacion_personal_periodo` y recibió otro código | Los periodos generados quedan nulos si el orden es inválido; el rechazo lo da el CHECK con su nombre |
+| El trigger de reservas leía una columna generada que todavía no estaba calculada | Revisión del orden de ejecución de los triggers BEFORE | El periodo se calcula dentro del trigger |
+| El vencimiento usaba la hora de inicio de la transacción, así que no se podía demostrar | Al diseñar la prueba de vencimiento | Se usa la hora del reloj; la prueba espera unos segundos |
+| Una prueba de la operativa contaba todas las reservas del espacio 4 y fallaba después de correr P02 | Regresión completa: B, A y B otra vez | La prueba cuenta solo las reservas de su propio periodo |
+| La prueba de permisos no podía registrar sus resultados con el rol `nexo_operador` | Error al ejecutar `B_permisos.sql` | Permiso sobre la tabla temporal, solo dentro de la prueba |
+| La guía del video mostraba el código G7E0x, pero psql por defecto solo muestra el mensaje | Al ejecutar los comandos de la guía en una base nueva | Se agregó `\set VERBOSITY verbose` a la guía |
+
+**Sugerencias de la IA que acepté, y por qué:**
+- Permitir varias predecesoras con ACTIVIDAD_DEPENDENCIA. El profesor observó el supuesto A-13, y el banquete depende de la ceremonia y de la recepción: con una sola columna se perdía una dependencia.
+- Que una reserva provisional bloquee hasta su vencimiento y después libere el espacio sola, sin un plazo universal. Así se cubre el caso G07-P02-L sin inventar un número de días.
+- Que el bloqueo incluya montaje, desmontaje, preparación y traslado, con periodos semiabiertos para que las reservas contiguas no choquen.
+- Que un cambio de cronograma sea una versión nueva ligada a un ajuste aprobado, validada completa al confirmar. Si algo choca, queda el cronograma anterior.
+- Que cada cambio declare qué versión vigente reemplaza, para que dos sesiones no se pisen en silencio.
+- Que los datos de fondo (`75`) se creen con las operaciones y no con INSERT directos.
+
+**Decisiones mías y sugerencias que corregí:**
+- `reserva_espacio.id_evento` opcional. Lo propuse yo: la provisional existe antes del evento. Se completa con una FK compuesta para que sea el evento de la misma solicitud.
+- Pedí que el trabajo avanzara por pasos y que la IA preguntara si algo no estaba claro, en vez de hacer todo de una vez.
+- Cambié la organización del video: cada uno graba por separado y luego se unen, primero el de la Persona A.
+
+
+**Qué revisé personalmente:**
+- Cargué la base desde cero en mi computadora (sistema, versión) sin errores
+- La carga desde base nueva y la ejecución de las pruebas las hice con la IA en un entorno PostgreSQL 16.15: 169 de 169 pruebas de B, 129 de 129 de A y los tres escenarios de concurrencia, repetidos dos veces con el mismo resultado.
+- Revisé con la IA los cambios que hizo la Persona A sobre mis archivos en la integración final (IDs `INT-B-RS`, trigger de recurso inexistente, `B_integridad_complemento.sql`) y confirmé que no rompían nada.
+
