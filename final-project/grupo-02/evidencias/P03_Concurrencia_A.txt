@@ -1,0 +1,33 @@
+SET
+Timing is on.
+SET
+Time: 0.201 ms
+BEGIN
+Time: 0.175 ms
+SET
+Time: 0.258 ms
+ sesion |            inicio             
+--------+-------------------------------
+    180 | 2026-12-01 20:43:44.596917+00
+(1 row)
+
+Time: 0.763 ms
+CALL
+Time: 6.472 ms
+CALL
+Time: 2.862 ms
+A mantiene bloqueo: ejecutar B ahora
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 60001.041 ms (01:00.001)
+COMMIT
+Time: 16.772 ms
+              fin              
+-------------------------------
+ 2026-12-01 20:44:44.624871+00
+(1 row)
+
+Time: 0.312 ms

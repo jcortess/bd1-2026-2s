@@ -1,0 +1,74 @@
+SET
+BEGIN
+SET
+DO
+ historial_id | orden_id |     estado     |         fecha_hora         | personal_id |             motivo             
+--------------+----------+----------------+----------------------------+-------------+--------------------------------
+            1 |     9001 | Recibida       | 2026-10-05 08:15:00        |         201 | Recepci├│n inicial del veh├¡culo
+            6 |     9001 | En reparaci├│n  | 2026-12-01 20:38:27.658191 |         201 | P03-V avance
+            7 |     9001 | En diagn├│stico | 2026-12-01 20:38:27.658191 |         202 | P03-V retroceso
+            8 |     9001 | Cancelada      | 2026-12-01 20:38:27.658191 |         201 | P03-L cancelacion
+(4 rows)
+
+ cambio_fecha_id | orden_id |  fecha_prometida_anterior  |      fecha_prometida       |  fecha_hora_comunicacion   |            motivo             | personal_id | responsable  
+-----------------+----------+----------------------------+----------------------------+----------------------------+-------------------------------+-------------+--------------
+               1 |     9001 |                            | 2026-10-07 16:00:00        | 2026-10-05 08:15:00        | Compromiso inicial de entrega |         201 | Luc├¡a Vargas
+               4 |     9001 | 2026-10-07 16:00:00        | 2026-12-03 20:38:27.658191 | 2026-12-01 20:38:27.658191 | P03-V primera promesa         |         201 | Luc├¡a Vargas
+               5 |     9001 | 2026-12-03 20:38:27.658191 | 2026-12-04 20:38:27.658191 | 2026-12-01 20:38:27.658191 | P03-V segunda promesa         |         201 | Luc├¡a Vargas
+(3 rows)
+
+ orden_id |        vin        | placa  |   cliente   |  estado   |    fecha_ultimo_estado     | personal_id | responsable  |      motivo       |   fecha_prometida_actual   
+----------+-------------------+--------+-------------+-----------+----------------------------+-------------+--------------+-------------------+----------------------------
+     9001 | 1HGCM82633A123456 | ABC123 | Mar├¡a Rojas | Cancelada | 2026-12-01 20:38:27.658191 |         201 | Luc├¡a Vargas | P03-L cancelacion | 2026-12-04 20:38:27.658191
+(1 row)
+
+docker : psql:/tmp/04_proceso_P03.sql:27: 
+NOTICE:  P03-V APROBADA
+En C:\Users\reyra\bd1-rachel-final\final-project
+\grupo-02\Herramientas_P03.ps1: 40 Carácter: 5
++     docker exec $ContenedorP03 psql -X -U 
+postgres -d $BaseP03 -v ON_ ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ps 
+   ql:/tmp/04_pr... P03-V APROBADA:String) [],  
+   RemoteException
+    + FullyQualifiedErrorId : NativeCommandErro 
+   r
+ 
+DO
+psql:/tmp/04_proceso_P03.sql:27: NOTICE:  P03-L 
+APROBADA: desempate por identificador
+psql:/tmp/04_proceso_P03.sql:60: NOTICE:  I-01 
+APROBADA: No existe la orden 999999
+psql:/tmp/04_proceso_P03.sql:60: NOTICE:  I-02 
+APROBADA: Debe indicar el motivo del cambio
+psql:/tmp/04_proceso_P03.sql:60: NOTICE:  I-03 
+APROBADA: El estado solicitado no es valido
+psql:/tmp/04_proceso_P03.sql:60: NOTICE:  I-04 
+APROBADA: No existe el responsable 999999
+psql:/tmp/04_proceso_P03.sql:60: NOTICE:  I-05 
+APROBADA: No existe la orden 999999
+psql:/tmp/04_proceso_P03.sql:60: NOTICE:  I-06 
+APROBADA: Debe indicar la nueva fecha prometida
+psql:/tmp/04_proceso_P03.sql:60: NOTICE:  I-07 
+APROBADA: Debe indicar el motivo de la 
+reprogramacion
+psql:/tmp/04_proceso_P03.sql:60: NOTICE:  I-08 
+APROBADA: El cambio no puede ser anterior a la 
+recepcion
+psql:/tmp/04_proceso_P03.sql:60: NOTICE:  I-09 
+APROBADA: La promesa no puede ser anterior a la 
+recepcion
+RESET
+CREATE FUNCTION
+CREATE TRIGGER
+SET
+psql:/tmp/04_proceso_P03.sql:80: NOTICE:  P03-I 
+ATOMICIDAD APROBADA
+DO
+RESET
+ROLLBACK
+DO
+psql:/tmp/04_proceso_P03.sql:86: NOTICE:  P03 
+FUNCIONAL FINALIZADA

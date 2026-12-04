@@ -1,0 +1,26 @@
+SET
+Timing is on.
+SET
+Time: 0.202 ms
+BEGIN
+Time: 0.242 ms
+SET
+Time: 0.323 ms
+ sesion |            inicio             
+--------+-------------------------------
+    187 | 2026-12-01 20:43:49.023214+00
+(1 row)
+
+Time: 1.100 ms
+CALL
+Time: 55606.713 ms (00:55.607)
+CALL
+Time: 2.330 ms
+COMMIT
+Time: 5.811 ms
+              fin              
+-------------------------------
+ 2026-12-01 20:44:44.639498+00
+(1 row)
+
+Time: 0.348 ms

@@ -1,0 +1,14 @@
+ propuesta_id | orden_id | version |       observacion       
+--------------+----------+---------+-------------------------
+         5501 |     9004 |       1 | Propuesta concurrente A
+         5502 |     9004 |       2 | Propuesta concurrente B
+(2 rows)
+
+ labor_id | propuesta_id |        descripcion        | precio_estimado 
+----------+--------------+---------------------------+-----------------
+     8201 |         5501 | Cambio de filtro          |        10000.00
+     8202 |         5502 | Revision de mantenimiento |        15000.00
+(2 rows)
+
+psql:<stdin>:70: NOTICE:  G02-P01-C: versiones y componentes conservados
+DO

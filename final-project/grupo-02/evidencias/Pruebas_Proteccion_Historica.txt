@@ -1,0 +1,65 @@
+BEGIN
+CREATE FUNCTION
+psql:<stdin>:57: NOTICE:  PH-01 APROBADA: No se permite eliminar una facultad historica
+ verificar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:70: NOTICE:  PH-02 APROBADA: No se permite sobrescribir una facultad historica
+ verificar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:82: NOTICE:  PH-03 APROBADA: No se permite eliminar una especialidad historica
+ verificar_rechazo 
+-------------------
+ 
+(1 row)
+
+ verificar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:95: NOTICE:  PH-04 APROBADA: No se permite sobrescribir una especialidad historica
+SET
+ fn_publicar_propuesta 
+-----------------------
+                     1
+(1 row)
+
+CALL
+RESET
+ verificar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:137: NOTICE:  PH-05 APROBADA: La fecha final invalida antecedentes de la facultad
+UPDATE 1
+psql:<stdin>:167: NOTICE:  PH-06 APROBADA: cierre valido de facultad
+DO
+UPDATE 1
+psql:<stdin>:195: NOTICE:  PH-07 APROBADA: cierre valido de especialidad
+DO
+ facultad_id | orden_id | cliente_id | tipo_facultad |    fecha_inicio     |         fecha_fin          | registrado_por |                respaldo_autorizacion                
+-------------+----------+------------+---------------+---------------------+----------------------------+----------------+-----------------------------------------------------
+           1 |     9001 |        101 | Aprobar       | 2026-10-05 08:15:00 | 2026-11-30 21:30:25.211554 |            201 | Facultad registrada en recepción para caso ficticio
+(1 row)
+
+ especialidad_id | tecnico_id | especialidad | fecha_inicio | fecha_fin  
+-----------------+------------+--------------+--------------+------------
+               1 |        202 | Frenos       | 2025-01-01   | 2026-11-30
+(1 row)
+
+ orden_id | propuesta_id | labor_id |    descripcion     | estado_labor | decision_actual | autorizacion_id | autorizador_cliente_id | persona_que_responde | facultad_id |         fecha_hora         |   medio    
+----------+--------------+----------+--------------------+--------------+-----------------+-----------------+------------------------+----------------------+-------------+----------------------------+------------
+     9001 |         5951 |     8651 | Revision de frenos | Pendiente    | Aceptada        |               5 |                    101 | María Rojas          |           1 | 2026-11-30 21:29:25.207276 | Presencial
+(1 row)
+
+SET CONSTRAINTS
+ROLLBACK
+psql:<stdin>:246: NOTICE:  PROTECCION HISTORICA FINALIZADA
+DO

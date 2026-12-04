@@ -1,0 +1,47 @@
+BEGIN
+ fn_publicar_propuesta 
+-----------------------
+                     1
+(1 row)
+
+SET CONSTRAINTS
+DO
+psql:<stdin>:73: NOTICE:  INT-01 APROBADA: cliente sin contacto rechazado
+psql:<stdin>:113: NOTICE:  INT-02 APROBADA: precio historico protegido
+DO
+psql:<stdin>:164: NOTICE:  INT-03 APROBADA: dependencia circular rechazada
+DO
+DO
+psql:<stdin>:212: NOTICE:  INT-04 APROBADA: consumo sin movimiento rechazado
+psql:<stdin>:255: NOTICE:  INT-05 APROBADA: reserva excesiva rechazada
+DO
+psql:<stdin>:317: NOTICE:  INT-06 APROBADA: facultad incorrecta rechazada
+DO
+psql:<stdin>:372: NOTICE:  INT-07 APROBADA: kilometraje invalido rechazado
+DO
+psql:<stdin>:473: NOTICE:  INT-08A APROBADA: garantia vigente
+psql:<stdin>:473: NOTICE:  INT-08B APROBADA: antes de ambos limites
+psql:<stdin>:473: NOTICE:  INT-08C APROBADA: vencimiento por tiempo
+psql:<stdin>:473: NOTICE:  INT-08D APROBADA: vencimiento por kilometraje
+DO
+psql:<stdin>:510: NOTICE:  INT-09 APROBADA: historial protegido
+DO
+ repuesto_id |    descripcion     | unidad_manejo | existencia_fisica | cantidad_reservada | cantidad_disponible 
+-------------+--------------------+---------------+-------------------+--------------------+---------------------
+ FR-001      | Pastillas de freno | Juego         |            10.000 |                  0 |              10.000
+(1 row)
+
+ labor_id | precio_estimado 
+----------+-----------------
+     8401 |        20000.00
+(1 row)
+
+ orden_id |  estado  
+----------+----------
+     9001 | Recibida
+(1 row)
+
+SET CONSTRAINTS
+ROLLBACK
+DO
+psql:<stdin>:565: NOTICE:  PRUEBAS DE INTEGRIDAD FINALIZADAS CORRECTAMENTE

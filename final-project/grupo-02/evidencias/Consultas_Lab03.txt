@@ -1,0 +1,23 @@
+ orden_id | placa | cliente | estado | fecha_hora_recepcion 
+----------+-------+---------+--------+----------------------
+(0 rows)
+
+ placa  |   marca    | modelo  | total_visitas 
+--------+------------+---------+---------------
+ ABC123 | Honda      | Accord  |             2
+ DEF456 | Volkswagen | Jetta   |             1
+ GHI789 | Ford       | F-150   |             1
+ JKL012 | Toyota     | Corolla |             1
+(4 rows)
+
+ hallazgo_id | orden_id | placa  |      sintoma_comprobado       | urgencia |                 recomendacion                  
+-------------+----------+--------+-------------------------------+----------+------------------------------------------------
+        4104 |     9003 | ABC123 | Pérdida de presión de frenado | Crítica  | No circular hasta reparar el sistema de frenos
+        4103 |     9002 | DEF456 | Falla al acelerar             | Alta     | Diagnóstico electrónico prioritario
+(2 rows)
+
+  estado  | cantidad_ordenes 
+----------+------------------
+ Recibida |                5
+(1 row)
+

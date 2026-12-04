@@ -1,0 +1,43 @@
+Timing is on.
+SET
+Time: 0.201 ms
+BEGIN
+Time: 0.126 ms
+SET
+Time: 0.116 ms
+ version_sesion_a 
+------------------
+                1
+(1 row)
+
+Time: 3.981 ms
+SESION A: bloqueo adquirido. Ejecutar sesion B.
+         inicio_espera         
+-------------------------------
+ 2026-11-30 04:11:19.350898+00
+(1 row)
+
+Time: 0.124 ms
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 45045.446 ms (00:45.045)
+RESET
+Time: 0.149 ms
+ application_name | state  | wait_event_type |  wait_event   | bloqueadores 
+------------------+--------+-----------------+---------------+--------------
+ P01_sesion_B     | active | Lock            | transactionid | {19077}
+(1 row)
+
+Time: 1.607 ms
+COMMIT
+Time: 16.710 ms
+        confirmacion_a         
+-------------------------------
+ 2026-11-30 04:12:04.412499+00
+(1 row)
+
+Time: 0.137 ms
+SESION A FINALIZADA

@@ -1,0 +1,67 @@
+BEGIN
+INSERT 0 1
+INSERT 0 1
+SET CONSTRAINTS
+DO
+psql:<stdin>:61: NOTICE:  P01 APROBADA: cliente con contacto registrado
+CALL
+psql:<stdin>:110: NOTICE:  P02 APROBADA: orden historial y facultad creados
+DO
+INSERT 0 1
+DO
+psql:<stdin>:155: NOTICE:  P03 APROBADA: hallazgo con autor registrado
+psql:<stdin>:202: NOTICE:  P04 APROBADA: identificacion duplicada rechazada
+DO
+psql:<stdin>:249: NOTICE:  P05 APROBADA: referencia invalida rechazada
+DO
+psql:<stdin>:300: NOTICE:  P06 APROBADA: urgencia invalida rechazada
+DO
+psql:<stdin>:369: NOTICE:  P07 APROBADA: kilometraje negativo rechazado
+DO
+DO
+psql:<stdin>:406: NOTICE:  Funciones reutilizadas: comprobacion correcta
+SELECT 6
+ orden_id | placa  |      prioridad       
+----------+--------+----------------------
+     9001 | ABC123 | Atención programada
+     9002 | DEF456 | Revisión prioritaria
+     9003 | ABC123 | Atención inmediata
+     9004 | GHI789 | Baja prioridad
+     9005 | JKL012 | Sin hallazgos
+     9901 | ABC123 | Revisión prioritaria
+(6 rows)
+
+ cliente_id | nombre_razon_social |    valor_contacto    
+------------+---------------------+----------------------
+     999001 | Cliente de prueba   | prueba01@example.com
+(1 row)
+
+ orden_id |  estado  | personal_id 
+----------+----------+-------------
+     9901 | Recibida |         201
+(1 row)
+
+ hallazgo_id | orden_id | urgencia | personal_id 
+-------------+----------+----------+-------------
+        4901 |     9901 | Alta     |         202
+(1 row)
+
+SET CONSTRAINTS
+ROLLBACK
+ clientes_de_prueba 
+--------------------
+                  0
+(1 row)
+
+ ordenes_de_prueba 
+-------------------
+                 0
+(1 row)
+
+ hallazgos_de_prueba 
+---------------------
+                   0
+(1 row)
+
+DO
+psql:<stdin>:504: NOTICE:  ROLLBACK VERIFICADO: no quedaron datos de prueba

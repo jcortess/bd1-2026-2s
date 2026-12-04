@@ -1,0 +1,50 @@
+DO
+BEGIN
+SET
+ fn_publicar_propuesta 
+-----------------------
+                     1
+(1 row)
+
+CALL
+CALL
+ fn_publicar_propuesta 
+-----------------------
+                     2
+(1 row)
+
+RESET
+COMMIT
+BEGIN
+SET
+CALL
+ pg_sleep 
+----------
+ 
+(1 row)
+
+DO
+CALL
+CALL
+CALL
+RESET
+SET CONSTRAINTS
+COMMIT
+ orden_id | propuesta_id | version | cantidad_labores | total_labores | total_repuestos | total_propuesta 
+----------+--------------+---------+------------------+---------------+-----------------+-----------------
+     9002 |         5401 |       1 |                2 |      30000.00 |     35000.00000 |     65000.00000
+     9002 |         5402 |       2 |                1 |      15000.00 |               0 |        15000.00
+(2 rows)
+
+ labor_id | estado_labor | autorizacion_aplicada | total_minutos | total_pruebas |   resultado_tecnico    
+----------+--------------+-----------------------+---------------+---------------+------------------------
+     8101 | Completada   | Aceptada              |             1 |             1 | Pruebas satisfactorias
+     8102 | Pendiente    |                       |             0 |             0 | Sin pruebas
+     8103 | Pendiente    |                       |             0 |             0 | Sin pruebas
+(3 rows)
+
+ repuesto_id | existencia_fisica | cantidad_disponible 
+-------------+-------------------+---------------------
+ EL-001      |             4.000 |               4.000
+(1 row)
+

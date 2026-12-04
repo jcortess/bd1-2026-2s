@@ -1,0 +1,34 @@
+SET
+SET
+DO
+docker : psql:/tmp/P03_verificacion.sql:13: NOTICE:  P03 
+CONCURRENCIA APROBADA
+En C:\Users\reyra\bd1-rachel-final\final-project\grupo-02\Herramie
+ntas_P03.ps1: 40 Carácter: 5
++     docker exec $ContenedorP03 psql -X -U postgres -d $BaseP03 
+-v ON_ ...
++     
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (psql:/tmp/P03_v...RE 
+   NCIA APROBADA:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ historial_id | orden_id |     estado     |         fecha_hora         | personal_id |             motivo             
+--------------+----------+----------------+----------------------------+-------------+--------------------------------
+            4 |     9004 | Recibida       | 2026-10-09 11:00:00        |         201 | Recepci├│n inicial del veh├¡culo
+           10 |     9004 | En reparaci├│n  | 2026-12-01 20:43:44.602567 |         201 | P03-C A estado
+           11 |     9004 | En diagn├│stico | 2026-12-01 20:44:44.629485 |         202 | P03-C B estado
+(3 rows)
+
+ cambio_fecha_id | orden_id |  fecha_prometida_anterior  |      fecha_prometida       |  fecha_hora_comunicacion   |            motivo             | personal_id | responsable  
+-----------------+----------+----------------------------+----------------------------+----------------------------+-------------------------------+-------------+--------------
+               3 |     9004 |                            | 2026-10-12 15:00:00        | 2026-10-09 11:00:00        | Compromiso inicial de entrega |         201 | Luc├¡a Vargas
+               9 |     9004 | 2026-10-12 15:00:00        | 2026-12-08 20:43:44.603895 | 2026-12-01 20:43:44.604583 | P03-C A promesa               |         201 | Luc├¡a Vargas
+              10 |     9004 | 2026-12-08 20:43:44.603895 | 2026-12-10 20:44:44.630845 | 2026-12-01 20:44:44.631445 | P03-C B promesa               |         202 | Diego Mora
+(3 rows)
+
+ orden_id |        vin        | placa  |          cliente           |     estado     |    fecha_ultimo_estado     | personal_id | responsable |     motivo     |   fecha_prometida_actual   
+----------+-------------------+--------+----------------------------+----------------+----------------------------+-------------+-------------+----------------+----------------------------
+     9004 | 1FTFW1ET1EFA00001 | GHI789 | Transportes del Valle S.A. | En diagn├│stico | 2026-12-01 20:44:44.629485 |         202 | Diego Mora  | P03-C B estado | 2026-12-10 20:44:44.630845
+(1 row)
+

@@ -1,0 +1,196 @@
+BEGIN
+CREATE FUNCTION
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:65: NOTICE:  IC-01A APROBADA: duplicate key value violates unique constraint "cliente_pkey"
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:80: NOTICE:  IC-01B APROBADA: duplicate key value violates unique constraint "cliente_identificacion_key"
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:100: NOTICE:  IC-02A APROBADA: new row for relation "contacto_cliente" violates check constraint "contacto_cliente_check"
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:117: NOTICE:  IC-02B APROBADA: insert or update on table "contacto_cliente" violates foreign key constraint "contacto_cliente_cliente_id_fkey"
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:133: NOTICE:  IC-03A APROBADA: duplicate key value violates unique constraint "vehiculo_pkey"
+psql:<stdin>:152: NOTICE:  IC-03B APROBADA: new row for relation "vehiculo" violates check constraint "vehiculo_vin_check"
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:170: NOTICE:  IC-04A APROBADA: new row for relation "personal" violates check constraint "personal_rol_check"
+psql:<stdin>:188: NOTICE:  IC-04B APROBADA: El personal indicado debe tener rol tecnico
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:207: NOTICE:  IC-04C APROBADA: new row for relation "especialidad_tecnico" violates check constraint "especialidad_tecnico_check"
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+INSERT 0 1
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:242: NOTICE:  IC-05A APROBADA: insert or update on table "objeto_dano" violates foreign key constraint "objeto_dano_orden_id_fkey"
+psql:<stdin>:259: NOTICE:  IC-05B APROBADA: new row for relation "objeto_dano" violates check constraint "objeto_dano_tipo_detalle_check"
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+ detalle_id | orden_id | tipo_detalle |      descripcion      | confirmado_cliente 
+------------+----------+--------------+-----------------------+--------------------
+         10 |     9001 | Objeto       | Objeto ficticio IC-05 | t
+(1 row)
+
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:292: NOTICE:  IC-06A APROBADA: El hallazgo debe ser registrado por un tecnico
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:305: NOTICE:  IC-06B APROBADA: update or delete on table "vehiculo" violates foreign key constraint "orden_trabajo_vin_fkey" on table "orden_trabajo"
+INSERT 0 1
+INSERT 0 1
+psql:<stdin>:355: NOTICE:  IC-07A APROBADA: duplicate key value violates unique constraint "proveedor_repuesto_proveedor_nombre_codigo_proveedor_key"
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:374: NOTICE:  IC-07B APROBADA: new row for relation "proveedor_repuesto" violates check constraint "proveedor_repuesto_precio_referencia_check"
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:383: NOTICE:  IC-07C APROBADA: update or delete on table "repuesto" violates foreign key constraint "proveedor_repuesto_repuesto_id_fkey" on table "proveedor_repuesto"
+psql:<stdin>:400: NOTICE:  IC-07D APROBADA: insert or update on table "proveedor_repuesto" violates foreign key constraint "proveedor_repuesto_repuesto_id_fkey"
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+ proveedor_repuesto_id | repuesto_id |  proveedor_nombre  | codigo_proveedor | precio_referencia 
+-----------------------+-------------+--------------------+------------------+-------------------
+                    15 | TEST-IC-07  | Proveedor ficticio | TEST-001         |           1000.00
+(1 row)
+
+SET
+ fn_publicar_propuesta 
+-----------------------
+                     1
+(1 row)
+
+CALL
+CALL
+DO
+CALL
+CALL
+RESET
+INSERT 0 1
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:496: NOTICE:  IC-08A APROBADA: insert or update on table "pieza_retirada" violates foreign key constraint "pieza_retirada_labor_id_fkey"
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:513: NOTICE:  IC-08B APROBADA: new row for relation "pieza_retirada" violates check constraint "pieza_retirada_destino_check"
+ pieza_retirada_id | labor_id |       descripcion       |      destino      |         fecha_hora         
+-------------------+----------+-------------------------+-------------------+----------------------------
+                 7 |     8601 | Pieza ficticia retirada | Entregada cliente | 2026-11-30 21:17:16.778978
+(1 row)
+
+INSERT 0 1
+psql:<stdin>:564: NOTICE:  IC-09 APROBADA: entrega valida
+DO
+psql:<stdin>:590: NOTICE:  IC-09A APROBADA: duplicate key value violates unique constraint "entrega_orden_id_key"
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+ entrega_id | orden_id | retira_cliente_id | facultad_id |        fecha_hora        | kilometraje_salida |     revision_final      | recomendaciones_futuras | conformidad | observaciones 
+------------+----------+-------------------+-------------+--------------------------+--------------------+-------------------------+-------------------------+-------------+---------------
+          5 |     9001 |               101 |           6 | 2026-11-30 21:17:16.8405 |              85000 | Revision final ficticia |                         | Conforme    | 
+(1 row)
+
+INSERT 0 1
+DO
+psql:<stdin>:647: NOTICE:  IC-10 APROBADA: garantia sin reclamo
+SET
+DO
+RESET
+INSERT 0 1
+psql:<stdin>:726: NOTICE:  IC-10A APROBADA: El reclamo corresponde a otro vehiculo
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+psql:<stdin>:751: NOTICE:  IC-10B APROBADA: El reclamo requiere una nueva orden
+ comprobar_rechazo 
+-------------------
+ 
+(1 row)
+
+ garantia_id | labor_id | fecha_inicio | kilometraje_inicio | periodo_garantia_dias | kilometraje_garantia |         condiciones         
+-------------+----------+--------------+--------------------+-----------------------+----------------------+-----------------------------
+           3 |     8601 | 2026-11-30   |              85000 |                  3650 |                      | Garantia ficticia de prueba
+(1 row)
+
+ reclamo_id | orden_nueva_id | garantia_id | labor_anterior_id |     evaluacion      | decision  |         justificacion         
+------------+----------------+-------------+-------------------+---------------------+-----------+-------------------------------
+          7 |           9903 |           3 |              8601 | Evaluacion ficticia | Pendiente | Pendiente de revision tecnica
+(1 row)
+
+DO
+psql:<stdin>:808: NOTICE:  IC-11 APROBADA: permisos del operador
+SET CONSTRAINTS
+ROLLBACK
+psql:<stdin>:848: NOTICE:  INTEGRIDAD COMPLEMENTARIA FINALIZADA
+DO

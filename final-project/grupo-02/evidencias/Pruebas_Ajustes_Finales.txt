@@ -1,0 +1,38 @@
+BEGIN
+SET
+ fn_publicar_propuesta 
+-----------------------
+                     1
+(1 row)
+
+CALL
+CALL
+psql:<stdin>:79: NOTICE:  AJ-01 APROBADA: fecha futura rechazada
+DO
+CALL
+psql:<stdin>:115: NOTICE:  AJ-02 APROBADA: participacion abierta
+DO
+psql:<stdin>:162: NOTICE:  AJ-03 APROBADA: cierre prematuro rechazado
+DO
+DO
+psql:<stdin>:202: NOTICE:  AJ-04 APROBADA: participacion finalizada
+psql:<stdin>:255: NOTICE:  AJ-05 APROBADA: doble finalizacion rechazada
+DO
+CALL
+psql:<stdin>:286: NOTICE:  CIERRE DE LABOR VERIFICADO
+DO
+ participacion_id | labor_id | tecnico_id |           inicio           |            fin             | minutos_dedicados |   descripcion_participacion   
+------------------+----------+------------+----------------------------+----------------------------+-------------------+-------------------------------
+                6 |     8501 |        202 | 2026-11-30 04:54:38.363353 | 2026-11-30 04:54:38.367109 |                 0 | Participacion tecnica abierta
+(1 row)
+
+ orden_id | labor_id |    descripcion    | estado_labor | labor_previa_id | labor_revisada_id | autorizacion_aplicada_id | autorizacion_aplicada | emergencia_justificacion | total_tecnicos | total_minutos | total_pruebas | pruebas_desfavorables | resultado_tecnico 
+----------+----------+-------------------+--------------+-----------------+-------------------+--------------------------+-----------------------+--------------------------+----------------+---------------+---------------+-----------------------+-------------------
+     9001 |     8501 | Revision mecanica | Completada   |                 |                   |                       11 | Aceptada              |                          |              1 |             0 |             0 |                     0 | Sin pruebas
+(1 row)
+
+RESET
+SET CONSTRAINTS
+ROLLBACK
+psql:<stdin>:329: NOTICE:  PRUEBAS DE AJUSTES FINALIZADAS CORRECTAMENTE
+DO

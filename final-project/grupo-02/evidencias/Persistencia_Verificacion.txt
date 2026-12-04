@@ -1,0 +1,46 @@
+     current_database     
+--------------------------
+ taller_ruta27_validacion
+(1 row)
+
+SET
+DO
+psql:<stdin>:73: NOTICE:  G02-P01-P APROBADA: persistencia verificada
+psql:<stdin>:152: NOTICE:  G02-P02-P APROBADA: persistencia verificada
+DO
+ orden_id | propuesta_id | version |         fecha_hora         |               observacion               | labor_id |       descripcion       | precio_labor | precio_repuestos | total_estimado | decision_actual 
+----------+--------------+---------+----------------------------+-----------------------------------------+----------+-------------------------+--------------+------------------+----------------+-----------------
+     9002 |         5401 |       1 | 2026-11-30 01:51:55.884116 | Presupuesto para prueba de persistencia |     8101 | Sustitucion de sensor   |     20000.00 |      35000.00000 |    55000.00000 | Aceptada
+     9002 |         5401 |       1 | 2026-11-30 01:51:55.884116 | Presupuesto para prueba de persistencia |     8102 | Revision adicional      |     10000.00 |                0 |       10000.00 | Rechazada
+     9002 |         5402 |       2 | 2026-11-30 01:51:55.89465  | Ampliacion del presupuesto              |     8103 | Revision complementaria |     15000.00 |                0 |       15000.00 | Pendiente
+(3 rows)
+
+ orden_id | labor_id |       descripcion       | estado_labor | labor_previa_id | labor_revisada_id | autorizacion_aplicada_id | autorizacion_aplicada | emergencia_justificacion | total_tecnicos | total_minutos | total_pruebas | pruebas_desfavorables |   resultado_tecnico    
+----------+----------+-------------------------+--------------+-----------------+-------------------+--------------------------+-----------------------+--------------------------+----------------+---------------+---------------+-----------------------+------------------------
+     9002 |     8101 | Sustitucion de sensor   | Completada   |                 |                   |                        7 | Aceptada              |                          |              1 |             1 |             1 |                     0 | Pruebas satisfactorias
+     9002 |     8102 | Revision adicional      | Pendiente    |                 |                   |                          |                       |                          |              0 |             0 |             0 |                     0 | Sin pruebas
+     9002 |     8103 | Revision complementaria | Pendiente    |                 |                   |                          |                       |                          |              0 |             0 |             0 |                     0 | Sin pruebas
+(3 rows)
+
+ labor_id | repuesto_id | cantidad_estimada | cantidad_utilizada | total_estimado | total_real  
+----------+-------------+-------------------+--------------------+----------------+-------------
+     8101 | EL-001      |             1.000 |              1.000 |    35000.00000 | 36000.00000
+(1 row)
+
+ labor_id | orden_id |         labor         | tecnico_id |   tecnico   |           inicio           |            fin             | minutos_dedicados |     descripcion_participacion     
+----------+----------+-----------------------+------------+-------------+----------------------------+----------------------------+-------------------+-----------------------------------
+     8101 |     9002 | Sustitucion de sensor |        203 | Sofía Arias | 2026-11-30 01:51:55.909066 | 2026-11-30 01:53:00.909066 |                 1 | Sustitucion y revision del sensor
+(1 row)
+
+ historial_labor_id | labor_id | estado_anterior | estado_nuevo |         fecha_hora         | personal_id |                 motivo                  
+--------------------+----------+-----------------+--------------+----------------------------+-------------+-----------------------------------------
+                  7 |     8101 | Pendiente       | En proceso   | 2026-11-30 01:51:55.909066 |         203 | Inicio de labor autorizada
+                  8 |     8101 | En proceso      | Completada   | 2026-11-30 01:53:00.922427 |         203 | Intervencion y prueba final completadas
+(2 rows)
+
+ repuesto_id |      descripcion      | unidad_manejo | existencia_fisica | cantidad_reservada | cantidad_disponible 
+-------------+-----------------------+---------------+-------------------+--------------------+---------------------
+ EL-001      | Sensor de aceleración | Unidad        |             4.000 |                  0 |               4.000
+(1 row)
+
+RESET
