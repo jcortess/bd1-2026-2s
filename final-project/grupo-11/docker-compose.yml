@@ -1,0 +1,24 @@
+services:
+  db:
+    image: postgres:16
+    container_name: valle-verde-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: cooperativa123
+      POSTGRES_DB: valle_verde
+    ports:
+      - "5432:5432"
+    volumes:
+      - valle_verde_data:/var/lib/postgresql/data
+      # Opcional: todo .sql de esta carpeta se ejecuta solo la primera vez
+      - ./sql:/docker-entrypoint-initdb.d
+      - ./pruebas:/pruebas:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d valle_verde"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  valle_verde_data:

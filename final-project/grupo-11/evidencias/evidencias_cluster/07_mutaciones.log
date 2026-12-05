@@ -1,0 +1,9 @@
+== drop lotes_check: 1 FAIL -> DM-lotes_check 
+== drop FK cosechas_ciclo: 4 FAIL -> R1-FK07 R2-FK07 R3-FK07 R4-FK07 
+== drop trigger aceptado: 3 FAIL -> RF-11 RF-12 RF-13 
+== drop trigger area finca: 2 FAIL -> RF-01 RF-02 
+== drop unique cosechas lote: 1 FAIL -> I2-cosechas 
+== quitar NOT NULL de ciclos.producto: 1 FAIL -> OB-ciclos.producto 
+== drop trigger pedido sigue cubierto: 3 FAIL -> RF-17 RF-18 RF-20 
+== domain telefono sin check: 5 FAIL -> DD-telefonos_comprador.telefono DD-telefonos_empleado.telefono DD-telefonos_persona_responsable.telefono DD-telefonos_productor.telefono DD-telefonos_recepcionista.telefono 
+== drop trigger un solo productor: 1 FAIL -> CX-04 

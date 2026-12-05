@@ -1,0 +1,36 @@
+             tabla             | filas 
+-------------------------------+-------
+ ciclos                        |     9
+ compradores                   |     5
+ correos_comprador             |     5
+ correos_empleado              |     5
+ correos_persona_responsable   |     6
+ correos_productor             |     6
+ correos_recepcionista         |     5
+ cosechas                      |     8
+ despachos                     |     8
+ despachos_lote                |     9
+ direcciones_entrega           |     6
+ empleados                     |     5
+ entregas                      |     9
+ entregas_lote                 |    12
+ fincas                        |     6
+ historiales_responsable       |     6
+ lotes                         |     8
+ observaciones                 |     7
+ pedidos                       |     6
+ perdidas                      |     5
+ personas_responsables         |     5
+ productores                   |     5
+ recepcionistas                |     5
+ rechazos_de_despacho          |     5
+ registro_en_historial         |    11
+ resultados                    |    14
+ solicitudes_de_compra         |     6
+ telefonos_comprador           |     6
+ telefonos_empleado            |     6
+ telefonos_persona_responsable |     8
+ telefonos_productor           |     7
+ telefonos_recepcionista       |     6
+(32 rows)
+

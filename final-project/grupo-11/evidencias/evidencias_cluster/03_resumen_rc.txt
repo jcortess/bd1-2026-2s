@@ -1,0 +1,3 @@
+tests rc=0
+tests_integridad rc=0
+tests_permisos rc=0

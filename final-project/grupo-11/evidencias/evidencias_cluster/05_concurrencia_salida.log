@@ -1,0 +1,89 @@
+=== Sesion A ===
+[A] ===== C1: INSERT del registro abierto de responsable_0005 en historialR_0005 =====
+[A] C1 t=0: insertado, sin COMMIT (espera hasta t=3)
+[A] C1 t=3: COMMIT
+[A] ===== C2: UPDATE lote_0003 disponible - 100 =====
+ A C2 t=3.5: disponible dentro de la transaccion = 70
+
+[A] C2 t=6.5: COMMIT
+[A] ===== C3: INSERT rechazo de despacho_0004 =====
+[A] C3 t=7: insertado, sin COMMIT (espera hasta t=10)
+[A] C3 t=10: COMMIT
+[A] ===== C4: despacho_0091 toma 150 de lote_0003 =====
+[A] C4 t=11: insertado, sin COMMIT (espera hasta t=14)
+[A] C4 t=14: COMMIT
+[A] ===== C5: CALL cambiar_responsable_de_finca(finca_0001 -> responsable_0002) =====
+[A] C5 t=15: cambio hecho, sin COMMIT (espera hasta t=18)
+[A] C5 t=18: COMMIT
+[A] ===== C6: preparacion y clasificacion del ultimo saldo de entrega_0093/lote_0005 =====
+[A] C6 t=19.5: clasificado todo el saldo, sin COMMIT (espera hasta t=22.5)
+[A] C6 t=22.5: COMMIT
+[A] ===== Lecturas finales (despues de los COMMIT de A y B) =====
+ A final C5: registros de finca_0001 desde 2026-12-01: responsable_0002 [2026-12-01 a 2026-12-15]; responsable_0003 [2026-12-15 a abierto]; fincas.responsable_id = responsable_0003
+
+ A final C6: clasificado de entrega_0093/lote_0005 = 100 de 100 recibidos -> protegido
+
+ A final C1: registros abiertos de historialR_0005 = 1, responsable responsable_0005
+
+ A final C2: lote_0003 disponible = 70
+
+ A final C3: rechazos de despacho_0004 = 1, comprador comprador_0003, motivo Rechazo de la sesion A
+
+ A final C4: tomado de lote_0003 por 0091 y 0092 = 150 (disponible 170) -> protegido
+
+[A] ===== Limpieza (restaura el estado inicial) =====
+ A cierre: registros de historial=11, lote_0003=170, rechazos=5, despachos=8, lineas de despacho=9, entregas=9, lineas de entrega=12, resultados=14, responsable de finca_0001=responsable_0001 -> estado inicial restaurado
+
+=== Sesion B ===
+[B] ===== C1: INSERT del registro abierto de responsable_0004 en historialR_0005 (debe esperar a A) =====
+psql:concurrencia_sesion_B.sql:16: ERROR:  El registro del responsable responsable_0004 se solapa con otro registro del historial historialR_0005
+CONTEXT:  PL/pgSQL function registro_en_historial_sin_solape() line 17 at RAISE
+ B C1: espero 2.0 s; error 23P01 (El registro del responsable responsable_0004 se solapa con otro registro del historial historialR_0005)
+
+ B C1 lectura posterior al COMMIT de A: registros abiertos de historialR_0005 = 1, responsable responsable_0005
+
+ RESULTADO C1: PASS
+
+[B] ===== C2: UPDATE lote_0003 disponible - 100 (debe esperar a A) =====
+psql:concurrencia_sesion_B.sql:30: ERROR:  new row for relation "lotes" violates check constraint "lotes_cantidad_disponible_check"
+DETAIL:  Failing row contains (lote_0003, 900, -30).
+ B C2: espero 2.0 s; error 23514 (new row for relation "lotes" violates check constraint "lotes_cantidad_disponible_check")
+
+ B C2 lectura posterior: lote_0003 disponible = 70
+
+ RESULTADO C2: PASS
+
+[B] ===== C3: INSERT de otro rechazo del mismo despacho_0004 (debe esperar a A) =====
+psql:concurrencia_sesion_B.sql:45: ERROR:  duplicate key value violates unique constraint "rechazos_de_despacho_pkey"
+DETAIL:  Key (despacho_id)=(despacho_0004) already exists.
+ B C3: espero 2.0 s; error 23505 (duplicate key value violates unique constraint "rechazos_de_despacho_pkey")
+
+ B C3 lectura posterior: rechazo de despacho_0004 = 10, "Rechazo de la sesion A"
+
+ RESULTADO C3: PASS
+
+[B] ===== C4: despacho_0092 toma 150 de lote_0003 (debe esperar a A y ser rechazado: 150 + 150 > 170) =====
+psql:concurrencia_sesion_B.sql:61: ERROR:  El lote lote_0003 tiene 750 aceptados y no alcanza para 850 despachados y 30 perdidos
+CONTEXT:  PL/pgSQL function lote_no_excede_lo_aceptado() line 20 at RAISE
+ B C4: espero 2.0 s; error 23514 (El lote lote_0003 tiene 750 aceptados y no alcanza para 850 despachados y 30 perdidos)
+
+ B C4 lectura posterior: lineas de despacho_0092 = 0
+
+ RESULTADO C4: PASS
+
+[B] ===== C5: CALL cambiar_responsable_de_finca(finca_0001 -> responsable_0003) (debe esperar a A) =====
+ B C5: espero 2.0 s; codigo 00000 (00000 = sin error)
+
+ B C5 lectura posterior: responsable_0002 [2026-12-01 a 2026-12-15]; responsable_0003 [2026-12-15 a abierto]; fincas.responsable_id = responsable_0003
+
+ RESULTADO C5: PASS
+
+[B] ===== C6: clasificar otros 100 kg de entrega_0093/lote_0005 (debe esperar a A y ser rechazado: 100 + 100 > 100) =====
+psql:concurrencia_sesion_B.sql:95: ERROR:  Entrega entrega_0093 lote lote_0005: se recibieron 100 y ya hay 100 clasificados; no se pueden clasificar 100 mas
+CONTEXT:  PL/pgSQL function resultados_no_exceden_lo_recibido() line 13 at RAISE
+ B C6: espero 2.0 s; error 23514 (Entrega entrega_0093 lote lote_0005: se recibieron 100 y ya hay 100 clasificados; no se pueden clasificar 100 mas)
+
+ B C6 lectura posterior: clasificado = 100 de 100 recibidos
+
+ RESULTADO C6: PASS
+

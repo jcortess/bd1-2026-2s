@@ -1,0 +1,5 @@
+    k    | tablas | dominios | funciones | procedimientos | triggers | fk 
+---------+--------+----------+-----------+----------------+----------+----
+ objetos |     32 |        6 |        30 |              1 |       22 | 36
+(1 row)
+

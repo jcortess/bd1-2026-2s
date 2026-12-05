@@ -1,0 +1,50 @@
+
+Rutina r01 - Total de fincas de un responsable
+CREATE FUNCTION
+
+Rutina r02 - Fincas y responsables durante un periodo
+psql:/home/claude/work/out/04_rutinas.sql:63: NOTICE:  function responsables_de_finca_en_periodo(date,date,pg_catalog.varchar) does not exist, skipping
+DROP FUNCTION
+CREATE FUNCTION
+
+Rutina r03 - Cultivos activos de una finca
+psql:/home/claude/work/out/04_rutinas.sql:127: NOTICE:  function ciclos_activos_de_finca(pg_catalog.varchar) does not exist, skipping
+DROP FUNCTION
+CREATE FUNCTION
+
+Rutina r04 - Historial de ciclos de una finca
+psql:/home/claude/work/out/04_rutinas.sql:165: NOTICE:  function historial_de_ciclos_de_finca(pg_catalog.varchar) does not exist, skipping
+DROP FUNCTION
+CREATE FUNCTION
+
+Rutina r05 - Cosechas y lotes de un ciclo
+CREATE FUNCTION
+
+Rutina r06 - Cantidades de un lote: cosechada, ofrecida y recibida, aceptada, rechazada y en revision
+psql:/home/claude/work/out/04_rutinas.sql:250: NOTICE:  function cantidades_de_lote(pg_catalog.varchar) does not exist, skipping
+DROP FUNCTION
+CREATE FUNCTION
+
+Rutina r07 - Clasificaciones y responsables de inspeccion de un lote
+CREATE FUNCTION
+
+Rutina r08 - Cantidad disponible por producto y variedad
+CREATE FUNCTION
+
+Rutina r09 - Cantidad aceptada por producto, variedad y calidad
+CREATE FUNCTION
+
+Rutina r10 - Origen de los productos de un despacho
+CREATE FUNCTION
+
+Rutina r11 - Situacion de un pedido (pendiente, parcial o completo)
+CREATE FUNCTION
+
+Rutina r12 - Pedidos por situacion
+CREATE FUNCTION
+
+Rutina r13 - Rechazos o devoluciones de un comprador
+CREATE FUNCTION
+
+Rutina r14 - Participacion de cada productor en los despachos
+CREATE FUNCTION
