@@ -1,0 +1,13 @@
+SET
+SET
+SET
+B: intenta la operación (si A no ha confirmado, ESPERA)...
+psql:pruebas/concurrencia/C1_sesion_B.sql:15: ERROR:  [RN-10] Sin disponibilidad de "Suite" la noche del 2026-12-20 (reservación 28): hay 1 habitaciones utilizables, 0 ya ocupadas/asignadas y 2 comprometidas sin asignar
+CONTEXT:  PL/pgSQL function fn_verificar_inventario(integer,daterange,text) line 9 at RAISE
+SQL statement "SELECT fn_verificar_inventario(l.id_categoria, daterange(p_fecha_entrada, p_fecha_salida),
+                                        format('reservación %s', v_id))"
+PL/pgSQL function fn_p01_confirmar_reservacion(integer,integer,date,date,integer,jsonb,date) line 99 at PERFORM
+B: terminó a las '01:30:43.319' después de esperar 2.5 s
+B: RECHAZADA → HM003 '[RN-10] Sin disponibilidad de "Suite" la noche del 2026-12-20 (reservación 28): hay 1 habitaciones utilizables, 0 ya ocupadas/asignadas y 2 comprometidas sin asignar'
+psql:pruebas/concurrencia/C1_sesion_B.sql:28: NOTICE:  PASA  C1-B  Ana intenta la misma Suite (sesión B)  →  HM003 [RN-10] Sin disponibilidad de "Suite" la noche del 2026-12-20 (reservación 28): hay 1 habitaciones utilizables, 0 ya ocupadas/asignadas y 2 comprometidas sin asignar | esperó 2.5 s
+CALL

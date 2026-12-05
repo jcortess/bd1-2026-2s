@@ -1,0 +1,12 @@
+SET
+SET
+RESET
+B: intenta la operación (si A no ha confirmado, ESPERA)...
+psql:pruebas/concurrencia/C6_sesion_B.sql:15: ERROR:  [RN-21] La estancia 24 está cerrada: no se puede registrar consumos
+CONTEXT:  PL/pgSQL function fn_exigir_estancia_abierta(integer,text) line 4 at RAISE
+SQL statement "SELECT fn_exigir_estancia_abierta(NEW.id_estancia, 'registrar consumos')"
+PL/pgSQL function trg_consumo_validar() line 34 at PERFORM
+B: terminó a las '01:31:03.669' después de esperar 2.5 s
+B: RECHAZADA → HM002 '[RN-21] La estancia 24 está cerrada: no se puede registrar consumos'
+psql:pruebas/concurrencia/C6_sesion_B.sql:28: NOTICE:  PASA  C6-B  El restaurante registra un consumo tardío (sesión B)  →  HM002 [RN-21] La estancia 24 está cerrada: no se puede registrar consumos | esperó 2.5 s
+CALL

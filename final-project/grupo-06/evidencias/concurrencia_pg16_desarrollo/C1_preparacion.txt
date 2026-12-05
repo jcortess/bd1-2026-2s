@@ -1,0 +1,9 @@
+SET
+SET
+DO
+   noche    | categoria | utilizables | ocupadas_o_asignadas | comprometidas_sin_asignar | libres 
+------------+-----------+-------------+----------------------+---------------------------+--------
+ 2026-12-20 | Suite     |           1 |                    0 |                         0 |      1
+ 2026-12-21 | Suite     |           1 |                    0 |                         0 |      1
+(2 rows)
+

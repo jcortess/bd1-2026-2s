@@ -1,0 +1,19 @@
+SET
+SET
+SET
+A: BEGIN '01:30:51.527'
+BEGIN
+ fn_p03_registrar_pago 
+-----------------------
+                    36
+(1 row)
+
+A: operación hecha, transacción ABIERTA (bloqueo tomado). Ejecute ahora la sesión B.
+A> Presione Enter para COMMIT: COMMIT
+  A: COMMIT   
+--------------
+ 01:30:55.505
+(1 row)
+
+psql:pruebas/concurrencia/C4_sesion_A.sql:21: NOTICE:  PASA  C4-A  Tomás paga el hospedaje completo (150 000) (sesión A)  →  confirmó sin error
+CALL

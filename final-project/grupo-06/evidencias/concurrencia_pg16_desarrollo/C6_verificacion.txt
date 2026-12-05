@@ -1,0 +1,11 @@
+SET
+SET
+psql:pruebas/concurrencia/C6_verificacion.sql:10: NOTICE:  PASA  C6-V  Estado final: estancia cerrada con saldo 0 y sin el consumo tardío  →  estado: cerrada; saldo 0.00; consumos: 1
+CALL
+  id  | ok |                                        observado                                         
+------+----+------------------------------------------------------------------------------------------
+ C6-A | t  | confirmó sin error
+ C6-B | t  | HM002 [RN-21] La estancia 24 está cerrada: no se puede registrar consumos | esperó 2.5 s
+ C6-V | t  | estado: cerrada; saldo 0.00; consumos: 1
+(3 rows)
+

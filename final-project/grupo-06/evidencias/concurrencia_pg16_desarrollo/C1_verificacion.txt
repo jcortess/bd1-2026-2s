@@ -1,0 +1,11 @@
+SET
+SET
+psql:pruebas/concurrencia/C1_verificacion.sql:10: NOTICE:  PASA  C1-V  Estado final: una sola reservación de Suite para el 20–22 dic; sin sobrecompromiso  →  reservaciones de Suite 20–22 dic: 1 (Carlos Rojas Solano); Suite libres: 0
+CALL
+  id  | ok |                                                                            observado                                                                             
+------+----+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ C1-A | t  | confirmó sin error
+ C1-B | t  | HM003 [RN-10] Sin disponibilidad de "Suite" la noche del 2026-12-20 (reservación 28): hay 1 habitaciones utilizables, 0 ya ocupadas/asignadas y 2 comprometidas 
+ C1-V | t  | reservaciones de Suite 20–22 dic: 1 (Carlos Rojas Solano); Suite libres: 0
+(3 rows)
+

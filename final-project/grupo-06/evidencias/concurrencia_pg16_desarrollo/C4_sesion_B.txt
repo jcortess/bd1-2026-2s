@@ -1,0 +1,15 @@
+SET
+SET
+SET
+B: intenta la operación (si A no ha confirmado, ESPERA)...
+psql:pruebas/concurrencia/C4_sesion_B.sql:15: ERROR:  [C-10] Al cargo 38 (monto 150000.00) ya se le aplicaron 150000.00: aplicar 150000.00 lo sobrepagaría
+CONTEXT:  PL/pgSQL function trg_pago_cargo_validar() line 52 at RAISE
+SQL statement "INSERT INTO pago_cargo (id_pago, id_cargo, monto_aplicado)
+    SELECT v_id, x.cargo, x.monto
+      FROM jsonb_to_recordset(p_aplicaciones) AS x(cargo INT, monto NUMERIC)
+     ORDER BY x.cargo"
+PL/pgSQL function fn_p03_registrar_pago(integer,numeric,date,character varying,character varying,jsonb) line 36 at SQL statement
+B: terminó a las '01:30:55.505' después de esperar 2.5 s
+B: RECHAZADA → HM004 '[C-10] Al cargo 38 (monto 150000.00) ya se le aplicaron 150000.00: aplicar 150000.00 lo sobrepagaría'
+psql:pruebas/concurrencia/C4_sesion_B.sql:28: NOTICE:  PASA  C4-B  Otra caja cobra el mismo hospedaje (150 000) (sesión B)  →  HM004 [C-10] Al cargo 38 (monto 150000.00) ya se le aplicaron 150000.00: aplicar 150000.00 lo sobrepagaría | esperó 2.5 s
+CALL

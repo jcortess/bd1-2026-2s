@@ -1,0 +1,19 @@
+SET
+SET
+SET
+A: BEGIN '01:30:39.331'
+BEGIN
+ reservacion_confirmada | adelanto_requerido_crc | total_previsto_crc 
+------------------------+------------------------+--------------------
+                     27 |              240000.00 |          240000.00
+(1 row)
+
+A: operación hecha, transacción ABIERTA (bloqueo tomado). Ejecute ahora la sesión B.
+A> Presione Enter para COMMIT: COMMIT
+  A: COMMIT   
+--------------
+ 01:30:43.318
+(1 row)
+
+psql:pruebas/concurrencia/C1_sesion_A.sql:21: NOTICE:  PASA  C1-A  Carlos confirma la última Suite (sesión A)  →  confirmó sin error
+CALL
