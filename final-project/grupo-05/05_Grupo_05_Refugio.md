@@ -178,4 +178,4 @@ Los plazos o cantidades de días expresamente establecidos en los requisitos apl
 
 **Fuentes de lectura de este anexo:** Caso Huellas Seguras, secciones Ubicación y alojamiento, Preparación para adopción, Solicitudes de adopción y Formalización y seguimiento; PDF del Proyecto1 §5.8–5.9 y observaciones P1/Lab03.
 
-[Enunciado general](00_Enunciado_General.md) · [Especificación del control de cambios](Control_de_Cambios_Especificacion.md). Este anexo contiene sus obligaciones funcionales y de integridad; los documentos comunes amplían la organización y reproducción de la entrega.
+[Enunciado general](../README.md) · [Especificación del control de cambios](../Control_de_Cambios_Especificacion.md). Este anexo contiene sus obligaciones funcionales y de integridad; los documentos comunes amplían la organización y reproducción de la entrega.
