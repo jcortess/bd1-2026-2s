@@ -1,0 +1,8 @@
+DO
+=== Estado inicial ===
+ id_solicitud | id_propuesta | condiciones | estado_propuesta | eventos 
+--------------+--------------+-------------+------------------+---------
+           14 |           19 | Versión A   | Vigente          |       0
+           14 |           20 | Versión B   | Vigente          |       0
+(2 rows)
+

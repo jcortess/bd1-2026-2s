@@ -1,0 +1,14 @@
+[S3] intenta mover la Ceremonia (desde la versión 1) a 15:00–16:00
+ s3_inicio 
+-----------
+ 20:22:20
+(1 row)
+
+psql:/home/claude/entrega2/int/grupo-07/pruebas/concurrencia/P03_sesion_3.sql:20: ERROR:  G7E02: La versión vigente de la actividad 17 es la 2, no la 1: el cronograma cambió; consulte y vuelva a decidir.
+CONTEXT:  PL/pgSQL function sp_cambiar_horario(integer,jsonb,text,integer) line 60 at RAISE
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+  s3_fin  
+----------
+ 20:22:24
+(1 row)
+

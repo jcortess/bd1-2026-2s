@@ -1,0 +1,39 @@
+SET
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+SET
+GRANT
+GRANT
+BEGIN
+SET
+registrar
+
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+psql:A_permisos.sql:40: NOTICE:  Pago 12 registrado para el evento 2. Saldo restante: 904000.00.
+DO
+RESET
+registrar
+
+=== Resultados de permisos (Persona A) ===
+id_prueba,regla,tipo,accion,esperado,observado,conclusion
+PER-01,Lectura permitida,Positiva,SELECT sobre evento y cargo como nexo_operador,Lee las filas,"5 eventos, 8 cargos, usuario nexo_operador",PASA
+PER-02,Sin DML directo,Negativa,INSERT directo en pago,Rechazo 42501,42501 · permission denied for table pago,PASA
+PER-03,Sin DML directo,Negativa,UPDATE directo del estado de un cargo,Rechazo 42501,42501 · permission denied for table cargo,PASA
+PER-04,Sin DML directo,Negativa,DELETE directo de una propuesta,Rechazo 42501,42501 · permission denied for table propuesta,PASA
+PER-05,Sin DML directo,Negativa,INSERT directo en evento (saltarse P01),Rechazo 42501,42501 · permission denied for table evento,PASA
+PER-06,Escritura por operación,Positiva,CALL sp_registrar_pago como nexo_operador,Pago registrado y aplicado,"pago 12, aplicado 1000.00",PASA
+PER-07,Escritura por operación,Positiva,CALL sp_crear_propuesta como nexo_operador,Propuesta creada con su línea,"propuesta 18, versión 2, 1 línea(s)",PASA
+PER-08,Sin ejecución pública,Estado,Consultar el privilegio EXECUTE de PUBLIC sobre las operaciones,PUBLIC no ejecuta ninguna de las 6 operaciones de A,sp_aplicar_pago: f · sp_confirmar_evento: f · sp_crear_propuesta: f · sp_decidir_componente: f · sp_derivar_version: f · sp_registrar_pago: f,PASA
+pruebas,pasan,fallan
+8,8,0
+ROLLBACK

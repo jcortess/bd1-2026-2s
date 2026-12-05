@@ -1,0 +1,19 @@
+=== Estado final: reservas de espacio de los dos eventos ===
+ id_reserva | id_solicitud | id_evento |             espacio             | ocupa  |   inicio_montaje    |   fin_desmontaje    | estado_reserva | bloquea_ahora 
+------------+--------------+-----------+---------------------------------+--------+---------------------+---------------------+----------------+---------------
+         36 |           22 |        14 | Centro de Convenciones Llanuras | Sala A | 2029-01-01 08:00:00 | 2029-01-01 23:30:00 | Confirmada     | t
+(1 row)
+
+=== Estado final: reservas de recurso de los dos eventos ===
+ id_reserva_recurso | id_evento |       recurso       | inicio_preparacion  |    fin_traslado     | estado_reserva 
+--------------------+-----------+---------------------+---------------------+---------------------+----------------
+                 14 |        14 | Consola de sonido 1 | 2029-01-01 08:00:00 | 2029-01-02 00:30:00 | Reservada
+(1 row)
+
+=== Resumen por evento ===
+   marca   | id_evento | espacios_confirmados | recursos_reservados 
+-----------+-----------+----------------------+---------------------
+ P02-CONC1 |        14 |                    1 |                   1
+ P02-CONC2 |        15 |                    0 |                   0
+(2 rows)
+

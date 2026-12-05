@@ -1,0 +1,33 @@
+[S2] intenta el Centro Llanuras completo (10:00 → 20:00)
+ s2_inicio 
+-----------
+ 20:22:15
+(1 row)
+
+psql:/home/claude/entrega2/int/grupo-07/pruebas/concurrencia/P02_sesion_2.sql:23: ERROR:  G7E09: Conflicto de ocupación: el espacio 4 está comprometido por la reserva 36 (Confirmada, área 1, de 2029-01-01 08:00:00 a 2029-01-01 23:30:00).
+CONTEXT:  PL/pgSQL function trg_reserva_espacio_reglas() line 101 at RAISE
+SQL statement "INSERT INTO reserva_espacio (id_solicitud, id_alternativa, id_evento, id_espacio, id_area, asistentes,
+                                 inicio_montaje, inicio_evento, fin_evento, fin_desmontaje,
+                                 estado_reserva, pendiente_de, fecha_vencimiento)
+    VALUES (p_id_solicitud, p_id_alternativa, v_ev.id_evento, p_id_espacio, p_id_area,
+            COALESCE(p_asistentes, v_sol.asistentes_esperados),
+            p_inicio_montaje, p_inicio_evento, p_fin_evento, p_fin_desmontaje, 'Provisional',
+            COALESCE(p_pendiente_de, CASE WHEN v_esp.tipo_propiedad = 'De terceros' THEN 'Ambos' ELSE 'Cliente' END),
+            p_vencimiento)
+    RETURNING id_reserva"
+PL/pgSQL function sp_reservar_espacio(integer,integer,integer,integer,timestamp without time zone,timestamp without time zone,timestamp without time zone,timestamp without time zone,timestamp without time zone,character varying,integer,integer) line 35 at SQL statement
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ s2_fin_espacio 
+----------------
+ 20:22:19
+(1 row)
+
+[S2] intenta la consola de sonido (18:00 → 23:00)
+psql:/home/claude/entrega2/int/grupo-07/pruebas/concurrencia/P02_sesion_2.sql:27: ERROR:  G7E09: Conflicto de ocupación: el recurso 1 está reservado para el evento 14 (reserva 14, de 2029-01-01 08:00:00 a 2029-01-02 00:30:00, uso simultáneo).
+CONTEXT:  PL/pgSQL function sp_reservar_recurso(integer,integer,timestamp without time zone,timestamp without time zone,timestamp without time zone,timestamp without time zone,integer,integer,integer,integer) line 36 at RAISE
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ s2_fin_recurso 
+----------------
+ 20:22:19
+(1 row)
+

@@ -1,0 +1,101 @@
+SET
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DELETE 0
+INSERT 0 1
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+DO
+DO
+DO
+=== Contexto de esta corrida (identificadores creados) ===
+clave,valor
+AJ1,11
+AJ2,12
+AJ_Q,15
+AJ_SOL,13
+AJ_STAFF,14
+B,14
+BASE,0
+C,12
+CRONO_OK,1
+DS,15
+EP,12
+EQ,13
+M,11
+P5,10
+P8,9
+P9,11
+RC,13
+RR_SILLAS,13
+R_MAIN,32
+R_MAIN2,34
+R_TERR,33
+SA,20
+SB,21
+SE_FOTO,24
+=== Resultados G07-P03 ===
+id_prueba,regla,tipo,accion,esperado,observado,conclusion
+P03-V1,"AC-G07-P03-02 actividades con periodo, espacio, responsable y dependencias",Positiva,Cinco actividades del evento EP con sp_crear_actividad; sillas para el banquete y fotografía contratada para la recepción,"Cronograma vigente: Montaje 08–12, Ceremonia 12–13, Recepción 13–15 (terraza), Banquete 15–19, Desmontaje 19–00:30",Montaje v1 08:00–12:00 | Ceremonia v1 12:00–13:00 | Recepción en la terraza v1 13:00–15:00 | Banquete v1 15:00–19:00 | Desmontaje v1 19:00–00:30,PASA
+P03-L1,G07-P03-L actividad sin precedente y periodos consecutivos,Frontera,Leer predecesoras del Montaje y el empalme Montaje → Ceremonia,El Montaje no tiene predecesoras; la Ceremonia empieza justo cuando termina el Montaje (12:00),Montaje pred[] · Ceremonia empieza 12:00,PASA
+P03-L2,"G07-P03-L varias predecesoras (revisión de A-13, CC-20)",Positiva,Leer las predecesoras del Banquete,Dos predecesoras: la Ceremonia y la Recepción; ninguna se pierde,"Banquete pred[12, 13]",PASA
+P03-V2,AC-G07-P03-01 cambio de horario con versión y solicitante,Positiva,AJ1 (pedido por la persona 2): Banquete 15:30–19:30 y Desmontaje 19:30–01:00,Dos versiones nuevas; Banquete y Desmontaje en v2 con el nuevo horario,2 versiones · Montaje v1 08:00–12:00 | Ceremonia v1 12:00–13:00 | Recepción en la terraza v1 13:00–15:00 | Banquete v2 15:30–19:30 | Desmontaje v2 19:30–01:00,PASA
+P03-V3,AC-G07-P03-01 la versión anterior sigue reconstruible,Estado,Leer el historial del Banquete (v_cronograma_historial),v1 Reemplazada 15:00–19:00 sin ajuste; v2 Vigente 15:30–19:30 con AJ1 y su solicitante,v1 Reemplazada 15:00–19:00 ajuste — solicita — | v2 Vigente 15:30–19:30 ajuste 11 solicita Luis Vargas Solís,PASA
+P03-V3b,Efectos del cambio consultables,Estado,Leer qué nació de AJ1 (v_ajuste_efectos),Las versiones 2 del Banquete y del Desmontaje,actividad 14 v2 | actividad 15 v2,PASA
+P03-V4,AC-G07-P03-03 cambio que afecta reservas: efectos registrados,Positiva,AJ2: sustituir la reserva del Salón Arenal (desmontaje hasta 02:00) y alargar el Desmontaje; el resto se reubica solo,Reserva anterior Sustituida; las cuatro actividades del salón pasan a la reserva nueva con AJ2; la terraza no cambia,"4 versiones · reservas del salón: 32 Sustituida, 34 Confirmada",PASA
+P03-V4b,Efectos del ajuste sobre actividades y reservas,Estado,Leer qué nació de AJ2,La reserva sustituta y cuatro versiones,ACTIVIDAD_VERSION: actividad 11 v2 | ACTIVIDAD_VERSION: actividad 12 v2 | ACTIVIDAD_VERSION: actividad 14 v3 | ACTIVIDAD_VERSION: actividad 15 v3 | RESERVA_ESPACIO: reserva 34 (sustituye a 32),PASA
+P03-I1,AC-G07-P03-02 sucesora antes de finalizar la predecesora,Negativa,Adelantar la Ceremonia a 11:30–12:30: el Montaje termina a las 12:00,Rechazo G7E10,G7E10 · La actividad 12 empieza (2030-01-07 11:30:00) antes de que termine su predecesora 11 (2030-01-07 12:00:00).,PASA
+P03-I2,Doble asignación incompatible de persona,Negativa,Asignar a la persona 5 (Coordinación de EP 09:00–01:00) al evento EQ de 18:00 a 22:00,Rechazo G7E09,G7E09 · Conflicto de ocupación: la persona 5 ya está asignada como Coordinación al evento 12 de 2030-01-07 09:00:00 a 2030-01-08 01:00:00 (asignación 10).,PASA
+P03-I3,Responsable en dos lugares a la vez,Negativa,"Brindis en la terraza 16:00–17:00 a cargo de la persona 5, que dirige el banquete en el salón",Rechazo G7E09,G7E09 · La persona 5 sería responsable de las actividades 16 y 14 a la vez en reservas distintas.,PASA
+P03-I4,AC-G07-P03-03 el cambio choca con un recurso,Negativa,Banquete 16:00–20:00 y Desmontaje 20:00–02:00: las sillas están reservadas para uso hasta las 19:30,Rechazo G7E10,G7E10 · La actividad 14 (2030-01-07 16:00:00 a 2030-01-07 20:00:00) no cabe en la reserva de recurso 13 (uso 2030-01-07 15:00:00 a 2030-01-07 19:30:00).,PASA
+P03-I5,AC-G07-P03-03 el cambio choca con una contratación,Negativa,Alargar la Recepción hasta las 15:30: la fotografía está contratada hasta las 15:00,Rechazo G7E10,G7E10 · La actividad 13 (2030-01-07 13:00:00 a 2030-01-07 15:30:00) sale del horario contratado del servicio 24 (2030-01-07 12:00:00 a 2030-01-07 15:00:00).,PASA
+P03-I6,AC-G07-P03-03 el cambio choca con el espacio,Negativa,Empezar el Montaje a las 07:00: la reserva del salón empieza a las 08:00,Rechazo G7E10,G7E10 · La actividad 11 (2030-01-07 07:00:00 a 2030-01-07 12:00:00) queda fuera de la reserva 34 (2030-01-07 08:00:00 a 2030-01-08 02:00:00).,PASA
+P03-I7,AC-G07-P03-04 sin pérdida silenciosa de la versión vigente,Negativa,"Cambiar la Ceremonia declarando la versión 1, cuando la vigente ya es la 2",Rechazo G7E02,"G7E02 · La versión vigente de la actividad 12 es la 2, no la 1: el cronograma cambió; consulte y vuelva a decidir.",PASA
+P03-I8,Solo un ajuste aprobado cambia el cronograma,Negativa,Usar AJ_SOL (Solicitado),Rechazo G7E02,G7E02 · El ajuste 13 está Solicitado: solo un ajuste aprobado cambia el cronograma.,PASA
+P03-I9,Ajuste del mismo evento,Negativa,Usar el ajuste de EQ para cambiar la Ceremonia de EP,Rechazo G7E03,G7E03 · La actividad 12 no es del evento 13 del ajuste.,PASA
+P03-I10,Solicitante facultado por el cliente (D-1),Negativa,"Usar AJ_STAFF, pedido por la persona 10",Rechazo G7E04,G7E04 · La persona 10 que solicitó el ajuste 14 no está facultada por el cliente 2.,PASA
+P03-A1,Transacción: un cambio compuesto con un paso inválido,Atomicidad,AJ1: Banquete 15:30–19:00 (válido) y Ceremonia 12:30–13:30 (choca con la Recepción de las 13:00),Rechazo G7E10,G7E10 · La actividad 12 terminaría (2030-01-07 13:30:00) después de que empieza su sucesora 13 (2030-01-07 13:00:00).,PASA
+P03-I11,No se cancela un responsable con actividades,Negativa,Cancelar la asignación de la persona 9 (responsable de la Recepción),Rechazo G7E10,G7E10 · La asignación 11 es responsable de la actividad 13 (vigente): reasígnela antes de cancelar.,PASA
+P03-I12,AC-G07-P03-04 un rechazo no publica ni borra el cronograma previo,Estado,Leer el cronograma vigente después de P03-I1 a P03-I11,"Igual que después de P03-V4: Montaje v2, Ceremonia v2, Recepción v1, Banquete v3 15:30–19:30, Desmontaje v3 19:30–02:00",Montaje v2 08:00–12:00 | Ceremonia v2 12:00–13:00 | Recepción en la terraza v1 13:00–15:00 | Banquete v3 15:30–19:30 | Desmontaje v3 19:30–02:00,PASA
+P03-L3,G07-P03-L asignaciones consecutivas,Frontera,La persona 9 termina en EP a las 20:00 y empieza en EQ a las 20:00,Aceptada: consecutivas no se traslapan,asignación 12,PASA
+P03-V5,AC-G07-P03-02 funciones y responsables verificables,Positiva,Reasignar la Recepción a la persona 10 y cancelar la asignación de la persona 9,Recepción v2 a cargo de la persona 10; la asignación de la 9 queda Cancelada como historia,"Jorge Ulate Mora Logística Activa: Montaje (08:00:00–12:00:00), Desmontaje (19:30:00–02:00:00) | Sofía Alfaro Quesada Coordinación Activa: Ceremonia (12:00:00–13:00:00), Banquete (15:30:00–19:30:00) | Daniela Brenes Soto Protocolo Cancelada: — | Andrés Vega Rojas Protocolo Activa: Recepción en la terraza (13:00:00–15:00:00)",PASA
+pruebas,pasan,fallan
+23,23,0

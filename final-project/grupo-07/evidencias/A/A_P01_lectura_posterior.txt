@@ -1,0 +1,47 @@
+=== P01-V1/V2 · versiones comparables de SA (precios anteriores y decisiones) ===
+ v | id_propuesta | base | estado_propuesta | l |        servicio         | cantidad | precio_ofrecido | total_linea | estado_componente |     decidido_por     | fecha_decision | es_version_confirmada 
+---+--------------+------+------------------+---+-------------------------+----------+-----------------+-------------+-------------------+----------------------+----------------+-----------------------
+ 1 |            6 |      | Superada         | 1 | Banquete                |       80 |         9500.00 |   760000.00 | Pendiente         |                      |                | f
+ 1 |            6 |      | Superada         | 2 | Sonido y DJ             |        1 |       350000.00 |   350000.00 | Pendiente         |                      |                | f
+ 1 |            6 |      | Superada         | 3 | Coordinación del evento |        1 |       150000.00 |   150000.00 | Pendiente         |                      |                | f
+ 1 |            6 |      | Superada         | 4 | Fotografía              |        1 |       400000.00 |   400000.00 | Pendiente         |                      |                | f
+ 2 |            7 |    6 | Vigente          | 1 | Banquete                |       90 |         9500.00 |   855000.00 | Aceptado          | María Jiménez Castro | 2026-11-10     | t
+ 2 |            7 |    6 | Vigente          | 2 | Sonido y DJ             |        1 |       330000.00 |   330000.00 | Aceptado          | María Jiménez Castro | 2026-11-10     | t
+ 2 |            7 |    6 | Vigente          | 3 | Coordinación del evento |        1 |       150000.00 |   150000.00 | Rechazado         | María Jiménez Castro | 2026-11-10     | t
+ 2 |            7 |    6 | Vigente          | 4 | Fotografía              |        1 |       400000.00 |   400000.00 | Pendiente         |                      |                | t
+(8 rows)
+
+=== P01-V3 · evento de SA: origen, autorizante y resultado por componente ===
+ id_evento | id_solicitud | id_propuesta | numero_version | solicitud_de_propuesta | id_alternativa | solicitud_de_alternativa |    autorizado_por    | lineas_aceptadas | lineas_pendientes | lineas_rechazadas | servicios_comprometidos 
+-----------+--------------+--------------+----------------+------------------------+----------------+--------------------------+----------------------+------------------+-------------------+-------------------+-------------------------
+         4 |            5 |            7 |              2 |                      5 |              7 |                        5 | María Jiménez Castro |                2 |                 1 |                 1 |                       2
+(1 row)
+
+=== P01-V3 · servicios comprometidos (solo líneas aceptadas) ===
+ id_servicio_evento | numero_linea |   nombre    | cantidad | precio_acordado | situacion_contratacion 
+--------------------+--------------+-------------+----------+-----------------+------------------------
+                  7 |            1 | Banquete    |       90 |         9500.00 | Propio
+                  8 |            2 | Sonido y DJ |        1 |       330000.00 | Por contratar
+(2 rows)
+
+=== P01-L1 · SB: cambio solo de cantidad; v1 sigue consultable ===
+ v | estado_propuesta | l |        servicio         | cantidad | precio_ofrecido | estado_componente 
+---+------------------+---+-------------------------+----------+-----------------+-------------------
+ 1 | Superada         | 1 | Banquete                |       60 |        11000.00 | Pendiente
+ 1 | Superada         | 2 | Coordinación del evento |        1 |       180000.00 | Pendiente
+ 2 | Vigente          | 1 | Banquete                |       70 |        11000.00 | Aceptado
+ 2 | Vigente          | 2 | Coordinación del evento |        1 |       180000.00 | Pendiente
+(4 rows)
+
+=== P01-I2 · SC: un solo evento; la opción no confirmada se conserva ===
+ id_propuesta | condiciones | estado_propuesta | confirmada | lineas 
+--------------+-------------+------------------+------------+--------
+           10 | Opción A    | Vigente          | t          |      1
+           11 | Opción B    | Vigente          | f          |      2
+(2 rows)
+
+ eventos_de_sc 
+---------------
+             1
+(1 row)
+

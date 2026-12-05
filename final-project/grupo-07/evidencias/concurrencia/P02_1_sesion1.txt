@@ -1,0 +1,31 @@
+BEGIN
+[S1] BEGIN · reserva y confirma la Sala A, reserva la consola
+ s1_inicio 
+-----------
+ 20:22:14
+(1 row)
+
+ p_id_reserva 
+--------------
+           36
+(1 row)
+
+CALL
+ p_id_reserva_recurso 
+----------------------
+                   14
+(1 row)
+
+[S1] reservas hechas dentro de la transacción; espera 5 s sin confirmar
+ pg_sleep 
+----------
+ 
+(1 row)
+
+COMMIT
+ s1_commit 
+-----------
+ 20:22:19
+(1 row)
+
+[S1] COMMIT

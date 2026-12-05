@@ -1,0 +1,140 @@
+SET
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+SET
+BEGIN
+DO
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+DO
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+DO
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+DO
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+DO
+esperar_rechazo
+t
+DO
+esperar_rechazo
+t
+esperar_rechazo
+t
+DO
+DO
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+DO
+DO
+DO
+=== Resultados de integridad del catálogo (Persona B) ===
+id_prueba,regla,tipo,accion,esperado,observado,conclusion
+INT-B-ID01,ESPACIO identidad,Positiva,Alta válida de un espacio con una característica,Fila legible con identidad generada después de los datos (id > 5),id 6 · Salón de prueba · Rampa de acceso,PASA
+INT-B-ID02,ESPACIO clave primaria,Negativa,Repetir el espacio 1,Rechazo 23505 por pk_espacio,"23505 · pk_espacio · duplicate key value violates unique constraint ""pk_espacio""",PASA
+INT-B-ID03,ESPACIO_CARACTERISTICA sin duplicados (A-02),Negativa,"«parqueo» en el espacio 1, que ya tiene «Parqueo»",Rechazo 23505 por uq_espacio_caracteristica_normalizada,"23505 · uq_espacio_caracteristica_normalizada · duplicate key value violates unique constraint ""uq_espacio_caracteristica_normalizada""",PASA
+INT-B-ID04,AREA clave de entidad débil,Negativa,"Repetir el área (1, 1)",Rechazo 23505 por pk_area,"23505 · pk_area · duplicate key value violates unique constraint ""pk_area""",PASA
+INT-B-ID05,AREA nombre único por espacio,Negativa,Segunda «Ala norte» en el espacio 1,Rechazo 23505 por uq_area_nombre,"23505 · uq_area_nombre · duplicate key value violates unique constraint ""uq_area_nombre""",PASA
+INT-B-ID06,SERVICIO nombre único,Negativa,Repetir «Fotografía»,Rechazo 23505 por uq_servicio_nombre,"23505 · uq_servicio_nombre · duplicate key value violates unique constraint ""uq_servicio_nombre""",PASA
+INT-B-ID07,RECURSO nombre único,Negativa,Repetir «Consola de sonido 1»,Rechazo 23505 por uq_recurso_nombre,"23505 · uq_recurso_nombre · duplicate key value violates unique constraint ""uq_recurso_nombre""",PASA
+INT-B-ID08,AREA identificada por su espacio,Frontera,Mismo id_area y nombre en los espacios 2 y 3,"Dos filas distintas: la clave es (id_espacio, id_area)","(2,7) (3,7)",PASA
+INT-B-RF01,AREA → ESPACIO,Negativa,Área del espacio inexistente 99,Rechazo 23503 por fk_area_espacio,"23503 · fk_area_espacio · insert or update on table ""area"" violates foreign key constraint ""fk_area_espacio""",PASA
+INT-B-RF02,ESPACIO_CARACTERISTICA → ESPACIO,Negativa,Característica del espacio 99,Rechazo 23503 por fk_espacio_caracteristica_espacio,"23503 · fk_espacio_caracteristica_espacio · insert or update on table ""espacio_caracteristica"" violates foreign key constraint ""fk_espacio_caracteristica_espacio""",PASA
+INT-B-RF03,PROVEEDOR_SERVICIO → PROVEEDOR,Negativa,Oferta del proveedor 99,Rechazo 23503 por fk_proveedor_servicio_proveedor,"23503 · fk_proveedor_servicio_proveedor · insert or update on table ""proveedor_servicio"" violates foreign key constraint ""fk_proveedor_servicio_proveedor""",PASA
+INT-B-RF04,PROVEEDOR_SERVICIO → SERVICIO,Negativa,Oferta del servicio 99,Rechazo 23503 por fk_proveedor_servicio_servicio,"23503 · fk_proveedor_servicio_servicio · insert or update on table ""proveedor_servicio"" violates foreign key constraint ""fk_proveedor_servicio_servicio""",PASA
+INT-B-RF05,ESPACIO con áreas no se borra,Negativa,"Borrar el espacio 4, que tiene tres áreas",Rechazo 23503 por fk_area_espacio,"23503 · fk_area_espacio · update or delete on table ""espacio"" violates foreign key constraint ""fk_area_espacio"" on table ""area""",PASA
+INT-B-RF06,ESPACIO_CARACTERISTICA depende del espacio,Estado,Borrar un espacio sin uso que tiene dos características,Se borran con él: el atributo multivaluado no queda huérfano,características restantes del espacio 7: 0,PASA
+INT-B-DO01,ESPACIO tipo de propiedad,Negativa,Tipo «Alquilado»,Rechazo 23514 por ck_espacio_tipo_propiedad,"23514 · ck_espacio_tipo_propiedad · new row for relation ""espacio"" violates check constraint ""ck_espacio_tipo_propiedad""",PASA
+INT-B-DO02,ESPACIO capacidad > 0,Negativa,Capacidad 0,Rechazo 23514 por ck_espacio_capacidad,"23514 · ck_espacio_capacidad · new row for relation ""espacio"" violates check constraint ""ck_espacio_capacidad""",PASA
+INT-B-DO03,RN-01 propietario de terceros,Negativa,Espacio de terceros sin propietario,Rechazo 23514 por ck_espacio_propietario,"23514 · ck_espacio_propietario · new row for relation ""espacio"" violates check constraint ""ck_espacio_propietario""",PASA
+INT-B-DO04,RN-01 propietario solo si es de terceros,Negativa,Espacio propio con propietario externo,Rechazo 23514 por ck_espacio_propietario,"23514 · ck_espacio_propietario · new row for relation ""espacio"" violates check constraint ""ck_espacio_propietario""",PASA
+INT-B-DO05,ESPACIO_CARACTERISTICA no vacía,Negativa,Característica de solo espacios,Rechazo 23514 por ck_espacio_caracteristica_texto,"23514 · ck_espacio_caracteristica_texto · new row for relation ""espacio_caracteristica"" violates check constraint ""ck_espacio_caracteristica_texto""",PASA
+INT-B-DO06,AREA capacidad > 0,Negativa,Área con capacidad 0,Rechazo 23514 por ck_area_capacidad,"23514 · ck_area_capacidad · new row for relation ""area"" violates check constraint ""ck_area_capacidad""",PASA
+INT-B-DO07,SERVICIO modo de suministro,Negativa,Modo «Mixto»,Rechazo 23514 por ck_servicio_modo,"23514 · ck_servicio_modo · new row for relation ""servicio"" violates check constraint ""ck_servicio_modo""",PASA
+INT-B-DO08,PROVEEDOR contacto obligatorio,Negativa,Proveedor sin contacto,Rechazo 23502,"23502 · null value in column ""contacto"" of relation ""proveedor"" violates not-null constraint",PASA
+INT-B-DO09,PROVEEDOR_SERVICIO precio ≥ 0,Negativa,Precio −1,Rechazo 23514 por ck_proveedor_servicio_precio,"23514 · ck_proveedor_servicio_precio · new row for relation ""proveedor_servicio"" violates check constraint ""ck_proveedor_servicio_precio""",PASA
+INT-B-DO10,PROVEEDOR_SERVICIO vigencia ordenada,Negativa,Hasta 2026-12-31 antes de desde 2027-01-01,Rechazo 23514 por ck_proveedor_servicio_vigencia,"23514 · ck_proveedor_servicio_vigencia · new row for relation ""proveedor_servicio"" violates check constraint ""ck_proveedor_servicio_vigencia""",PASA
+INT-B-DO11,RECURSO propiedad (RN-04),Negativa,Propiedad «Prestado»,Rechazo 23514 por ck_recurso_propiedad,"23514 · ck_recurso_propiedad · new row for relation ""recurso"" violates check constraint ""ck_recurso_propiedad""",PASA
+INT-B-DO12,RECURSO lote con unidades (A-11),Negativa,Lote de 0 unidades,Rechazo 23514 por ck_recurso_unidades,"23514 · ck_recurso_unidades · new row for relation ""recurso"" violates check constraint ""ck_recurso_unidades""",PASA
+INT-B-DO13,RECURSO condición,Negativa,Condición «Perdido»,Rechazo 23514 por ck_recurso_condicion,"23514 · ck_recurso_condicion · new row for relation ""recurso"" violates check constraint ""ck_recurso_condicion""",PASA
+INT-B-DO14,RECURSO valores por defecto,Positiva,Recurso nuevo sin indicar unidades ni condición,Unidad única (1) y condición Operativo,unidades 1 · Operativo,PASA
+INT-B-CX01,AREA no supera su espacio (CC-17),Negativa,Área de 300 personas en el espacio 1 (250),Rechazo G7E06,"G7E06 · El área 1/9 admite 300 personas, más que su espacio.",PASA
+INT-B-CX02,ESPACIO capacidad coherente con sus áreas (CC-17),Negativa,Bajar el espacio 1 a 100 personas (áreas de 120),Rechazo G7E06,G7E06 · El espacio 1 tiene áreas con capacidad mayor que 100.,PASA
+INT-B-CX03,ESPACIO configuración estable (CC-14),Negativa,Espacio 1 deja de ser divisible con alternativas por área en evaluación,Rechazo G7E02,G7E02 · El espacio 1 tiene alternativas o reservas por área activas: no puede dejar de ser divisible.,PASA
+INT-B-CX04,"Área independiente solo si el espacio lo permite (RN-01, CC-14)",Negativa,"Alternativa de la solicitud 3 con el área (5,1): el espacio 5 tiene áreas pero no es divisible",Rechazo G7E03,G7E03 · El espacio 5 no es divisible: no se puede elegir el área 1 por separado.,PASA
+INT-B-CX05,Área independiente en espacio divisible,Positiva,Alternativa de la solicitud 3 con la Sala B del espacio 4 (divisible),Alternativa aceptada con su área,alternativa 22 · espacio 4 · área 2,PASA
+INT-B-CX06,SERVICIO modo estable si ya se ofreció,Negativa,Fotografía (ofrecida y comprometida) pasa a Propio,Rechazo G7E02,G7E02 · El servicio 2 ya fue ofrecido o comprometido: su modo de suministro no cambia; cree otro servicio.,PASA
+INT-B-CX07,SERVICIO modo editable sin uso,Positiva,Seguridad (sin propuestas ni eventos) pasa a Propio,Cambio aceptado,Propio,PASA
+INT-B-RE01,Ofertas sin vigencias traslapadas,Negativa,Proveedor 2 / sonido desde 2026-06-01 (la oferta 2 sigue abierta),Rechazo 23P01 por ex_proveedor_servicio_vigencia,"23P01 · ex_proveedor_servicio_vigencia · conflicting key value violates exclusion constraint ""ex_proveedor_servicio_vigencia""",PASA
+INT-B-RE02,Vigencia inclusiva,Frontera,"Versión que termina el 2025-01-01, día en que empieza la oferta 4",Rechazo 23P01 por ex_proveedor_servicio_vigencia,"23P01 · ex_proveedor_servicio_vigencia · conflicting key value violates exclusion constraint ""ex_proveedor_servicio_vigencia""",PASA
+INT-B-RE03,Vigencias contiguas,Frontera,"Versión 2024 que termina el 2024-12-31, un día antes de la oferta 4",Aceptada: contigua no es traslape,oferta 14,PASA
+INT-B-RE04,RN-02 un servicio de varios proveedores,Positiva,"Proveedor 1 también ofrece sonido en 2026, a la vez que el proveedor 2",Aceptada: el traslape solo se prohíbe para el mismo proveedor y servicio,oferta 2 prov. 2 | oferta 15 prov. 1,PASA
+INT-B-RE05,Oferta publicada no se reescribe (CC-15),Negativa,Cambiar el precio de la oferta 2,Rechazo G7E02,G7E02 · La oferta 2 ya fue publicada: un cambio de precio o condiciones es una versión nueva.,PASA
+INT-B-RE06,Condiciones históricas se conservan (CC-15),Negativa,Cambiar las condiciones de la oferta 1,Rechazo G7E02,G7E02 · La oferta 1 ya fue publicada: un cambio de precio o condiciones es una versión nueva.,PASA
+INT-B-RE07,Oferta histórica no se borra (CC-15),Negativa,Borrar la oferta 4 (2025),Rechazo G7E02,G7E02 · La oferta 4 es historia: no se elimina; se cierra su vigencia.,PASA
+INT-B-RE08,Vigencia cerrada no se reabre (CC-15),Negativa,Quitar el fin de la oferta 3,Rechazo G7E02,G7E02 · La vigencia de la oferta 3 ya está cerrada.,PASA
+INT-B-RE09,Sin efectos de los rechazos,Estado,Leer las ofertas 1-4 después de INT-B-RE05 a RE08,Precios 400000/320000/25000/280000; oferta 3 cerrada el 2026-12-31; condiciones de la 1 intactas,1:400000.00 2:320000.00 3:25000.00 4:280000.00,PASA
+INT-B-RE10,RN-03 historial comparable de ofertas,Positiva,"Cerrar la oferta 2 y publicar la versión 2027 (350 000, condiciones nuevas)",Cuatro versiones 2024 → 2027; cada una con su precio anterior y sus condiciones,—→250000.00 | 250000.00→280000.00 | 280000.00→320000.00 | 320000.00→350000.00,PASA
+INT-B-RE11,Condiciones generales cuando la oferta no tiene propias,Estado,"Leer la oferta 5 (fotografía 2025, sin condiciones propias)",Rigen las condiciones generales del proveedor 1,Adelanto del 30 %; entrega de fotos en 15 días · generales: t,PASA
+pruebas,pasan,fallan
+46,46,0
+ROLLBACK
