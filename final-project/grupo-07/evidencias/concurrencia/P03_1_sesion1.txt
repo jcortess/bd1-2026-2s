@@ -1,0 +1,30 @@
+BEGIN
+[S1] BEGIN · asigna a la persona 9 y mueve la Ceremonia (v1 → v2, 13:00–14:00)
+ s1_inicio 
+-----------
+ 20:22:19
+(1 row)
+
+ p_id_asignacion 
+-----------------
+              15
+(1 row)
+
+ p_versiones 
+-------------
+           1
+(1 row)
+
+[S1] cambios hechos dentro de la transacción; espera 5 s sin confirmar
+ pg_sleep 
+----------
+ 
+(1 row)
+
+COMMIT
+ s1_commit 
+-----------
+ 20:22:24
+(1 row)
+
+[S1] COMMIT

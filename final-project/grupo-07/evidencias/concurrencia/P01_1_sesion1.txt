@@ -1,0 +1,25 @@
+BEGIN
+[S1] BEGIN · confirma versión A con alternativa 1
+ s1_inicio 
+-----------
+ 20:22:03
+(1 row)
+
+ p_id_evento 
+-------------
+           9
+(1 row)
+
+[S1] evento creado dentro de la transacción; espera 5 s sin confirmar
+ pg_sleep 
+----------
+ 
+(1 row)
+
+COMMIT
+ s1_commit 
+-----------
+ 20:22:08
+(1 row)
+
+[S1] COMMIT

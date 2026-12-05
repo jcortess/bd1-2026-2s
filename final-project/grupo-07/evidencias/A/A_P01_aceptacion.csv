@@ -1,0 +1,107 @@
+SET
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+SET
+CREATE FUNCTION
+DO
+DO
+DO
+DO
+DO
+DO
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+DO
+esperar_rechazo
+t
+registrar
+
+DO
+esperar_rechazo
+t
+registrar
+
+esperar_rechazo
+t
+esperar_rechazo
+t
+DO
+esperar_rechazo
+t
+esperar_rechazo
+t
+DO
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+esperar_rechazo
+t
+DO
+esperar_rechazo
+t
+registrar
+
+=== Contexto de esta corrida (identificadores creados) ===
+clave,valor
+SA,5
+SA1,7
+SA2,8
+SA_ev,4
+SA_v1,6
+SA_v2,7
+SB,6
+SB1,9
+SB_v1,8
+SB_v2,9
+SC,7
+SC1,10
+SC2,11
+SC_ev,5
+SC_va,10
+SC_vb,11
+SD,8
+SD1,12
+SD_v1,12
+SE,9
+SE1,13
+SE_v1,13
+=== Resultados G07-P01 ===
+id_prueba,regla,tipo,accion,esperado,observado,conclusion
+P01-V1,AC-G07-P01-01,Positiva,"Crear v1 (4 líneas) y derivar v2: línea 1 cantidad 80→90, línea 2 precio 350000→330000","v1 Superada con 80 y 350000 intactos; v2 versión 2, base v1, con 90 y 330000; 4 líneas","v1 Superada (80, 350000.00); v2 versión 2 base t (90, 330000.00); 4 líneas",PASA
+P01-V2,AC-G07-P01-01,Positiva,"Persona 3 (contacto vigente) acepta líneas 1 y 2, rechaza la 3; la 4 sin decidir",2 Aceptadas y 1 Rechazada por María Jiménez Castro; línea 4 Pendiente sin persona,1:Aceptado/María Jiménez Castro 2:Aceptado/María Jiménez Castro 3:Rechazado/María Jiménez Castro 4:Pendiente/—,PASA
+P01-V3,AC-G07-P01-02,Positiva,Confirmar v2 con la alternativa SA1 de la misma solicitud; autoriza persona 3,Evento con solicitud = solicitud de propuesta = solicitud de alternativa; autorizado María; 2 servicios (solo aceptadas); línea 4 sin servicio; autorización registrada; SA2 Descartada; solicitud Aprobada,"evento 4: solicitud 5/5/5, autoriza María Jiménez Castro, servicios 2, pendientes 1 sin servicio (0), autorización 1, SA2 Descartada, solicitud Aprobada",PASA
+P01-L2,G07-P01-L,Positiva,Revisar el evento recién confirmado: servicio externo aceptado y línea pendiente,Sonido (externo) queda «Por contratar» y sin CONTRATACION automática; la fotografía pendiente no se compromete,sonido Por contratar; contrataciones del evento 0; servicios de la línea 4: 0,PASA
+P01-L1,G07-P01-L / AC-G07-P01-01,Positiva,Derivar v2 cambiando solo la cantidad de la línea 1 (60→70),v1: 60 a 11000 (Superada); v2: 70 a 11000 y línea 2 idéntica,v1 L1 60×11000.00 Superada | v1 L2 1×180000.00 Superada | v2 L1 70×11000.00 Vigente | v2 L2 1×180000.00 Vigente,PASA
+P01-L1b,AC-G07-P01-01,Negativa,"Derivar otra vez desde v1, que ya está Superada",Rechazo G7E02,G7E02 · La propuesta 8 está Superada: solo se deriva de una versión Vigente.,PASA
+P01-L1c,AC-G07-P01-01,Negativa,Derivar desde v2 con un «cambio» que repite la cantidad actual (70),Rechazo G7E06,G7E06 · Los cambios no modifican la propuesta 9: no se crea una versión idéntica.,PASA
+P01-L3a,AC-G07-P01-04,Frontera,Decidir la línea 2 de SB v2 un día después de su vigencia (2027-01-01),Rechazo G7E02,G7E02 · La fecha 2027-01-01 está fuera de la vigencia de la propuesta 9 (2026-11-06 a 2026-12-31).,PASA
+P01-L3b,AC-G07-P01-04,Frontera,Decidir la línea 1 de SB v2 el último día de vigencia (2026-12-31),Aceptada por Luis Vargas Solís el 2026-12-31; la línea 2 sigue Pendiente,L1 Aceptado Luis Vargas Solís 2026-12-31 | L2 Pendiente — —,PASA
+P01-I1,AC-G07-P01-03,Negativa,Confirmar la propuesta de SB con la alternativa SA2 (de la solicitud SA),Rechazo G7E03,"G7E03 · Cruce de origen: la alternativa 8 es de la solicitud 5 y la propuesta 9, de la solicitud 6.",PASA
+P01-I1b,AC-G07-P01-03,Estado,Consultar efectos del intento P01-I1,SB sin evento; SA conserva su único evento,eventos de SB: 0; eventos de SA: 1,PASA
+P01-I2,AC-G07-P01-03 / RN-08,Negativa,"Confirmar la opción B con la alternativa SC2 de la MISMA solicitud, que ya tiene evento",Rechazo G7E05,G7E05 · La solicitud 7 ya tiene el evento 5 (RN-08): no se crea un segundo compromiso.,PASA
+P01-I2b,AC-G07-P01-03,Estado,Consultar efectos del intento P01-I2,Un solo evento para SC (con la opción A); la opción B y sus 2 líneas se conservan,eventos de SC: 1 (propuesta 10); opción B Vigente con 2 líneas,PASA
+P01-I3a,AC-G07-P01-03 / CC-01,Negativa,INSERT directo de un evento con la propuesta de SB y la alternativa SA2,Rechazo 23503 por fk_evento_alternativa_misma_solicitud,"23503 · fk_evento_alternativa_misma_solicitud · insert or update on table ""evento"" violates foreign key constraint ""fk_evento_alternativa_misma_solicitud""",PASA
+P01-I3b,AC-G07-P01-03 / RN-08,Negativa,INSERT directo de un segundo evento para SC con la opción B y SC2,Rechazo 23505 por uq_evento_solicitud,"23505 · uq_evento_solicitud · duplicate key value violates unique constraint ""uq_evento_solicitud""",PASA
+P01-I4a,RN-06 / AC-G07-P01-02,Negativa,Decidir con la persona 6 (contacto de la organización vencido el 2025-12-31),Rechazo G7E04,G7E04 · La persona 6 no está facultada por el cliente 3 al 2026-11-10.,PASA
+P01-I4b,RN-06 / AC-G07-P01-02,Negativa,"Confirmar SB con la persona 7, sin relación con el cliente",Rechazo G7E04,G7E04 · La persona 7 no está facultada por el cliente 2 al 2026-11-25.,PASA
+P01-I5a,AC-G07-P01-01 / CC-03,Negativa,Volver a decidir la línea 1 de SD (ya Rechazada) como Aceptada,Rechazo G7E02,G7E02 · La línea 12/1 ya fue decidida (Rechazado).,PASA
+P01-I5b,AC-G07-P01-01 / CC-05,Negativa,UPDATE directo del precio de una línea de la versión 1 de SA (Superada),Rechazo G7E02,G7E02 · El componente 6/2 ya fue ofrecido: un cambio de cantidad o precio exige una nueva versión.,PASA
+P01-I5c,AC-G07-P01-01 / CC-05,Negativa,DELETE directo de la versión 1 de SA,Rechazo G7E02,G7E02 · Las versiones de propuesta no se eliminan (propuesta 6).,PASA
+P01-I5d,AC-G07-P01-02 / CC-01,Negativa,UPDATE directo de la persona autorizada del evento de SA,Rechazo G7E02,G7E02 · El origen y la autorización del evento 4 no se modifican.,PASA
+P01-I6,AC-G07-P01-04,Negativa,Confirmar SD con la línea 1 Rechazada y la 2 Pendiente,Rechazo G7E07,G7E07 · La propuesta 12 no tiene componentes aceptados: no hay nada que comprometer.,PASA
+P01-A1,AC-G07-P01-04 / transacción,Atomicidad,Confirmar SE: la segunda línea aceptada (decoración) no tiene oferta vigente en 2027,Rechazo G7E07,G7E07 · El servicio externo «Decoración floral» (línea 2) no tiene oferta vigente al 2027-04-03: la confirmación se revierte.,PASA
+P01-A1b,AC-G07-P01-04,Atomicidad,Consultar efectos del intento P01-A1,"Sin evento, sin autorización, sin servicios del banquete; alternativa y solicitud En evaluación; líneas Aceptadas intactas",eventos 0; servicios desde la propuesta 0; alternativa En evaluación; solicitud En evaluación; líneas aceptadas 2,PASA
+pruebas,pasan,fallan
+24,24,0

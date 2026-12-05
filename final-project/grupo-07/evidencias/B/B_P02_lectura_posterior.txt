@@ -1,0 +1,25 @@
+=== P02-V · reservas de espacio por solicitud, periodo y estado (con antecedente y motivo) ===
+ id_reserva | id_solicitud | id_evento |             espacio             |  area   | asistentes |   inicio_montaje    |     fin_evento      |   fin_desmontaje    | estado_reserva | bloquea_ahora | anterior |                  motivo_cambio                   |            confirmacion_externa            
+------------+--------------+-----------+---------------------------------+---------+------------+---------------------+---------------------+---------------------+----------------+---------------+----------+--------------------------------------------------+--------------------------------------------
+         21 |           17 |        10 | Centro de Convenciones Llanuras | Sala A  |         60 | 2027-07-05 08:00:00 | 2027-07-05 22:00:00 | 2027-07-05 23:30:00 | Confirmada     | t             |          |                                                  | Correo de Inversiones Llanuras Ltda. (P02)
+         22 |           17 |        10 | Terraza Mirador                 |         |         40 | 2027-07-05 13:00:00 | 2027-07-05 18:00:00 | 2027-07-05 19:00:00 | Sustituida     | f             |          |                                                  | 
+         23 |           17 |        10 | Salón Arenal                    | Ala sur |         40 | 2027-07-05 13:00:00 | 2027-07-05 18:00:00 | 2027-07-05 19:00:00 | Confirmada     | t             |       22 | Pronóstico de lluvia: se pasa a un salón techado | 
+         27 |           19 |           | Terraza Mirador                 |         |         50 | 2027-07-08 08:00:00 | 2027-07-08 14:00:00 | 2027-07-08 15:00:00 | Provisional    | t             |          |                                                  | 
+         28 |           18 |        11 | Centro de Convenciones Llanuras | Sala A  |        100 | 2027-07-05 23:30:00 | 2027-07-06 12:00:00 | 2027-07-06 13:00:00 | Provisional    | t             |          |                                                  | 
+         29 |           18 |        11 | Terraza Mirador                 |         |         70 | 2027-07-06 10:00:00 | 2027-07-06 15:00:00 | 2027-07-06 16:00:00 | Vencida        | f             |          |                                                  | 
+         31 |           19 |           | Terraza Mirador                 |         |         50 | 2027-07-06 09:00:00 | 2027-07-06 14:00:00 | 2027-07-06 15:00:00 | Provisional    | t             |          |                                                  | 
+(7 rows)
+
+=== P02-V3 / L1 · recursos con preparación y traslado ===
+ id_reserva_recurso | id_evento |       recurso       | inicio_preparacion  |     inicio_uso      |       fin_uso       |    fin_traslado     | estado_reserva 
+--------------------+-----------+---------------------+---------------------+---------------------+---------------------+---------------------+----------------
+                 11 |        10 | Consola de sonido 1 | 2027-07-05 08:00:00 | 2027-07-05 14:00:00 | 2027-07-05 22:00:00 | 2027-07-06 00:30:00 | Reservada
+                 12 |        11 | Consola de sonido 1 | 2027-07-06 00:30:00 | 2027-07-06 08:00:00 | 2027-07-06 12:00:00 | 2027-07-06 13:00:00 | Reservada
+(2 rows)
+
+=== P02-L · provisional vencida: conserva su vencimiento y no bloquea ===
+ id_reserva |     espacio     | estado_reserva |     fecha_vencimiento      | bloquea_ahora 
+------------+-----------------+----------------+----------------------------+---------------
+         29 | Terraza Mirador | Vencida        | 2026-12-02 20:22:12.892694 | f
+(1 row)
+

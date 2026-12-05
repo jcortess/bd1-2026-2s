@@ -1,0 +1,8 @@
+DO
+=== Estado inicial ===
+   marca   | id_evento |    dia     |           cronograma           | asignaciones_persona_9 
+-----------+-----------+------------+--------------------------------+------------------------
+ P03-CONC1 |        16 | 2031-01-06 | Ceremonia v1 12:00:00–13:00:00 |                      0
+ P03-CONC2 |        17 | 2031-01-06 |                                |                      0
+(2 rows)
+
